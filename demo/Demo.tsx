@@ -1,0 +1,140 @@
+import type { ReactNode } from "react";
+
+const scale = [
+  ["50", "bg-warm-50"],
+  ["100", "bg-warm-100"],
+  ["200", "bg-warm-200"],
+  ["300", "bg-warm-300"],
+  ["400", "bg-warm-400"],
+  ["500", "bg-warm-500"],
+  ["600", "bg-warm-600"],
+  ["700", "bg-warm-700"],
+  ["800", "bg-warm-800"],
+  ["900", "bg-warm-900"],
+  ["950", "bg-warm-950"],
+] as const;
+
+const surfaces = [
+  ["canvas", "bg-pc-canvas"],
+  ["surface", "bg-pc-surface"],
+  ["inset", "bg-pc-inset"],
+  ["raised", "bg-pc-raised shadow-pc-raised"],
+] as const;
+
+const signals = [
+  ["primary", "bg-pc-primary text-pc-on-primary"],
+  ["success", "bg-pc-success text-pc-on-success"],
+  ["warning", "bg-pc-warning text-pc-on-warning"],
+  ["danger", "bg-pc-danger text-pc-on-danger"],
+  ["info", "bg-pc-info text-pc-on-info"],
+] as const;
+
+const radii = [
+  ["sm", "rounded-pc-sm"],
+  ["md", "rounded-pc-md"],
+  ["lg", "rounded-pc-lg"],
+  ["xl", "rounded-pc-xl"],
+  ["full", "rounded-full"],
+] as const;
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <h3 className="text-pc-label font-medium text-pc-fg-muted uppercase">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function TokenSheet({ theme }: { theme: "Light" | "Dark" }) {
+  return (
+    <div
+      className={`${theme === "Dark" ? "dark" : ""} space-y-8 rounded-pc-xl bg-pc-canvas p-6 text-pc-body text-pc-fg`}
+    >
+      <h2 className="text-pc-title">{theme}</h2>
+
+      <Section title="Neutral scale">
+        <ul className="grid grid-cols-11 gap-1">
+          {scale.map(([step, className]) => (
+            <li key={step} className="space-y-1 text-center text-pc-label text-pc-fg-muted">
+              <div className={`${className} h-10 rounded-pc-sm border border-pc-line`} />
+              {step}
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="Surfaces">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {surfaces.map(([name, className]) => (
+            <li key={name} className={`${className} rounded-pc-lg border border-pc-line p-4`}>
+              <p>{name}</p>
+              <p className="text-pc-fg-muted">muted text</p>
+            </li>
+          ))}
+        </ul>
+        <div className="relative overflow-hidden rounded-pc-xl bg-pc-inset p-6">
+          <div aria-hidden className="absolute inset-0">
+            <div className="absolute top-3 left-8 size-16 rounded-full bg-pc-primary" />
+            <div className="absolute top-10 left-1/2 size-14 rounded-full bg-pc-warning" />
+            <div className="absolute right-10 bottom-3 size-20 rounded-full bg-pc-success" />
+          </div>
+          <div className="relative rounded-pc-lg pc-glass p-4">
+            <p>glass</p>
+            <p className="text-pc-fg-muted">muted text over a blurred backdrop</p>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Signals">
+        <ul className="flex flex-wrap gap-2">
+          {signals.map(([name, className]) => (
+            <li key={name} className={`${className} rounded-full px-3 py-1`}>
+              {name}
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="Radius and shadow">
+        <ul className="flex flex-wrap gap-3">
+          {radii.map(([name, className]) => (
+            <li
+              key={name}
+              className={`${className} flex size-14 items-center justify-center border border-pc-line bg-pc-surface text-pc-label text-pc-fg-muted`}
+            >
+              {name}
+            </li>
+          ))}
+          <li className="flex h-14 items-center rounded-pc-md bg-pc-raised px-4 shadow-pc-raised">
+            raised
+          </li>
+        </ul>
+      </Section>
+
+      <Section title="Type">
+        <div className="space-y-2">
+          <p className="text-pc-display tabular-nums">1,284</p>
+          <p className="text-pc-title">Title</p>
+          <p>Body text for everyday reading.</p>
+          <p className="text-pc-label text-pc-fg-muted uppercase">Label</p>
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+export function Demo() {
+  return (
+    <main className="mx-auto max-w-6xl space-y-6 p-6 text-pc-fg">
+      <header>
+        <h1 className="text-pc-title">pannacotta</h1>
+        <p className="text-pc-fg-muted">Design tokens in light and dark.</p>
+      </header>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <TokenSheet theme="Light" />
+        <TokenSheet theme="Dark" />
+      </div>
+    </main>
+  );
+}
