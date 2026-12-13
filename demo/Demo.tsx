@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { ButtonSection } from "./ButtonSection";
+import { Section } from "./Section";
 
 const scale = [
   ["50", "bg-warm-50"],
@@ -37,21 +38,14 @@ const radii = [
   ["full", "rounded-full"],
 ] as const;
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-3">
-      <h3 className="text-pc-label font-medium text-pc-fg-muted uppercase">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-function TokenSheet({ theme }: { theme: "Light" | "Dark" }) {
+function Sheet({ theme }: { theme: "Light" | "Dark" }) {
   return (
     <div
       className={`${theme === "Dark" ? "dark" : ""} space-y-8 rounded-pc-xl bg-pc-canvas p-6 text-pc-body text-pc-fg`}
     >
       <h2 className="text-pc-title">{theme}</h2>
+
+      <ButtonSection />
 
       <Section title="Neutral scale">
         <ul className="grid grid-cols-11 gap-1">
@@ -129,11 +123,11 @@ export function Demo() {
     <main className="mx-auto max-w-6xl space-y-6 p-6 text-pc-fg">
       <header>
         <h1 className="text-pc-title">pannacotta</h1>
-        <p className="text-pc-fg-muted">Design tokens in light and dark.</p>
+        <p className="text-pc-fg-muted">Components and tokens in light and dark.</p>
       </header>
       <div className="grid gap-6 lg:grid-cols-2">
-        <TokenSheet theme="Light" />
-        <TokenSheet theme="Dark" />
+        <Sheet theme="Light" />
+        <Sheet theme="Dark" />
       </div>
     </main>
   );

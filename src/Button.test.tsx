@@ -1,0 +1,134 @@
+import { createRef } from "react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Button } from "./Button";
+
+const Icon = () => <svg data-testid="icon" />;
+
+it("is a button named by its text that does not submit forms by default", () => {
+  render(<Button>Save</Button>);
+
+  expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("type", "button");
+});
+
+it("activates on click, Enter and Space", async () => {
+  const user = userEvent.setup();
+  const onClick = vi.fn();
+  render(<Button onClick={onClick}>Save</Button>);
+
+  await user.click(screen.getByRole("button"));
+  await user.keyboard("{Enter}");
+  await user.keyboard(" ");
+
+  expect(onClick).toHaveBeenCalledTimes(3);
+});
+
+it("forwards its ref and passes other props to the button element", () => {
+  const ref = createRef<HTMLButtonElement>();
+  render(
+    <Button ref={ref} data-track="save" className="w-40">
+      Save
+    </Button>,
+  );
+  const button = screen.getByRole("button");
+
+  expect(ref.current).toBe(button);
+  expect(button).toHaveAttribute("data-track", "save");
+  expect(button).toHaveClass("w-40");
+});
+
+it("wraps its text in a label part between its icon parts", () => {
+  render(
+    <Button iconStart={<Icon />} iconEnd={<Icon />}>
+      Next
+    </Button>,
+  );
+  const button = screen.getByRole("button", { name: "Next" });
+  const parts = [...button.children].map((child) => child.getAttribute("data-part"));
+
+  expect(parts).toEqual(["icon", "label", "icon"]);
+  expect(button.children[1]).toHaveTextContent("Next");
+  for (const icon of screen.getAllByTestId("icon")) {
+    expect(icon.parentElement).toHaveAttribute("aria-hidden", "true");
+  }
+});
+
+it("shows the spinner in the icon slot while loading, keeping the same parts", () => {
+  const { rerender } = render(<Button iconStart={<Icon />}>Save</Button>);
+  const button = screen.getByRole("button");
+
+  rerender(
+    <Button iconStart={<Icon />} loading>
+      Save
+    </Button>,
+  );
+
+  expect([...button.children].map((child) => child.getAttribute("data-part"))).toEqual([
+    "icon",
+    "label",
+  ]);
+  expect(button.children[0]?.querySelector("svg")).not.toHaveAttribute("data-testid");
+});
+
+it("overlays the spinner on a text-only label without adding a part", () => {
+  render(<Button loading>Save</Button>);
+  const button = screen.getByRole("button", { name: "Save" });
+
+  expect(button.children).toHaveLength(1);
+  expect(button.children[0]).toHaveAttribute("data-part", "label");
+  expect(button.children[0]?.querySelector('[aria-hidden="true"] svg')).toBeInTheDocument();
+});
+
+it("ignores clicks when disabled", async () => {
+  const user = userEvent.setup();
+  const onClick = vi.fn();
+  render(
+    <Button disabled onClick={onClick}>
+      Save
+    </Button>,
+  );
+
+  await user.click(screen.getByRole("button"));
+
+  expect(screen.getByRole("button")).toBeDisabled();
+  expect(onClick).not.toHaveBeenCalled();
+});
+
+it("stays focusable but inert while loading", async () => {
+  const user = userEvent.setup();
+  const onClick = vi.fn();
+  const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+  render(
+    <form onSubmit={(event) => onSubmit(event.nativeEvent as SubmitEvent)}>
+      <Button type="submit" loading onClick={onClick}>
+        Save
+      </Button>
+    </form>,
+  );
+  const button = screen.getByRole("button", { name: "Save" });
+
+  await user.tab();
+  await user.click(button);
+  await user.keyboard("{Enter}");
+  await user.keyboard(" ");
+
+  expect(button).toHaveFocus();
+  expect(button).toHaveAttribute("aria-busy", "true");
+  expect(button).toHaveAttribute("aria-disabled", "true");
+  expect(onClick).not.toHaveBeenCalled();
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+it("keeps a zero as its label", () => {
+  render(<Button>{0}</Button>);
+  const button = screen.getByRole("button", { name: "0" });
+
+  expect(button.children).toHaveLength(1);
+  expect(button.children[0]).toHaveAttribute("data-part", "label");
+});
+
+it("keeps a consumer's aria-busy when not loading", () => {
+  render(<Button aria-busy>Sync</Button>);
+
+  expect(screen.getByRole("button")).toHaveAttribute("aria-busy", "true");
+});

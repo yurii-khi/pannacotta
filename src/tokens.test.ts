@@ -107,6 +107,39 @@ describe("shadows", () => {
       expect(rule, utility).toContain("var(--pc-shadow)");
     }
     const shadow = (selector: string) => /--pc-shadow:\s*([^;]+);/.exec(block(selector))?.[1];
+    expect(shadow(":root")).toBeDefined();
+    expect(shadow(".dark")).toBeDefined();
     expect(shadow(".dark")).not.toBe(shadow(":root"));
+  });
+});
+
+describe("button geometry", () => {
+  it.each(["--pc-py", "--pc-px", "--pc-pill", "--pc-r"])(
+    "registers %s as an inherited length",
+    (name) => {
+      expect(css).toMatch(
+        new RegExp(`@property ${name} \\{\\s*syntax: "<length>";\\s*inherits: true;`),
+      );
+    },
+  );
+
+  it("derives the pill from the knobs and gives each end part its own edge", async () => {
+    const { build } = await compile(`${css}\n@tailwind utilities;`);
+    const output = build(["pc-button"]);
+
+    for (const rule of [
+      "--pc-pill: calc(var(--pc-py) + 0.5lh)",
+      "--pc-r: var(--pc-pill)",
+      "padding: var(--pc-py) var(--pc-px)",
+      "gap: max(var(--pc-py), var(--pc-px) - (1lh - 1cap) / 2)",
+      "--pc-edge: calc(var(--pc-py) - var(--pc-px))",
+      "--pc-edge: calc(var(--pc-r) * var(--pc-r) * (1 - pi / 4) / var(--pc-pill))",
+      "@supports not (width: 1cap)",
+      "gap: max(var(--pc-py), var(--pc-px) - (1lh - 0.7em) / 2)",
+      "@supports not (width: calc(1px * 1px / 1px))",
+      "--pc-edge: calc((1 - pi / 4) * var(--pc-r))",
+    ]) {
+      expect(output).toContain(rule);
+    }
   });
 });
