@@ -123,23 +123,20 @@ describe("button geometry", () => {
     },
   );
 
-  it("derives the pill from the knobs and gives each end part its own edge", async () => {
+  it("derives the pill from --pc-py and gives each end part its own edge", async () => {
     const { build } = await compile(`${css}\n@tailwind utilities;`);
-    const output = build(["pc-button"]);
+    const output = build(["pc-button"]).replace(/\s+/g, " ");
+    const radius = "min(var(--pc-r), var(--pc-pill))";
 
-    for (const rule of [
-      "--pc-pill: calc(var(--pc-py) + 0.5lh)",
-      "--pc-r: var(--pc-pill)",
-      "padding: var(--pc-py) var(--pc-px)",
-      "gap: max(var(--pc-py), var(--pc-px) - (1lh - 1cap) / 2)",
-      "--pc-edge: calc(var(--pc-py) - var(--pc-px))",
-      "--pc-edge: calc(var(--pc-r) * var(--pc-r) * (1 - pi / 4) / var(--pc-pill))",
-      "@supports not (width: 1cap)",
-      "gap: max(var(--pc-py), var(--pc-px) - (1lh - 0.7em) / 2)",
-      "@supports not (width: calc(1px * 1px / 1px))",
-      "--pc-edge: calc((1 - pi / 4) * var(--pc-r))",
+    for (const block of [
+      "--pc-pill: calc(var(--pc-py) + 0.5lh); --pc-r: var(--pc-pill);",
+      "gap: max(var(--pc-py), var(--pc-px) - (1lh - 1cap) / 2); padding: var(--pc-py) var(--pc-px); border-radius: var(--pc-r);",
+      "@supports not (width: 1cap) { gap: max(var(--pc-py), var(--pc-px) - (1lh - 0.7em) / 2); }",
+      '& > [data-part="icon"] { --pc-edge: calc(var(--pc-py) - var(--pc-px)); display: inline-flex; flex-shrink: 0; width: 1lh; height: 1lh; }',
+      `& > [data-part="label"] { --pc-edge: calc( ${radius} * ${radius} * (1 - pi / 4) / var(--pc-pill) ); }`,
+      `@supports not (width: calc(1px * 1px / 1px)) { & > [data-part="label"] { --pc-edge: calc((1 - pi / 4) * ${radius}); } }`,
     ]) {
-      expect(output).toContain(rule);
+      expect(output).toContain(block);
     }
   });
 });

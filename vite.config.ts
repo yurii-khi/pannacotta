@@ -10,7 +10,8 @@ export default defineConfig({
       fileName: "index",
     },
     rolldownOptions: {
-      external: [/^react($|\/)/, /^react-dom($|\/)/],
+      external: [/^react($|\/)/, /^react-dom($|\/)/, /^@floating-ui\//],
+      output: { banner: '"use client";' },
     },
   },
   test: {

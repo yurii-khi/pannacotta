@@ -1,4 +1,5 @@
 import { ButtonSection } from "./ButtonSection";
+import { CheckboxSection, OverlaySection } from "./OverlaySection";
 import { Section } from "./Section";
 
 const scale = [
@@ -46,6 +47,10 @@ function Sheet({ theme }: { theme: "Light" | "Dark" }) {
       <h2 className="text-pc-title">{theme}</h2>
 
       <ButtonSection />
+
+      <CheckboxSection />
+
+      <OverlaySection />
 
       <Section title="Neutral scale">
         <ul className="grid grid-cols-11 gap-1">

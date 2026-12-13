@@ -1,0 +1,95 @@
+import {
+  FloatingNode,
+  FloatingPortal,
+  safePolygon,
+  useDismiss,
+  useFocus,
+  useHover,
+  useInteractions,
+  useMergeRefs,
+} from "@floating-ui/react";
+import type { OpenChangeReason } from "@floating-ui/react";
+import { cloneElement, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { cx } from "./cx";
+import { useFloatingPanel, withFloatingTree } from "./floating";
+import type { FloatingPlacement, Trigger, TriggerProps } from "./floating";
+
+export type TooltipProps = Omit<TriggerProps, "content" | "children"> & {
+  content: ReactNode;
+  children: Trigger;
+  placement?: FloatingPlacement;
+  delay?: number;
+  panelClassName?: string;
+};
+
+const pointerReasons: (OpenChangeReason | undefined)[] = ["hover", "safe-polygon"];
+
+function TooltipPanel({
+  content,
+  children,
+  placement = "top",
+  delay = 400,
+  panelClassName,
+  ref,
+  ...props
+}: TooltipProps) {
+  const [open, setOpen] = useState(false);
+  const openedByFocus = useRef(false);
+  const id = useId();
+  const { setReference, setFloating, floatingStyles, context, dark, nodeId } = useFloatingPanel(
+    open,
+    (next, _event, reason) => {
+      if (next && reason === "focus") openedByFocus.current = true;
+      if (!next && openedByFocus.current && pointerReasons.includes(reason)) return;
+      if (!next) openedByFocus.current = false;
+      setOpen(next);
+    },
+    placement,
+    6,
+  );
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    useHover(context, { delay: { open: delay, close: 0 }, handleClose: safePolygon() }),
+    useFocus(context),
+    useDismiss(context),
+    { reference: props },
+  ]);
+  const triggerRef = useMergeRefs([setReference, children.props.ref, ref]);
+  const describedBy = [
+    children.props["aria-describedby"],
+    props["aria-describedby"],
+    open ? id : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <FloatingNode id={nodeId}>
+      {cloneElement(children, {
+        ...getReferenceProps(children.props),
+        ref: triggerRef,
+        "aria-describedby": describedBy || undefined,
+      })}
+      {open && (
+        <FloatingPortal>
+          <div
+            {...getFloatingProps()}
+            ref={setFloating}
+            id={id}
+            role="tooltip"
+            style={floatingStyles}
+            className={cx(
+              "z-50 max-w-64 rounded-pc-md pc-glass px-2 py-1 text-pc-label text-pc-fg",
+              dark && "dark",
+              panelClassName,
+            )}
+          >
+            {content}
+          </div>
+        </FloatingPortal>
+      )}
+    </FloatingNode>
+  );
+}
+
+export const Tooltip = withFloatingTree(TooltipPanel);

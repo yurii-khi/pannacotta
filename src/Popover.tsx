@@ -1,0 +1,92 @@
+import {
+  FloatingFocusManager,
+  FloatingNode,
+  FloatingPortal,
+  useClick,
+  useDismiss,
+  useInteractions,
+  useMergeRefs,
+  useRole,
+} from "@floating-ui/react";
+import { cloneElement, useState } from "react";
+import type { ReactNode } from "react";
+import { cx } from "./cx";
+import { useFloatingPanel, withFloatingTree } from "./floating";
+import type { FloatingPlacement, Trigger, TriggerProps } from "./floating";
+
+type Name =
+  | { label: string; "aria-labelledby"?: undefined }
+  | { label?: undefined; "aria-labelledby": string };
+
+export type PopoverProps = Omit<TriggerProps, "children" | "aria-labelledby"> &
+  Name & {
+    trigger: Trigger;
+    children: ReactNode;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    placement?: FloatingPlacement;
+    panelClassName?: string;
+  };
+
+function PopoverPanel({
+  label,
+  "aria-labelledby": labelledBy,
+  trigger,
+  children,
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  placement = "bottom-start",
+  panelClassName,
+  ref,
+  ...props
+}: PopoverProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
+  const { setReference, setFloating, floatingStyles, context, dark, nodeId } = useFloatingPanel(
+    open,
+    setOpen,
+    placement,
+    8,
+  );
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    useClick(context),
+    useDismiss(context),
+    useRole(context, { role: "dialog" }),
+    { reference: props },
+  ]);
+  const triggerRef = useMergeRefs([setReference, trigger.props.ref, ref]);
+
+  return (
+    <FloatingNode id={nodeId}>
+      {cloneElement(trigger, { ...getReferenceProps(trigger.props), ref: triggerRef })}
+      {open && (
+        <FloatingPortal>
+          <FloatingFocusManager context={context} modal={false}>
+            <div
+              {...getFloatingProps()}
+              ref={setFloating}
+              aria-label={label}
+              aria-labelledby={labelledBy}
+              style={floatingStyles}
+              className={cx(
+                "z-50 min-w-48 rounded-pc-lg pc-glass p-3 text-pc-body text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary",
+                dark && "dark",
+                panelClassName,
+              )}
+            >
+              {children}
+            </div>
+          </FloatingFocusManager>
+        </FloatingPortal>
+      )}
+    </FloatingNode>
+  );
+}
+
+export const Popover = withFloatingTree(PopoverPanel);

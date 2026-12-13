@@ -168,12 +168,15 @@
   }
 
   & > [data-part="label"] {
-    --pc-edge: calc(var(--pc-r) * var(--pc-r) * (1 - pi / 4) / var(--pc-pill));
+    --pc-edge: calc(
+      min(var(--pc-r), var(--pc-pill)) * min(var(--pc-r), var(--pc-pill)) * (1 - pi / 4) /
+        var(--pc-pill)
+    );
   }
 
   @supports not (width: calc(1px * 1px / 1px)) {
     & > [data-part="label"] {
-      --pc-edge: calc((1 - pi / 4) * var(--pc-r));
+      --pc-edge: calc((1 - pi / 4) * min(var(--pc-r), var(--pc-pill)));
     }
   }
 }

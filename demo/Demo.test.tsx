@@ -23,6 +23,8 @@ it("shows every token section in both themes", () => {
   }
   for (const section of [
     "Buttons",
+    "Checkbox",
+    "Tooltip and popover",
     "Neutral scale",
     "Surfaces",
     "Signals",

@@ -2,7 +2,7 @@
 
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
-Early work in progress: the design tokens and buttons are here, more components come next.
+Early work in progress: the design tokens, buttons, checkbox, tooltip and popover are here; more components come next.
 
 ## Install
 
@@ -27,14 +27,19 @@ its components use (the path is relative to that stylesheet):
 
 ## Components
 
-Every component passes its `ref` and any other props, `data-*` attributes and event handlers included, to its root
-element.
+Every component passes its `ref` and any other props, `data-*` attributes and event handlers included, to its
+interactive element.
 
 ```tsx
-import { Button, IconButton } from "pannacotta";
+import { Button, Checkbox, IconButton, Popover, Tooltip } from "pannacotta";
 
 <Button variant="primary" iconEnd={<ArrowRight />}>Continue</Button>
-<IconButton label="Close" icon={<X />} />
+<Tooltip content="Close the panel">
+  <IconButton label="Close" icon={<X />} />
+</Tooltip>
+<Popover label="Filters" trigger={<Button>Filter</Button>}>
+  <Checkbox defaultChecked>Only mine</Checkbox>
+</Popover>
 ```
 
 - **Button**: variants `primary`, `secondary` (default), `ghost`, `danger`; sizes `sm`, `md` (default), `lg`; a
@@ -42,9 +47,21 @@ import { Button, IconButton } from "pannacotta";
   text-only label), so the width never jumps, and keeps the button focusable while it blocks its click.
 - **IconButton**: a round, icon-only button whose `label` is required and becomes its accessible name. Same variants
   and sizes; `ghost` by default.
+- **Checkbox**: a native checkbox with a drawn box; its children are the label, or it needs an `aria-label` or
+  `aria-labelledby`. `indeterminate` shows the mixed state and is controlled: pair it with `onChange`.
+- **Tooltip**: wraps one focusable element and describes it. It opens on hover after `delay` (400 ms) and on
+  keyboard focus, and closes on Escape, on blur, or when the pointer leaves (unless keyboard focus opened it); the
+  pointer can move onto it. Its trigger must be focusable and not `disabled`; use `aria-disabled` instead.
+- **Popover**: a non-modal dialog opened by its `trigger`; `label` or `aria-labelledby` names it. Focus moves into it on open and back to
+  the trigger on Escape; a click outside closes it. It works uncontrolled (`defaultOpen`) or controlled (`open`,
+  `onOpenChange`).
+
+Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
+dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger, composed with its
+own, so the two nest either way; `panelClassName` styles the floating panel.
 
 Set colours and sizes through the props: a `className` such as `bg-*` or `text-lg` may or may not win over the
-variant, depending on CSS order.
+variant or size, depending on CSS order.
 
 ### Pill geometry
 
@@ -54,7 +71,7 @@ only changes the font size and line height, and everything else follows:
 - the height is `1lh + 2 × py`, and the pill radius is half of it;
 - an icon is `1lh` square, and an icon at an end sits `py` from the edge, centred in the rounded end;
 - text at an end gets the curve's average inset, `r² × (1 − π/4) / (half the height)`, as extra space, so its
-  average distance to the curved edge equals `px`;
+  average distance to the curved edge equals `px` (with `r` capped at half the height, as the browser draws it);
 - the gap is `max(py, px − (1lh − 1cap) / 2)`.
 
 The same rules cover icon-start, icon-end, text-only and icon-only buttons; the last becomes a circle. To change the
