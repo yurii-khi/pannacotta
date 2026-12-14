@@ -2,8 +2,8 @@
 
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
-Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, tooltip,
-popover, toast and toolbar are here; more components come next.
+Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
+tooltip, popover, toast and toolbar are here; more components come next.
 
 ## Install
 
@@ -36,6 +36,7 @@ interactive element. The build is marked `"use client"`, so the components rende
 import {
   Badge,
   Button,
+  Card,
   Checkbox,
   IconButton,
   IconRail,
@@ -44,6 +45,7 @@ import {
   NavSection,
   Popover,
   SearchField,
+  StatCard,
   Tab,
   TabList,
   TabPanel,
@@ -71,6 +73,7 @@ import {
   <TabPanel value="overview">…</TabPanel>
   <TabPanel value="activity">…</TabPanel>
 </Tabs>
+<StatCard label="Visitors" value="18.4k" trend="+12%" tone="success" />
 <IconRail aria-label="Apps">
   <IconRailItem href="/" label="Home" icon={<House />} selected />
 </IconRail>
@@ -117,6 +120,12 @@ toast({ title: "Draft saved", severity: "success" });
 - **IconRail**: a named `<nav>` holding a dark pill of icon-only items in a frosted tray; its inside is always in the
   dark theme, so `dark:` classes apply there. Each **IconRailItem** is a link or button named by `label`, which its
   tooltip repeats on hover or focus without describing it again; `selected` works as on NavItem.
+- **Card**: a pane surface, or frosted with `glass`. Its radius and padding are `--pc-card-radius` and
+  `--pc-card-padding` (`rounded-pc-xl` and 1rem); set them with a class such as `[--pc-card-padding:1.5rem]`. Give
+  content inside it the `pc-nested` utility for the concentric radius, the card's radius minus its padding.
+- **StatCard**: a Card that shows a quiet `label`, a large light `value`, an optional `trend` chip in a signal `tone`
+  (`info`, `success`, `warning`, `danger`; put the sign or direction in the text, as colour alone does not carry it)
+  and an optional `footer`, such as a link. It is a group named by its label.
 - **Tooltip**: wraps one focusable element and describes it. It opens on hover after `delay` (400 ms) and on
   keyboard focus, and closes on Escape, on blur, or when the pointer leaves (unless keyboard focus opened it); the
   pointer can move onto it. Its trigger must not be `disabled`; use `aria-disabled` instead. `describes={false}` keeps
@@ -167,8 +176,8 @@ Browsers without CSS typed arithmetic (before Chrome 140, Safari 26 and Firefox 
 
 ## Tokens
 
-The tokens are a Tailwind `@theme` block, so each one is both a CSS variable and a utility class; the same file
-also carries the `pc-glass` and `pc-button` utilities. Everything except the neutral scale lives under a `pc-`
+The tokens are a Tailwind `@theme` block, so each one is both a CSS variable and a utility class; the same file also
+carries the `pc-glass`, `pc-button` and `pc-nested` utilities. Everything except the neutral scale lives under a `pc-`
 prefix, so importing the tokens leaves your app's classes alone. The one exception is `dark:`, which then follows the
 `.dark` class.
 

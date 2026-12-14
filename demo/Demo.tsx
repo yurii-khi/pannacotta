@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ToastProvider } from "../src";
 import { ButtonSection } from "./ButtonSection";
+import { CardSection } from "./CardSection";
 import { ToastSection, ToolbarSection } from "./FeedbackSection";
 import { FieldSection } from "./FieldSection";
 import { NavigationSection } from "./NavSection";
@@ -63,6 +64,8 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
       <TabsSection />
 
       <NavigationSection />
+
+      <CardSection />
 
       <OverlaySection />
 

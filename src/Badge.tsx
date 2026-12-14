@@ -8,7 +8,7 @@ export function Badge({ className, ...props }: BadgeProps) {
     <span
       {...props}
       className={cx(
-        "inline-flex min-w-5 shrink-0 justify-center rounded-full bg-pc-inset px-1.5 text-pc-label text-pc-fg-muted tabular-nums shadow-pc-raised",
+        "inline-flex min-w-5 shrink-0 justify-center rounded-full bg-pc-inset px-1.5 text-pc-label text-pc-fg-muted tabular-nums shadow-pc-raised forced-colors:border",
         className,
       )}
     />

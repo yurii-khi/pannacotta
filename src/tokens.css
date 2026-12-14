@@ -98,6 +98,8 @@
     --pc-shadow: oklch(0.2 0.01 60 / 0.25);
     --pc-rim: oklch(1 0 0 / 0.9);
     --pc-rim-on-color: oklch(1 0 0 / 0.3);
+    --pc-card-radius: var(--radius-pc-xl);
+    --pc-card-padding: 1rem;
   }
 
   .dark {
@@ -215,4 +217,8 @@
       --pc-edge: calc((1 - pi / 4) * min(var(--pc-r), var(--pc-pill)));
     }
   }
+}
+
+@utility pc-nested {
+  border-radius: max(0px, calc(var(--pc-card-radius) - var(--pc-card-padding)));
 }

@@ -10,6 +10,7 @@ import {
   NavSection,
   Popover,
   SearchField,
+  StatCard,
   Tab,
   TabList,
   TabPanel,
@@ -47,6 +48,7 @@ it("renders on the server, leaving pending toasts to the browser", () => {
           Inbox
         </NavItem>
       </NavSection>
+      <StatCard glass label="Visitors" value="18.4k" trend="+12%" tone="success" />
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -66,6 +68,9 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('role="tabpanel"');
   expect(html).toMatch(/<a[^>]*aria-label="Home"[^>]*aria-current="page"/);
   expect(html).toMatch(/role="group" aria-labelledby="[^"]+"/);
+  expect(html).toMatch(
+    /<div[^>]*role="group" aria-labelledby="([^"]+)"[^>]*>.*?<div id="\1"[^>]*>Visitors</,
+  );
   expect(html).toMatch(/<input[^>]*aria-invalid="true"[^>]*aria-describedby="[^"]+-error"/);
   expect(html).toContain('aria-label="Notifications"');
   expect(html).not.toContain("Queued before hydration");
