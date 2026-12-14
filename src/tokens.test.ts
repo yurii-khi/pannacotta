@@ -95,13 +95,17 @@ describe.each([
     expect(contrast(t(text), t(fill))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(["fg-muted", "primary"].flatMap((edge) => solidSurfaces.map((bg) => [edge, bg])))(
-    "%s control edge on %s, solid and under glass",
-    (edge, bg) => {
-      expect(contrast(t(edge), t(bg))).toBeGreaterThanOrEqual(3);
-      expect(contrast(t(edge), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(3);
-    },
-  );
+  it.each(solidSurfaces)("danger text on %s, solid and under glass", (bg) => {
+    expect(contrast(t("danger"), t(bg))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t("danger"), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(
+    ["fg-muted", "primary", "danger"].flatMap((edge) => solidSurfaces.map((bg) => [edge, bg])),
+  )("%s control edge on %s, solid and under glass", (edge, bg) => {
+    expect(contrast(t(edge), t(bg))).toBeGreaterThanOrEqual(3);
+    expect(contrast(t(edge), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(3);
+  });
 });
 
 describe("shadows", () => {
@@ -124,6 +128,9 @@ describe("shadows", () => {
         `inset calc(var(--pc-light-x) * -1px) 1px 0 var(--tw-shadow-color, var(${rim}))`,
       );
     }
+    expect(build(["shadow-pc-well"]).replace(/\s+/g, " ")).toContain(
+      "--tw-shadow: inset calc(var(--pc-light-x) * -1px) 1px 2px var(--tw-shadow-color, var(--pc-shadow));",
+    );
     expect(new RegExp(`\\.shadow-pc-lip \\{[^}]*\\}`).exec(output)?.[0]).not.toContain(
       "inset 0 0 0 1px",
     );

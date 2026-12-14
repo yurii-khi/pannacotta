@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ToastProvider } from "../src";
 import { ButtonSection } from "./ButtonSection";
 import { ToastSection, ToolbarSection } from "./FeedbackSection";
+import { FieldSection } from "./FieldSection";
 import { CheckboxSection, OverlaySection } from "./OverlaySection";
 import { Section } from "./Section";
 
@@ -54,6 +55,8 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
       <ButtonSection />
 
       <CheckboxSection />
+
+      <FieldSection />
 
       <OverlaySection />
 

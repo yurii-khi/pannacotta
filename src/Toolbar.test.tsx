@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import { Popover } from "./Popover";
+import { TextField } from "./TextField";
 import { Toolbar } from "./Toolbar";
 import { Tooltip } from "./Tooltip";
 
@@ -208,14 +209,11 @@ it("keeps one tab stop when an item changes without the toolbar rendering", asyn
 it("leaves text fields their own keys and tab stop, with every other item still reachable", async () => {
   const user = userEvent.setup();
   render(
-    <>
-      <Toolbar aria-label="Search">
-        <Button>Clear</Button>
-        <input aria-label="Query" defaultValue="hello" />
-        <Button>Go</Button>
-      </Toolbar>
-      <button>After</button>
-    </>,
+    <Toolbar aria-label="Search">
+      <Button>Clear</Button>
+      <input aria-label="Query" defaultValue="hello" />
+      <Button>Go</Button>
+    </Toolbar>,
   );
   const query = screen.getByRole("textbox");
 
@@ -241,6 +239,95 @@ it("leaves modified presses to the browser", async () => {
   await user.keyboard("{Alt>}{ArrowRight}{/Alt}");
 
   expect(button("Bold")).toHaveFocus();
+});
+
+it("moves its tab stop when the active item sits in a hidden group, without the toolbar rendering", async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <button>Before</button>
+      <Toolbar aria-label="Draft">
+        <div>
+          <Button>Save</Button>
+        </div>
+        <Button>Share</Button>
+      </Toolbar>
+    </>,
+  );
+  const group = button("Save").parentElement as HTMLElement;
+
+  await act(async () => group.setAttribute("hidden", ""));
+  act(() => button("Before").focus());
+  await user.tab();
+  expect(button("Share")).toHaveFocus();
+
+  await act(async () => group.removeAttribute("hidden"));
+  await user.keyboard("{Home}");
+  expect(button("Save")).toHaveFocus();
+});
+
+it("keeps its last-used item while an ancestor outside it is hidden", async () => {
+  const user = userEvent.setup();
+  function Panel({ hidden }: { hidden: boolean }) {
+    return (
+      <>
+        <button>Before</button>
+        <div hidden={hidden}>
+          <Toolbar aria-label="Panel">
+            <Button>One</Button>
+            <Button>Two</Button>
+            <Button>Three</Button>
+          </Toolbar>
+        </div>
+      </>
+    );
+  }
+  const { rerender } = render(<Panel hidden={false} />);
+
+  await user.tab();
+  await user.tab();
+  await user.keyboard("{ArrowRight}");
+  rerender(<Panel hidden />);
+  rerender(<Panel hidden={false} />);
+  act(() => button("Before").focus());
+  await user.tab();
+  expect(button("Two")).toHaveFocus();
+});
+
+it("roves inside a text field's slot", async () => {
+  const user = userEvent.setup();
+  render(
+    <TextField
+      label="Note"
+      end={
+        <Toolbar aria-label="Format">
+          <Button>Bold</Button>
+          <Button>Italic</Button>
+        </Toolbar>
+      }
+    />,
+  );
+
+  await user.tab();
+  await user.tab();
+  await user.keyboard("{ArrowRight}");
+
+  expect(button("Italic")).toHaveFocus();
+});
+
+it("treats an image input as an item, not a text field", async () => {
+  const user = userEvent.setup();
+  render(
+    <Toolbar aria-label="Map">
+      <Button>Zoom in</Button>
+      <input type="image" alt="Locate me" />
+    </Toolbar>,
+  );
+
+  await user.tab();
+  await user.keyboard("{ArrowRight}");
+
+  expect(screen.getByRole("button", { name: "Locate me" })).toHaveFocus();
 });
 
 it("skips hidden items when choosing the tab stop", async () => {

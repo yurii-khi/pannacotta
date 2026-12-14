@@ -9,9 +9,9 @@ export type ToolbarProps = Omit<ComponentPropsWithRef<"div">, "aria-label" | "ar
   Name & { orientation?: "horizontal" | "vertical" };
 
 const editable =
-  'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=hidden])';
+  'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=image], [type=hidden])';
 
-const focusable = `:is(button, a[href], input, select, textarea, [tabindex]):not([aria-hidden="true"], [data-floating-ui-focus-guard], [hidden], input[type=hidden], ${editable})`;
+const focusable = `:is(button, a[href], input, select, textarea, [tabindex]):not([aria-hidden="true"], [data-floating-ui-focus-guard], [hidden], :scope [hidden] *, :scope [data-pc-field] *, input[type=hidden], ${editable})`;
 
 const keys = {
   horizontal: { previous: "ArrowLeft", next: "ArrowRight" },
@@ -49,7 +49,7 @@ export function Toolbar({
       observer.observe(root.current, {
         childList: true,
         subtree: true,
-        attributeFilter: ["disabled", "tabindex"],
+        attributeFilter: ["disabled", "tabindex", "hidden"],
       });
     }
     return () => observer.disconnect();
@@ -69,17 +69,9 @@ export function Toolbar({
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        const target = event.target as HTMLElement;
-        if (
-          event.defaultPrevented ||
-          event.altKey ||
-          event.ctrlKey ||
-          event.metaKey ||
-          target.matches(editable)
-        )
-          return;
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
         const list = items();
-        const index = list.indexOf(target);
+        const index = list.indexOf(event.target as HTMLElement);
         if (index < 0) return;
         const next = {
           [keys[orientation].previous]: (index - 1 + list.length) % list.length,

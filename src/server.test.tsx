@@ -1,6 +1,17 @@
 // @vitest-environment node
 import { renderToString } from "react-dom/server";
-import { Button, Checkbox, IconButton, Popover, toast, ToastProvider, Toolbar, Tooltip } from ".";
+import {
+  Button,
+  Checkbox,
+  IconButton,
+  Popover,
+  SearchField,
+  TextField,
+  toast,
+  ToastProvider,
+  Toolbar,
+  Tooltip,
+} from ".";
 
 afterEach(() => toast.dismiss());
 
@@ -17,7 +28,9 @@ it("renders on the server, leaving pending toasts to the browser", () => {
           <p>Filters</p>
         </Popover>
         <Checkbox>Only mine</Checkbox>
+        <SearchField aria-label="Search rows" defaultValue="lamps" />
       </Toolbar>
+      <TextField label="Email" error="Enter a full address." />
     </ToastProvider>,
   );
 
@@ -25,6 +38,9 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('aria-label="Add"');
   expect(html).toContain(">Filter<");
   expect(html).toContain('type="checkbox"');
+  expect(html).toContain('type="search"');
+  expect(html).toContain('value="lamps"');
+  expect(html).toMatch(/<input[^>]*aria-invalid="true"[^>]*aria-describedby="[^"]+-error"/);
   expect(html).toContain('aria-label="Notifications"');
   expect(html).not.toContain("Queued before hydration");
 });

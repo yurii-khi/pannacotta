@@ -8,7 +8,7 @@ import type { IconButtonProps } from "./IconButton";
 
 export type ToastSeverity = "info" | "success" | "warning" | "danger";
 
-type DataAttributes = { [key: `data-${string}`]: string | undefined };
+type DataAttributes = { [key: `data-${string}`]: string | number | boolean | undefined };
 
 export type ToastOptions = {
   title: ReactNode;
@@ -151,8 +151,8 @@ function ToastItem({
         </svg>
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-medium">{title}</p>
-        {description != null && <p className="text-pc-fg-muted">{description}</p>}
+        <div className="font-medium">{title}</div>
+        {description != null && <div className="text-pc-fg-muted">{description}</div>}
       </div>
       {action && <ToastAction {...action} onDone={dismiss} />}
       <IconButton

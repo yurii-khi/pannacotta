@@ -2,8 +2,8 @@
 
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
-Early work in progress: the design tokens, buttons, checkbox, tooltip, popover, toast and toolbar are here; more
-components come next.
+Early work in progress: the design tokens, buttons, checkbox, text and search fields, tooltip, popover, toast and
+toolbar are here; more components come next.
 
 ## Install
 
@@ -33,7 +33,18 @@ interactive element. The build is marked `"use client"`, so the components rende
 `toast()` is client-only. No component hard-codes user-facing text without a prop to replace it.
 
 ```tsx
-import { Button, Checkbox, IconButton, Popover, toast, ToastProvider, Toolbar, Tooltip } from "pannacotta";
+import {
+  Button,
+  Checkbox,
+  IconButton,
+  Popover,
+  SearchField,
+  TextField,
+  toast,
+  ToastProvider,
+  Toolbar,
+  Tooltip,
+} from "pannacotta";
 
 <Button variant="primary" iconEnd={<ArrowRight />}>Continue</Button>
 <Tooltip content="Close the panel">
@@ -42,8 +53,10 @@ import { Button, Checkbox, IconButton, Popover, toast, ToastProvider, Toolbar, T
 <Popover label="Filters" trigger={<Button>Filter</Button>}>
   <Checkbox defaultChecked>Only mine</Checkbox>
 </Popover>
+<TextField label="Email" description="We never share it." error={emailError} required />
 <Toolbar aria-label="Table">
   <IconButton label="Add" icon={<Plus />} />
+  <SearchField aria-label="Search rows" />
   <Button>Export</Button>
 </Toolbar>
 
@@ -58,6 +71,13 @@ toast({ title: "Draft saved", severity: "success" });
   and sizes; `ghost` by default.
 - **Checkbox**: a native checkbox with a drawn box; its children are the label, or it needs an `aria-label` or
   `aria-labelledby`. `indeterminate` shows the mixed state and is controlled: pair it with `onChange`.
+- **TextField**: a labelled text input; `label` names it, or it needs an `aria-label` or `aria-labelledby`.
+  `description` and `error` join its accessible description, and `error` also marks it invalid. `required` adds a marker
+  that stays out of the name. `start` and `end` sit inside the field, before and after the input; pressing the field
+  outside its controls focuses the input. Its `className` styles the input; size the field through its container.
+- **SearchField**: a TextField with `type="search"`, a search glyph in `start` (replaceable) and a clear button
+  labelled by `clearLabel` ("Clear"). The button shows while there is text to clear and stays out of the tab order;
+  Escape clears the text too, and reaches an enclosing Popover only when there is no editable text to clear.
 - **Tooltip**: wraps one focusable element and describes it. It opens on hover after `delay` (400 ms) and on
   keyboard focus, and closes on Escape, on blur, or when the pointer leaves (unless keyboard focus opened it); the
   pointer can move onto it. Its trigger must not be `disabled`; use `aria-disabled` instead.
@@ -73,9 +93,11 @@ toast({ title: "Draft saved", severity: "success" });
   focus is on the toasts, and enters with a short animation that reduced motion turns off. Closing one from the
   keyboard moves focus to the next toast, or back to where it was before the toasts.
 - **Toolbar**: groups buttons as one tab stop, named by `aria-label` or `aria-labelledby`. The arrow keys move
-  between items (left and right, or up and down when `orientation="vertical"`), wrapping and skipping disabled and
-  `hidden` ones (not those hidden only by CSS); Home and End jump to the ends, and tabbing back in returns to the last
-  item used. Tooltip and Popover triggers work as items; a text field or select keeps its own tab stop and keys.
+  between items (left and right, or up and down when `orientation="vertical"`), wrapping and skipping disabled items
+  and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the ends, and tabbing
+  back in returns to the last item used. Tooltip and Popover triggers work as items. Text, number, date and similar
+  inputs, selects, text areas and editable content keep their own tab stop and keys, as do TextField and SearchField
+  with everything inside them.
 
 Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
 dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger: handlers, refs and
@@ -117,14 +139,15 @@ prefix, so importing the tokens leaves your app's classes alone. The one excepti
   signal colour.
 - **Signals** `pc-primary`, `pc-success`, `pc-warning`, `pc-danger`, `pc-info`, each with a `pc-on-*` text colour.
 - **Radius** `rounded-pc-sm`, `-md`, `-lg`, `-xl`; **shadow** `shadow-pc-raised`, `shadow-pc-glass`, `shadow-pc-filled`
-  for signal-coloured fills, `shadow-pc-lip` for a surface that keeps its own border, and `shadow-pc-pane` for a large
-  panel; **blur** `blur-pc-glass`.
+  for signal-coloured fills, `shadow-pc-lip` for a surface that keeps its own border, `shadow-pc-well` for a recessed
+  field, and `shadow-pc-pane` for a large panel; **blur** `blur-pc-glass`.
 - **Type** `text-pc-label`, `text-pc-body`, `text-pc-title`, `text-pc-display`.
 - **Motion** `animate-pc-enter`.
 
-Light falls from the top, slightly right of vertical: both shadows carry a 1px inner rim, brighter along the top edge
-and faintly along the right, and drop down-left. `--pc-light-x` (the horizontal lean, 0.41 by default) sets the angle.
-The `pc-glass` utility adds the backdrop blur and shadow, and falls back to an opaque surface under
+Light falls from the top, slightly right of vertical. Every shadow but `shadow-pc-well` carries a 1px inner rim,
+brighter along the top edge and faintly along the right (`shadow-pc-lip` keeps only that lip), and drops down-left;
+`shadow-pc-well` shades a recess's inner top edge instead. `--pc-light-x` (the horizontal lean, 0.41 by default) sets
+the angle. The `pc-glass` utility adds the backdrop blur and shadow, and falls back to an opaque surface under
 `prefers-reduced-transparency` or where `backdrop-filter` is unsupported.
 
 Dark mode follows a `.dark` class on any ancestor, usually `<html>`: the `pc-` colours and the shadows switch under it,

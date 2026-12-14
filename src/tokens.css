@@ -58,6 +58,8 @@
     calc(var(--pc-light-x) * -1px) 1px 1px color-mix(in oklab, var(--pc-shadow) 20%, transparent),
     calc(var(--pc-light-x) * -12px) 12px 40px -12px
       color-mix(in oklab, var(--pc-shadow) 60%, transparent);
+  --shadow-pc-well: inset calc(var(--pc-light-x) * -1px) 1px 2px
+    color-mix(in oklab, var(--pc-shadow) 40%, transparent);
   --shadow-pc-pane:
     inset calc(var(--pc-light-x) * -1px) 1px 0 var(--pc-rim),
     inset 0 0 0 1px color-mix(in oklab, var(--pc-rim) 35%, transparent),

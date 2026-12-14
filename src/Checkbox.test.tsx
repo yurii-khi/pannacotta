@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { compile } from "tailwindcss";
 import { Checkbox } from "./Checkbox";
 
 it("is a checkbox named by its label that toggles on click and Space", async () => {
@@ -52,4 +54,24 @@ it("accepts aria-label instead of visible text, and requires one of them", () =>
 
   // @ts-expect-error a checkbox needs an accessible name
   void (<Checkbox />);
+});
+
+it("keeps a border on a checked or mixed box when the system forces colours", async () => {
+  render(<Checkbox>Remember me</Checkbox>);
+  const css = readFileSync("src/tokens.css", "utf8");
+  const { build } = await compile(`${css}\n@tailwind utilities;`);
+  const output = build(screen.getByRole("checkbox").className.split(" ")).replace(/\s+/g, " ");
+
+  for (const state of ["checked", "indeterminate"]) {
+    const removed = output.indexOf(
+      `.${state}\\:border-0:${state} { border-style: var(--tw-border-style); border-width: 0px; }`,
+    );
+    const restored = output.indexOf(
+      `.forced-colors\\:${state}\\:border:${state} { border-style: var(--tw-border-style); border-width: 1px; }`,
+    );
+    expect(removed, state).toBeGreaterThan(-1);
+    expect(output.lastIndexOf("@media (forced-colors: active) {", restored), state).toBeGreaterThan(
+      removed,
+    );
+  }
 });

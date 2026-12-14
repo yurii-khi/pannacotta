@@ -1,4 +1,4 @@
-import { Button, IconButton, Popover, toast, Toolbar, Tooltip } from "../src";
+import { Button, IconButton, Popover, SearchField, toast, Toolbar, Tooltip } from "../src";
 import type { ToastSeverity } from "../src";
 import { Section } from "./Section";
 
@@ -89,6 +89,7 @@ export function ToolbarSection() {
             </Button>
           </div>
         </Popover>
+        <SearchField aria-label="Search rows" placeholder="Search" />
         <Button variant="primary">Export</Button>
       </Toolbar>
     </Section>
