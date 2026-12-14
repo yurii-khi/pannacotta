@@ -20,6 +20,24 @@ export { SearchField } from "./SearchField";
 export type { SearchFieldProps } from "./SearchField";
 export { StatCard } from "./StatCard";
 export type { StatCardProps, StatCardTone } from "./StatCard";
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./Table";
+export type {
+  TableAlign,
+  TableCellProps,
+  TableDensity,
+  TableHeadProps,
+  TableProps,
+  TableRowProps,
+} from "./Table";
 export { Tab, TabList, TabPanel, Tabs } from "./Tabs";
 export type { TabListProps, TabPanelProps, TabProps, TabsProps } from "./Tabs";
 export { TextField } from "./TextField";

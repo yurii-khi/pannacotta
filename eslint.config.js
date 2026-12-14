@@ -19,4 +19,8 @@ export default defineConfig(
       ],
     },
   },
+  {
+    files: ["demo/TableSection.tsx"],
+    rules: { "react-hooks/incompatible-library": "off" },
+  },
 );

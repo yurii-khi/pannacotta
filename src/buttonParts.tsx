@@ -23,7 +23,7 @@ export const buttonSizes: Record<ButtonSize, string> = {
 };
 
 export const selectedMark =
-  "bg-pc-raised text-pc-fg shadow-pc-raised forced-colors:bg-[SelectedItem] forced-colors:text-[SelectedItemText]";
+  "bg-pc-raised text-pc-fg shadow-pc-raised forced-color-adjust-none forced-colors:bg-[SelectedItem] forced-colors:text-[SelectedItemText] forced-colors:focus-visible:outline-[CanvasText]";
 
 export function hasContent(node: ReactNode) {
   return node != null && node !== false && node !== "";

@@ -12,6 +12,12 @@ import {
   SearchField,
   StatCard,
   Tab,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   TabList,
   TabPanel,
   Tabs,
@@ -56,6 +62,18 @@ it("renders on the server, leaving pending toasts to the browser", () => {
           <TreeItem value="q1" label="Q1 summary" />
         </TreeItem>
       </Tree>
+      <Table density="compact" striped>
+        <TableHeader>
+          <TableRow>
+            <TableHead align="end">Total</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow selected>
+            <TableCell align="end">€96.00</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -73,6 +91,9 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('value="lamps"');
   expect(html).toMatch(/role="tab"[^>]*aria-selected="true"/);
   expect(html).toContain('role="tabpanel"');
+  expect(html).toMatch(/<table data-pc-density="compact" data-pc-striped="true"/);
+  expect(html).toMatch(/<th scope="col" class="[^"]*text-end tabular-nums/);
+  expect(html).toContain('<tr aria-selected="true"');
   expect(html).toMatch(/<a[^>]*aria-label="Home"[^>]*aria-current="page"/);
   expect(html).toMatch(/role="group" aria-labelledby="[^"]+"/);
   expect(html).toMatch(/role="treeitem" aria-labelledby="[^"]+" aria-selected="true"/);

@@ -3,7 +3,7 @@
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
-tree, tooltip, popover, toast and toolbar are here; more components come next.
+tree, table, tooltip, popover, toast and toolbar are here; more components come next.
 
 ## Install
 
@@ -47,6 +47,14 @@ import {
   SearchField,
   StatCard,
   Tab,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
   TabList,
   TabPanel,
   Tabs,
@@ -141,6 +149,19 @@ toast({ title: "Draft saved", severity: "success" });
   item or moves into it, left closes it or moves to its parent, Home and End jump to the ends, and a typed letter jumps
   to the next item starting with it. Enter, Space or a click on the row selects; focus alone does not, and a click on
   the chevron only opens or closes. Closed children stay mounted but `hidden`.
+- **Table**: a `<table>` in a pane that scrolls both ways, so the header stays put while the rows scroll under it. Its
+  ref and props go to the `<table>`; a **TableCaption** names it. Bound the pane's height with
+  `--pc-table-max-height` (`none`) on the Table's parent or above. `density="compact"` tightens the rows, whose
+  vertical padding is `--pc-table-cell-py` (0.625rem, compact 0.25rem; a class on the Table overrides both), and
+  `striped` shades every other body row. **TableHeader**, **TableBody** and **TableFooter** are its row groups and
+  **TableRow** its rows: a body row lights on hover, and `selected` gives a row the raised look and `aria-selected`;
+  a row with `tabIndex` shows a focus ring inside its edge. **TableHead** is a sticky column header (`scope="col"`)
+  and **TableCell** a cell; both take `align` (`start`, `center`, or `end`, which also sets tabular figures for
+  numbers). `sticky="end"` on a column's TableHead and TableCells pins it to the inline end (the right, or the left in
+  right-to-left text), on a surface that follows the row's hover, stripe and selection, so a trailing actions column
+  stays in view while the rest scrolls under it; the pinned cell covers the stretch of a focused row's ring that runs
+  under it. The parts carry no data logic, so they render plain arrays and the output of a headless table library
+  alike.
 - **Tooltip**: wraps one focusable element and describes it. It opens on hover after `delay` (400 ms) and on
   keyboard focus, and closes on Escape, on blur, or when the pointer leaves (unless keyboard focus opened it); the
   pointer can move onto it. Its trigger must not be `disabled`; use `aria-disabled` instead. `describes={false}` keeps
@@ -168,8 +189,10 @@ dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go
 `aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value wins. The two
 nest either way; `panelClassName` styles the floating panel.
 
-Set colours and sizes through the props: a `className` such as `bg-*` or `text-lg` may or may not win over the
-variant or size, depending on CSS order.
+Apart from Tooltip and Popover, which pass `className` to their trigger, every component appends your `className`
+after its own classes on its element and merges nothing, so it composes with plain `clsx`. Which of two conflicting
+utilities wins is decided by CSS order, not by their order in the attribute: set colours and sizes through the props,
+or force a class with Tailwind's `!` suffix.
 
 ### Pill geometry
 
@@ -224,7 +247,10 @@ npm install
 npm run dev
 ```
 
-`npm run dev` serves the demo page; `npm test`, `npm run lint` and `npm run typecheck` check the code.
+`npm run dev` serves the demo page; `npm test`, `npm run lint` and `npm run typecheck` check the code, and
+`npm run licenses` checks the licences of the runtime dependencies. After `npm run build`,
+`npm run typecheck:consumer` checks that the published types work in a consumer with `strict` and
+`exactOptionalPropertyTypes`.
 
 ## Licence
 

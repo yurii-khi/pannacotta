@@ -100,6 +100,15 @@
     --pc-rim-on-color: oklch(1 0 0 / 0.3);
     --pc-card-radius: var(--radius-pc-xl);
     --pc-card-padding: 1rem;
+    --pc-table-cell-py: 0.625rem;
+  }
+
+  [data-pc-density="compact"] {
+    --pc-table-cell-py: 0.25rem;
+  }
+
+  [data-pc-striped] > tbody > tr:nth-child(even) {
+    --pc-row-fill: color-mix(in oklab, var(--color-pc-inset) 60%, var(--color-pc-surface));
   }
 
   .dark {

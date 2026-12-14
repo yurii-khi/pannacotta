@@ -72,7 +72,7 @@ it("keeps the selected item marked when the system forces colours", async () => 
 
   expect(other.filter((name) => name.startsWith("forced-colors:"))).toEqual([]);
   expect(build(selected).replace(/\s+/g, " ")).toContain(
-    "@media (forced-colors: active) { .forced-colors\\:bg-\\[SelectedItem\\] { background-color: SelectedItem; } .forced-colors\\:text-\\[SelectedItemText\\] { color: SelectedItemText; } }",
+    "@media (forced-colors: active) { .forced-colors\\:bg-\\[SelectedItem\\] { background-color: SelectedItem; } .forced-colors\\:text-\\[SelectedItemText\\] { color: SelectedItemText; } .forced-colors\\:focus-visible\\:outline-\\[CanvasText\\]:focus-visible { outline-color: CanvasText; } }",
   );
 });
 

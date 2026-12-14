@@ -16,5 +16,6 @@
     "noEmit": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["src", "demo", "test", "*.ts"]
+  "include": ["src", "demo", "test", "*.ts"],
+  "exclude": ["test/consumer"]
 }

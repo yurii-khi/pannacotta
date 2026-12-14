@@ -33,6 +33,7 @@ it("shows every token section in both themes", () => {
     "Navigation",
     "Cards",
     "Tree",
+    "Table",
     "Tooltip and popover",
     "Toolbar",
     "Toast",

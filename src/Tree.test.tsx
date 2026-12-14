@@ -211,14 +211,13 @@ it("moves focus and its tab stop to the nearest shown ancestor when the focused 
 it("moves focus to the nearest shown ancestor even where hiding the focused item blurs it", async () => {
   const user = userEvent.setup();
   const tabIndex = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "tabIndex");
-  const blur = vi.spyOn(HTMLElement.prototype, "tabIndex", "set").mockImplementation(function (
+  vi.spyOn(HTMLElement.prototype, "tabIndex", "set").mockImplementation(function (
     this: HTMLElement,
     value: number,
   ) {
     tabIndex?.set?.call(this, value);
     if (this === document.activeElement && this.closest("[hidden]")) this.blur();
   });
-  onTestFinished(() => blur.mockRestore());
   const { rerender } = render(<Files expanded={["docs", "reports"]} />);
 
   await user.click(screen.getByText("Q1 summary"));
