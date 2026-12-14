@@ -2,7 +2,8 @@
 
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
-Early work in progress: the design tokens, buttons, checkbox, tooltip and popover are here; more components come next.
+Early work in progress: the design tokens, buttons, checkbox, tooltip, popover, toast and toolbar are here; more
+components come next.
 
 ## Install
 
@@ -28,10 +29,11 @@ its components use (the path is relative to that stylesheet):
 ## Components
 
 Every component passes its `ref` and any other props, `data-*` attributes and event handlers included, to its
-interactive element.
+interactive element. The build is marked `"use client"`, so the components render from React Server Components;
+`toast()` is client-only. No component hard-codes user-facing text without a prop to replace it.
 
 ```tsx
-import { Button, Checkbox, IconButton, Popover, Tooltip } from "pannacotta";
+import { Button, Checkbox, IconButton, Popover, toast, ToastProvider, Toolbar, Tooltip } from "pannacotta";
 
 <Button variant="primary" iconEnd={<ArrowRight />}>Continue</Button>
 <Tooltip content="Close the panel">
@@ -40,6 +42,13 @@ import { Button, Checkbox, IconButton, Popover, Tooltip } from "pannacotta";
 <Popover label="Filters" trigger={<Button>Filter</Button>}>
   <Checkbox defaultChecked>Only mine</Checkbox>
 </Popover>
+<Toolbar aria-label="Table">
+  <IconButton label="Add" icon={<Plus />} />
+  <Button>Export</Button>
+</Toolbar>
+
+<ToastProvider>{app}</ToastProvider>
+toast({ title: "Draft saved", severity: "success" });
 ```
 
 - **Button**: variants `primary`, `secondary` (default), `ghost`, `danger`; sizes `sm`, `md` (default), `lg`; a
@@ -51,14 +60,27 @@ import { Button, Checkbox, IconButton, Popover, Tooltip } from "pannacotta";
   `aria-labelledby`. `indeterminate` shows the mixed state and is controlled: pair it with `onChange`.
 - **Tooltip**: wraps one focusable element and describes it. It opens on hover after `delay` (400 ms) and on
   keyboard focus, and closes on Escape, on blur, or when the pointer leaves (unless keyboard focus opened it); the
-  pointer can move onto it. Its trigger must be focusable and not `disabled`; use `aria-disabled` instead.
-- **Popover**: a non-modal dialog opened by its `trigger`; `label` or `aria-labelledby` names it. Focus moves into it on open and back to
-  the trigger on Escape; a click outside closes it. It works uncontrolled (`defaultOpen`) or controlled (`open`,
-  `onOpenChange`).
+  pointer can move onto it. Its trigger must not be `disabled`; use `aria-disabled` instead.
+- **Popover**: a non-modal dialog opened by its `trigger`; `label` or `aria-labelledby` names it. Focus moves into it
+  on open and back to the trigger on Escape; a click outside closes it. It works uncontrolled (`defaultOpen`) or
+  controlled (`open`, `onOpenChange`).
+- **Toast**: `toast({ title, description, severity, duration, action, dismissProps })` shows one and returns its id;
+  `toast.dismiss(id)` closes it, `toast.dismiss()` closes all. `action` takes Button props plus a `label`, and
+  `dismissProps` go to the Dismiss button. Mount one `ToastProvider`; it lists toasts bottom-right in a region named
+  by `label` ("Notifications"), in the theme where it is mounted, and renders no toasts on the server. `dismissLabel`
+  ("Dismiss") names each Dismiss button. `danger` toasts go to an `alert` live region and the rest to a `status` one,
+  so the two groups stack apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while the pointer or
+  focus is on the toasts, and enters with a short animation that reduced motion turns off. Closing one from the
+  keyboard moves focus to the next toast, or back to where it was before the toasts.
+- **Toolbar**: groups buttons as one tab stop, named by `aria-label` or `aria-labelledby`. The arrow keys move
+  between items (left and right, or up and down when `orientation="vertical"`), wrapping and skipping disabled and
+  `hidden` ones (not those hidden only by CSS); Home and End jump to the ends, and tabbing back in returns to the last
+  item used. Tooltip and Popover triggers work as items; a text field or select keeps its own tab stop and keys.
 
 Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
-dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger, composed with its
-own, so the two nest either way; `panelClassName` styles the floating panel.
+dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger: handlers, refs and
+`aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value wins. The two
+nest either way; `panelClassName` styles the floating panel.
 
 Set colours and sizes through the props: a `className` such as `bg-*` or `text-lg` may or may not win over the
 variant or size, depending on CSS order.
@@ -97,6 +119,7 @@ prefix, so importing the tokens leaves your app's classes alone. The one excepti
 - **Radius** `rounded-pc-sm`, `-md`, `-lg`, `-xl`; **shadow** `shadow-pc-raised`, `shadow-pc-glass`; **blur**
   `blur-pc-glass`.
 - **Type** `text-pc-label`, `text-pc-body`, `text-pc-title`, `text-pc-display`.
+- **Motion** `animate-pc-enter`.
 
 The `pc-glass` utility adds the backdrop blur and shadow, and falls back to an opaque surface under
 `prefers-reduced-transparency` or where `backdrop-filter` is unsupported.

@@ -1,0 +1,96 @@
+import { Button, IconButton, Popover, toast, Toolbar, Tooltip } from "../src";
+import type { ToastSeverity } from "../src";
+import { Section } from "./Section";
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+const samples: [ToastSeverity, string, string][] = [
+  ["info", "Sync scheduled", "Runs again in five minutes."],
+  ["success", "Draft saved", "All changes are stored."],
+  ["warning", "Storage almost full", "Free up space to keep syncing."],
+  ["danger", "Upload failed", "The file is larger than 10 MB."],
+];
+
+export function ToastSection({ onToast }: { onToast: () => void }) {
+  return (
+    <Section title="Toast">
+      <div className="flex flex-wrap gap-2">
+        {samples.map(([severity, title, description]) => (
+          <Button
+            key={severity}
+            variant="secondary"
+            onClick={() => {
+              onToast();
+              toast({ severity, title, description });
+            }}
+          >
+            {severity}
+          </Button>
+        ))}
+        <Button
+          variant="secondary"
+          onClick={() => {
+            onToast();
+            toast({
+              title: "Row deleted",
+              action: { label: "Undo", onClick: () => toast({ title: "Row restored" }) },
+            });
+          }}
+        >
+          With action
+        </Button>
+      </div>
+    </Section>
+  );
+}
+
+export function ToolbarSection() {
+  return (
+    <Section title="Toolbar">
+      <Toolbar aria-label="Table" className="w-fit rounded-full bg-pc-surface p-1 shadow-pc-raised">
+        <Tooltip content="Add a row">
+          <IconButton label="Add" icon={<Icon d="M12 5v14M5 12h14" />} />
+        </Tooltip>
+        <Tooltip content="Duplicate the row">
+          <IconButton label="Duplicate" icon={<Icon d="M8 8h11v11H8zM5 16V5h11" />} />
+        </Tooltip>
+        <IconButton
+          label="Delete"
+          icon={<Icon d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />}
+          disabled
+        />
+        <Popover
+          label="Sort"
+          trigger={
+            <Button variant="ghost" iconEnd={<Icon d="M6 9l6 6 6-6" />}>
+              Sort
+            </Button>
+          }
+        >
+          <div className="flex flex-col gap-1">
+            <Button size="sm" variant="ghost">
+              Newest first
+            </Button>
+            <Button size="sm" variant="ghost">
+              Oldest first
+            </Button>
+          </div>
+        </Popover>
+        <Button variant="primary">Export</Button>
+      </Toolbar>
+    </Section>
+  );
+}

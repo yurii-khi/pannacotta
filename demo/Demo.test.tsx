@@ -1,5 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { toast } from "../src";
 import { Demo } from "./Demo";
+
+afterEach(() => act(() => toast.dismiss()));
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -25,6 +29,8 @@ it("shows every token section in both themes", () => {
     "Buttons",
     "Checkbox",
     "Tooltip and popover",
+    "Toolbar",
+    "Toast",
     "Neutral scale",
     "Surfaces",
     "Signals",
@@ -33,6 +39,17 @@ it("shows every token section in both themes", () => {
   ]) {
     expect(screen.getAllByRole("heading", { level: 3, name: section })).toHaveLength(2);
   }
+});
+
+it("shows toasts in the theme of the sheet that raised them", async () => {
+  const user = userEvent.setup();
+  render(<Demo />);
+  const darkSheet = screen.getByRole("heading", { level: 2, name: "Dark" })
+    .parentElement as HTMLElement;
+
+  await user.click(within(darkSheet).getByRole("button", { name: "success" }));
+
+  expect(screen.getByRole("region", { name: "Notifications" }).parentElement).toHaveClass("dark");
 });
 
 it("renders the dark sheet inside a .dark scope", () => {

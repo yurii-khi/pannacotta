@@ -38,6 +38,10 @@ export function useFloatingPanel(
   return { ...floating, setReference, setFloating, dark, nodeId };
 }
 
+export function joinIds(...ids: (string | undefined)[]) {
+  return ids.filter(Boolean).join(" ") || undefined;
+}
+
 export function withFloatingTree<P extends object>(Panel: (props: P) => ReactNode) {
   return function InFloatingTree(props: P) {
     return useFloatingParentNodeId() == null ? (

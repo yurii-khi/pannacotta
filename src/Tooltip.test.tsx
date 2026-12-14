@@ -80,7 +80,6 @@ it("passes its ref and other props to the trigger, and panelClassName to the too
   const trigger = screen.getByRole("button");
 
   await user.hover(trigger);
-  await user.keyboard("{Escape}");
   await user.tab();
 
   expect(ref.current).toBe(trigger);

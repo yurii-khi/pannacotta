@@ -1,0 +1,263 @@
+import { act, createRef, useState } from "react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Button } from "./Button";
+import { IconButton } from "./IconButton";
+import { Popover } from "./Popover";
+import { Toolbar } from "./Toolbar";
+import { Tooltip } from "./Tooltip";
+
+function Formatting(props: { orientation?: "horizontal" | "vertical" }) {
+  return (
+    <>
+      <button>Before</button>
+      <Toolbar aria-label="Formatting" {...props}>
+        <Button>Bold</Button>
+        <Button disabled>Italic</Button>
+        <Button>Underline</Button>
+        <IconButton label="Clear" icon={null} />
+      </Toolbar>
+      <button>After</button>
+    </>
+  );
+}
+
+const button = (name: string) => screen.getByRole("button", { name });
+
+it("is a named toolbar, horizontal by default", () => {
+  render(<Formatting />);
+
+  const toolbar = screen.getByRole("toolbar", { name: "Formatting" });
+  expect(toolbar).toHaveAttribute("aria-orientation", "horizontal");
+});
+
+it("is one tab stop", async () => {
+  const user = userEvent.setup();
+  render(<Formatting />);
+
+  await user.tab();
+  await user.tab();
+  expect(button("Bold")).toHaveFocus();
+
+  await user.tab();
+  expect(button("After")).toHaveFocus();
+  expect(button("Italic")).toHaveAttribute("tabindex", "-1");
+});
+
+it("moves with the arrow keys, wrapping and skipping disabled items, and jumps with Home and End", async () => {
+  const user = userEvent.setup();
+  render(<Formatting />);
+  await user.click(button("Bold"));
+
+  await user.keyboard("{ArrowRight}");
+  expect(button("Underline")).toHaveFocus();
+  await user.keyboard("{ArrowRight}{ArrowRight}");
+  expect(button("Bold")).toHaveFocus();
+  await user.keyboard("{ArrowLeft}");
+  expect(button("Clear")).toHaveFocus();
+  await user.keyboard("{Home}");
+  expect(button("Bold")).toHaveFocus();
+  await user.keyboard("{End}");
+  expect(button("Clear")).toHaveFocus();
+});
+
+it("uses the up and down arrows when vertical", async () => {
+  const user = userEvent.setup();
+  render(<Formatting orientation="vertical" />);
+  await user.click(button("Bold"));
+
+  expect(screen.getByRole("toolbar")).toHaveAttribute("aria-orientation", "vertical");
+  await user.keyboard("{ArrowRight}");
+  expect(button("Bold")).toHaveFocus();
+  await user.keyboard("{ArrowDown}");
+  expect(button("Underline")).toHaveFocus();
+  await user.keyboard("{ArrowUp}");
+  expect(button("Bold")).toHaveFocus();
+});
+
+it("returns to the last focused item when tabbed back into", async () => {
+  const user = userEvent.setup();
+  render(<Formatting />);
+  await user.click(button("Bold"));
+  await user.keyboard("{ArrowRight}");
+
+  await user.tab();
+  await user.tab({ shift: true });
+
+  expect(button("Underline")).toHaveFocus();
+});
+
+it("passes its ref and other props to the toolbar and lets its handlers run first", async () => {
+  const user = userEvent.setup();
+  const ref = createRef<HTMLDivElement>();
+  const onKeyDown = vi.fn(
+    (event: React.KeyboardEvent) => event.key === "End" && event.preventDefault(),
+  );
+  render(
+    <Toolbar aria-label="Formatting" ref={ref} data-track="format" onKeyDown={onKeyDown}>
+      <Button>Bold</Button>
+      <Button>Underline</Button>
+    </Toolbar>,
+  );
+  await user.click(button("Bold"));
+
+  await user.keyboard("{End}");
+
+  expect(ref.current).toBe(screen.getByRole("toolbar"));
+  expect(ref.current).toHaveAttribute("data-track", "format");
+  expect(onKeyDown).toHaveBeenCalled();
+  expect(button("Bold")).toHaveFocus();
+});
+
+it("composes with Tooltip and Popover", async () => {
+  const user = userEvent.setup();
+  render(
+    <Toolbar aria-label="Table">
+      <Tooltip content="Add a row">
+        <IconButton label="Add" icon={null} />
+      </Tooltip>
+      <Popover label="Filters" trigger={<Button>Filter</Button>}>
+        <button>Only mine</button>
+        <button>Archived</button>
+      </Popover>
+    </Toolbar>,
+  );
+  await user.tab();
+  expect(await screen.findByRole("tooltip")).toHaveTextContent("Add a row");
+
+  await user.keyboard("{ArrowRight}");
+  expect(button("Filter")).toHaveFocus();
+  await user.keyboard("{Enter}");
+  await screen.findByRole("dialog", { name: "Filters" });
+  await user.click(button("Only mine"));
+  await user.keyboard("{ArrowRight}");
+
+  expect(button("Only mine")).toHaveFocus();
+  expect(button("Add")).toHaveAttribute("tabindex", "-1");
+  expect(button("Filter")).toHaveAttribute("tabindex", "0");
+});
+
+it("skips the focus guards of an open Popover and lets Tab enter its panel", async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <Toolbar aria-label="Table">
+        <Button>Add</Button>
+        <Popover open label="Filters" trigger={<Button>Filter</Button>}>
+          <button>Only mine</button>
+        </Popover>
+        <Button>Export</Button>
+      </Toolbar>
+      <button>After</button>
+    </>,
+  );
+  await waitFor(() => expect(button("Only mine")).toHaveFocus());
+
+  act(() => button("Filter").focus());
+  await user.keyboard("{ArrowRight}");
+  expect(button("Export")).toHaveFocus();
+
+  act(() => button("Filter").focus());
+  await user.tab();
+  expect(button("Only mine")).toHaveFocus();
+});
+
+function Saver() {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button disabled={busy} onClick={() => setBusy(true)}>
+      Save
+    </Button>
+  );
+}
+
+function More() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>More</Button>
+      {open && <Button>Extra</Button>}
+    </>
+  );
+}
+
+it("keeps one tab stop when an item changes without the toolbar rendering", async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <button>Before</button>
+      <Toolbar aria-label="Draft">
+        <Saver />
+        <More />
+        <Button>Share</Button>
+      </Toolbar>
+    </>,
+  );
+
+  await user.click(button("Save"));
+  await act(async () => {});
+  act(() => button("Before").focus());
+  await user.tab();
+  expect(button("More")).toHaveFocus();
+
+  await user.keyboard("{Enter}");
+  await act(async () => {});
+  expect(button("Extra")).toHaveAttribute("tabindex", "-1");
+});
+
+it("leaves text fields their own keys and tab stop, with every other item still reachable", async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <Toolbar aria-label="Search">
+        <Button>Clear</Button>
+        <input aria-label="Query" defaultValue="hello" />
+        <Button>Go</Button>
+      </Toolbar>
+      <button>After</button>
+    </>,
+  );
+  const query = screen.getByRole("textbox");
+
+  await user.tab();
+  expect(button("Clear")).toHaveFocus();
+  await user.keyboard("{ArrowRight}");
+  expect(button("Go")).toHaveFocus();
+  await user.tab({ shift: true });
+  expect(query).toHaveFocus();
+  await user.keyboard("{ArrowLeft}{ArrowRight}{Home}{End}");
+  expect(query).toHaveFocus();
+  await user.tab();
+  expect(button("Go")).toHaveFocus();
+  await user.keyboard("{ArrowLeft}");
+  expect(button("Clear")).toHaveFocus();
+});
+
+it("leaves modified presses to the browser", async () => {
+  const user = userEvent.setup();
+  render(<Formatting />);
+  await user.click(button("Bold"));
+
+  await user.keyboard("{Alt>}{ArrowRight}{/Alt}");
+
+  expect(button("Bold")).toHaveFocus();
+});
+
+it("skips hidden items when choosing the tab stop", async () => {
+  const user = userEvent.setup();
+  render(
+    <>
+      <button>Before</button>
+      <Toolbar aria-label="Draft">
+        <input type="hidden" name="draft" value="1" />
+        <Button hidden>Later</Button>
+        <Button>Save</Button>
+      </Toolbar>
+    </>,
+  );
+
+  await user.tab();
+  await user.tab();
+
+  expect(button("Save")).toHaveFocus();
+});

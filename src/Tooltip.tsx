@@ -12,7 +12,7 @@ import type { OpenChangeReason } from "@floating-ui/react";
 import { cloneElement, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { cx } from "./cx";
-import { useFloatingPanel, withFloatingTree } from "./floating";
+import { joinIds, useFloatingPanel, withFloatingTree } from "./floating";
 import type { FloatingPlacement, Trigger, TriggerProps } from "./floating";
 
 export type TooltipProps = Omit<TriggerProps, "content" | "children"> & {
@@ -55,20 +55,17 @@ function TooltipPanel({
     { reference: props },
   ]);
   const triggerRef = useMergeRefs([setReference, children.props.ref, ref]);
-  const describedBy = [
-    children.props["aria-describedby"],
-    props["aria-describedby"],
-    open ? id : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
 
   return (
     <FloatingNode id={nodeId}>
       {cloneElement(children, {
         ...getReferenceProps(children.props),
         ref: triggerRef,
-        "aria-describedby": describedBy || undefined,
+        "aria-describedby": joinIds(
+          children.props["aria-describedby"],
+          props["aria-describedby"],
+          open ? id : undefined,
+        ),
       })}
       {open && (
         <FloatingPortal>

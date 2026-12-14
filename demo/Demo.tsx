@@ -1,4 +1,7 @@
+import { useState } from "react";
+import { ToastProvider } from "../src";
 import { ButtonSection } from "./ButtonSection";
+import { ToastSection, ToolbarSection } from "./FeedbackSection";
 import { CheckboxSection, OverlaySection } from "./OverlaySection";
 import { Section } from "./Section";
 
@@ -39,7 +42,9 @@ const radii = [
   ["full", "rounded-full"],
 ] as const;
 
-function Sheet({ theme }: { theme: "Light" | "Dark" }) {
+type Theme = "Light" | "Dark";
+
+function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
   return (
     <div
       className={`${theme === "Dark" ? "dark" : ""} space-y-8 rounded-pc-xl bg-pc-canvas p-6 text-pc-body text-pc-fg`}
@@ -51,6 +56,10 @@ function Sheet({ theme }: { theme: "Light" | "Dark" }) {
       <CheckboxSection />
 
       <OverlaySection />
+
+      <ToolbarSection />
+
+      <ToastSection onToast={onToast} />
 
       <Section title="Neutral scale">
         <ul className="grid grid-cols-11 gap-1">
@@ -124,6 +133,8 @@ function Sheet({ theme }: { theme: "Light" | "Dark" }) {
 }
 
 export function Demo() {
+  const [toastTheme, setToastTheme] = useState<Theme>("Light");
+
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-6 text-pc-fg">
       <header>
@@ -131,8 +142,11 @@ export function Demo() {
         <p className="text-pc-fg-muted">Components and tokens in light and dark.</p>
       </header>
       <div className="grid gap-6 lg:grid-cols-2">
-        <Sheet theme="Light" />
-        <Sheet theme="Dark" />
+        <Sheet theme="Light" onToast={() => setToastTheme("Light")} />
+        <Sheet theme="Dark" onToast={() => setToastTheme("Dark")} />
+      </div>
+      <div className={toastTheme === "Dark" ? "dark" : undefined}>
+        <ToastProvider />
       </div>
     </main>
   );

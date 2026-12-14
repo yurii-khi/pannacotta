@@ -113,6 +113,20 @@ describe("shadows", () => {
   });
 });
 
+describe("motion", () => {
+  it("animates entry only when the user has not asked for reduced motion", async () => {
+    const { build } = await compile(`${css}\n@tailwind utilities;`);
+    const output = build(["motion-safe:animate-pc-enter"]).replace(/\s+/g, " ");
+
+    expect(output).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\) \{ \.motion-safe\\:animate-pc-enter \{ animation: var\(--animate-pc-enter\); \} \}/,
+    );
+    expect(output).toMatch(
+      /@keyframes pc-enter \{ from \{ opacity: 0; translate: 0 0\.5rem; \} \}/,
+    );
+  });
+});
+
 describe("button geometry", () => {
   it.each(["--pc-py", "--pc-px", "--pc-pill", "--pc-r"])(
     "registers %s as an inherited length",

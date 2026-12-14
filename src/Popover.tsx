@@ -11,7 +11,7 @@ import {
 import { cloneElement, useState } from "react";
 import type { ReactNode } from "react";
 import { cx } from "./cx";
-import { useFloatingPanel, withFloatingTree } from "./floating";
+import { joinIds, useFloatingPanel, withFloatingTree } from "./floating";
 import type { FloatingPlacement, Trigger, TriggerProps } from "./floating";
 
 type Name =
@@ -64,7 +64,11 @@ function PopoverPanel({
 
   return (
     <FloatingNode id={nodeId}>
-      {cloneElement(trigger, { ...getReferenceProps(trigger.props), ref: triggerRef })}
+      {cloneElement(trigger, {
+        ...getReferenceProps(trigger.props),
+        ref: triggerRef,
+        "aria-describedby": joinIds(trigger.props["aria-describedby"], props["aria-describedby"]),
+      })}
       {open && (
         <FloatingPortal>
           <FloatingFocusManager context={context} modal={false}>

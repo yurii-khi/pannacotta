@@ -158,6 +158,25 @@ it("works inside a Tooltip", async () => {
   expect(trigger).toHaveAttribute("aria-expanded", "true");
 });
 
+it("keeps its trigger's own description beside a wrapping Tooltip's", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tooltip content="Filter the list">
+      <Popover label="Filters" trigger={<button aria-describedby="hint">Filter</button>}>
+        <button>Only mine</button>
+      </Popover>
+    </Tooltip>,
+  );
+  const trigger = screen.getByRole("button", { name: "Filter" });
+
+  await user.tab();
+
+  expect(trigger).toHaveAttribute(
+    "aria-describedby",
+    `hint ${(await screen.findByRole("tooltip")).id}`,
+  );
+});
+
 it("lets Escape close a tooltip inside it before closing itself", async () => {
   const user = userEvent.setup();
   render(

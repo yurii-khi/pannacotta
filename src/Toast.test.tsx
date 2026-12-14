@@ -1,0 +1,244 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { toast, ToastProvider } from "./Toast";
+import type { ToastOptions, ToastProviderProps } from "./Toast";
+
+function show(options: ToastOptions) {
+  let id = "";
+  act(() => {
+    id = toast(options);
+  });
+  return id;
+}
+
+function elapse(ms: number) {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+});
+
+afterEach(() => {
+  act(() => toast.dismiss());
+  vi.useRealTimers();
+});
+
+function setup(props?: ToastProviderProps) {
+  render(
+    <ToastProvider {...props}>
+      <button>Page</button>
+    </ToastProvider>,
+  );
+  return userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+}
+
+const toastNamed = (text: string) => screen.getByText(text).closest("li") as HTMLElement;
+
+it("keeps an empty polite and an empty assertive live region ready in a named region", () => {
+  setup();
+
+  const region = screen.getByRole("region", { name: "Notifications" });
+  expect(within(region).getByRole("status")).not.toHaveTextContent(/./);
+  expect(within(region).getByRole("alert")).not.toHaveTextContent(/./);
+});
+
+it.each([
+  ["info", "status"],
+  ["success", "status"],
+  ["warning", "status"],
+  ["danger", "alert"],
+] as const)("adds a %s toast to the %s region as a list item", (severity, role) => {
+  setup();
+  show({ title: "Heads up", description: "Details", severity });
+
+  const item = within(screen.getByRole(role)).getByRole("listitem");
+  expect(item).toHaveTextContent("Heads up");
+  expect(item).toHaveTextContent("Details");
+});
+
+it.each([
+  ["info", "bg-pc-info", "text-pc-on-info"],
+  ["success", "bg-pc-success", "text-pc-on-success"],
+  ["warning", "bg-pc-warning", "text-pc-on-warning"],
+  ["danger", "bg-pc-danger", "text-pc-on-danger"],
+] as const)(
+  "marks a %s toast with its on-colour glyph on a disc of its colour",
+  (severity, disc, glyph) => {
+    setup();
+    show({ title: "Heads up", severity });
+
+    const mark = toastNamed("Heads up").querySelector('[aria-hidden="true"]');
+    expect(mark).toHaveClass(disc, glyph);
+  },
+);
+
+it("draws a different glyph for each severity", () => {
+  setup();
+  const severities = ["info", "success", "warning", "danger"] as const;
+  for (const severity of severities) show({ title: severity, severity, duration: Infinity });
+
+  const glyphs = severities.map((severity) =>
+    toastNamed(severity).querySelector("path")?.getAttribute("d"),
+  );
+  expect(new Set(glyphs).size).toBe(severities.length);
+});
+
+it("takes its region and Dismiss labels from the provider", () => {
+  setup({ label: "Benachrichtigungen", dismissLabel: "Schließen" });
+  show({ title: "Gespeichert" });
+
+  expect(screen.getByRole("region", { name: "Benachrichtigungen" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Schließen" })).toBeInTheDocument();
+});
+
+it("dismisses itself after its duration, 5 seconds by default", () => {
+  setup();
+  show({ title: "Default" });
+  show({ title: "Quick", duration: 1000 });
+  show({ title: "Sticky", duration: Infinity });
+  show({ title: "Huge", duration: 2 ** 40 });
+
+  elapse(1000);
+  expect(screen.queryByText("Quick")).not.toBeInTheDocument();
+  expect(screen.getByText("Default")).toBeInTheDocument();
+
+  elapse(4000);
+  expect(screen.queryByText("Default")).not.toBeInTheDocument();
+  expect(screen.getByText("Sticky")).toBeInTheDocument();
+  expect(screen.getByText("Huge")).toBeInTheDocument();
+});
+
+it("pauses while the pointer is over the toasts and resumes with the time left", async () => {
+  const user = setup();
+  show({ title: "Draft saved", duration: 1000 });
+  elapse(600);
+
+  await user.hover(toastNamed("Draft saved"));
+  elapse(5000);
+  expect(screen.getByText("Draft saved")).toBeInTheDocument();
+
+  await user.unhover(toastNamed("Draft saved"));
+  elapse(300);
+  expect(screen.getByText("Draft saved")).toBeInTheDocument();
+  elapse(100);
+  expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+});
+
+it("pauses while focus is inside the toasts", async () => {
+  const user = setup();
+  show({ title: "Draft saved", duration: 1000 });
+
+  await user.tab();
+  await user.tab();
+  expect(screen.getByRole("button", { name: "Dismiss" })).toHaveFocus();
+  elapse(5000);
+
+  expect(screen.getByText("Draft saved")).toBeInTheDocument();
+});
+
+it("closes from the keyboard, handing focus to the next toast's Dismiss and then back to where it came from", async () => {
+  const user = setup();
+  show({ title: "First", duration: Infinity, action: { label: "Undo" } });
+  show({ title: "Second", duration: Infinity, action: { label: "Retry" } });
+
+  await user.tab();
+  await user.tab();
+  await user.tab();
+  expect(within(toastNamed("First")).getByRole("button", { name: "Dismiss" })).toHaveFocus();
+  await user.keyboard("{Enter}");
+
+  expect(screen.queryByText("First")).not.toBeInTheDocument();
+  expect(within(toastNamed("Second")).getByRole("button", { name: "Dismiss" })).toHaveFocus();
+
+  await user.keyboard("{Enter}");
+  expect(screen.getByRole("button", { name: "Page" })).toHaveFocus();
+});
+
+it("keeps where focus came from when the window loses and regains focus", async () => {
+  const user = setup();
+  show({ title: "Draft saved", duration: Infinity });
+
+  await user.tab();
+  await user.tab();
+  const dismiss = screen.getByRole("button", { name: "Dismiss" });
+  fireEvent.focusOut(dismiss, { relatedTarget: null });
+  fireEvent.focusIn(dismiss, { relatedTarget: null });
+  await user.keyboard("{Enter}");
+
+  expect(screen.getByRole("button", { name: "Page" })).toHaveFocus();
+});
+
+it("keeps focus where a mouse click left it and lets the rest expire", async () => {
+  const user = setup();
+  show({ title: "First", duration: Infinity });
+  show({ title: "Second", duration: 1000 });
+
+  await user.click(within(toastNamed("First")).getByRole("button", { name: "Dismiss" }));
+  expect(screen.getByRole("region")).not.toContainElement(document.activeElement as HTMLElement);
+  fireEvent.pointerLeave(screen.getByRole("region"));
+  elapse(1000);
+
+  expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+});
+
+it("resumes the others when a focused toast is removed by code", async () => {
+  const user = setup();
+  const first = show({ title: "First", duration: Infinity });
+  show({ title: "Second", duration: 1000 });
+
+  await user.tab();
+  await user.tab();
+  act(() => toast.dismiss(first));
+  elapse(1000);
+
+  expect(screen.queryByText("Second")).not.toBeInTheDocument();
+});
+
+it("runs its action, passes its props on, and closes", async () => {
+  const user = setup();
+  const onClick = vi.fn();
+  const onDismissClick = vi.fn();
+  show({
+    title: "Row deleted",
+    action: { label: "Undo", onClick, "data-track": "undo" },
+    dismissProps: { onClick: onDismissClick, "data-track": "close" },
+  });
+
+  const undo = screen.getByRole("button", { name: "Undo" });
+  expect(undo).toHaveAttribute("data-track", "undo");
+  expect(undo).not.toHaveAttribute("label");
+  expect(screen.getByRole("button", { name: "Dismiss" })).toHaveAttribute("data-track", "close");
+  await user.click(undo);
+
+  expect(onClick).toHaveBeenCalledOnce();
+  expect(screen.queryByText("Row deleted")).not.toBeInTheDocument();
+
+  show({ title: "Saved", dismissProps: { onClick: onDismissClick } });
+  await user.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(onDismissClick).toHaveBeenCalledOnce();
+  expect(screen.queryByText("Saved")).not.toBeInTheDocument();
+});
+
+it("can be dismissed by id, or all at once", () => {
+  setup();
+  const first = show({ title: "First" });
+  show({ title: "Second" });
+  show({ title: "Third" });
+
+  act(() => toast.dismiss(first));
+  expect(screen.queryByText("First")).not.toBeInTheDocument();
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+
+  act(() => toast.dismiss());
+  expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+});
+
+it("enters with the motion-safe animation class", () => {
+  setup();
+  show({ title: "Draft saved" });
+
+  expect(toastNamed("Draft saved")).toHaveClass("motion-safe:animate-pc-enter");
+});
