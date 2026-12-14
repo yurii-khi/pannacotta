@@ -13,6 +13,13 @@ export { IconRail, IconRailItem } from "./IconRail";
 export type { IconRailItemProps, IconRailProps } from "./IconRail";
 export { NavItem, NavSection } from "./Nav";
 export type { NavItemProps, NavSectionProps } from "./Nav";
+export { Pagination, PaginationButton, PaginationLink, PaginationPageSize } from "./Pagination";
+export type {
+  PaginationButtonProps,
+  PaginationLinkProps,
+  PaginationPageSizeProps,
+  PaginationProps,
+} from "./Pagination";
 export type { FloatingPlacement } from "./floating";
 export { Popover } from "./Popover";
 export type { PopoverProps } from "./Popover";
@@ -30,7 +37,10 @@ export {
   TableHeader,
   TableRow,
   TableSelectionBar,
+  TableSkeletonRows,
   TableSortButton,
+  TableState,
+  TableStateRow,
 } from "./Table";
 export type {
   TableAlign,
@@ -39,6 +49,9 @@ export type {
   TableHeadProps,
   TableProps,
   TableRowProps,
+  TableSkeletonRowsProps,
+  TableStateProps,
+  TableStateRowProps,
 } from "./Table";
 export { Tab, TabList, TabPanel, Tabs } from "./Tabs";
 export type { TabListProps, TabPanelProps, TabProps, TabsProps } from "./Tabs";

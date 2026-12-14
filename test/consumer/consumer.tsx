@@ -8,6 +8,10 @@ import {
   IconRailItem,
   NavItem,
   NavSection,
+  Pagination,
+  PaginationButton,
+  PaginationLink,
+  PaginationPageSize,
   Popover,
   SearchField,
   StatCard,
@@ -21,7 +25,10 @@ import {
   TableHeader,
   TableRow,
   TableSelectionBar,
+  TableSkeletonRows,
   TableSortButton,
+  TableState,
+  TableStateRow,
   TabList,
   TabPanel,
   Tabs,
@@ -33,6 +40,31 @@ import {
   Tree,
   TreeItem,
 } from "pannacotta";
+import type { MouseEvent, ReactNode } from "react";
+
+type Search = { page: number; size: number | "all" };
+
+function RouterLink(props: {
+  to: "/orders";
+  search: Search | ((previous: Search) => Search);
+  className?: string;
+  children?: ReactNode;
+  "aria-disabled"?: true | undefined;
+  onClick?: ((event: MouseEvent) => void) | undefined;
+}) {
+  const search =
+    typeof props.search === "function" ? props.search({ page: 1, size: 10 }) : props.search;
+  return (
+    <a
+      className={props.className}
+      aria-disabled={props["aria-disabled"]}
+      onClick={props.onClick}
+      href={`${props.to}?page=${search.page}&size=${search.size}`}
+    >
+      {props.children}
+    </a>
+  );
+}
 
 const columns = ["name", "total", "actions"] as const;
 const numeric = (column: string) => (column === "total" ? "end" : undefined);
@@ -72,6 +104,50 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
         </TabList>
         <TabPanel value="a">Summary</TabPanel>
       </Tabs>
+      <Table aria-busy={selectedId ? undefined : true}>
+        <TableBody>
+          <TableSkeletonRows rows={3} columns={columns.length} />
+          <TableStateRow
+            colSpan={columns.length}
+            error={selectedId ? undefined : true}
+            data-track="state"
+          >
+            Nothing here.
+          </TableStateRow>
+        </TableBody>
+      </Table>
+      <TableState error={selectedId === "error" ? true : undefined}>Failed.</TableState>
+      <Pagination aria-label="Pages" data-track="pager">
+        <PaginationPageSize
+          label="Rows"
+          value={selectedId ? "all" : "10"}
+          onChange={(event) => event.target.value}
+          data-track="size"
+        >
+          <option value="all">All</option>
+        </PaginationPageSize>
+        <PaginationLink
+          disabled={selectedId ? undefined : true}
+          className={selectedId ? undefined : "w-24"}
+          render={(link) => (
+            <RouterLink
+              to="/orders"
+              search={(previous) => ({ ...previous, page: previous.page + 1 })}
+              {...link}
+            />
+          )}
+        >
+          Next
+        </PaginationLink>
+        <PaginationLink
+          render={(link) => <RouterLink to="/orders" search={{ page: 1, size: "all" }} {...link} />}
+        >
+          First
+        </PaginationLink>
+        <PaginationButton disabled={selectedId ? undefined : true} data-track="next">
+          Next
+        </PaginationButton>
+      </Pagination>
       <TableSelectionBar data-track="selection">
         {selectedId ? "1 order selected." : null}
       </TableSelectionBar>

@@ -14,7 +14,10 @@ import {
   TableHeader,
   TableRow,
   TableSelectionBar,
+  TableSkeletonRows,
   TableSortButton,
+  TableState,
+  TableStateRow,
 } from "./Table";
 
 const tokens = readFileSync("src/tokens.css", "utf8");
@@ -521,4 +524,73 @@ it("keeps a checkbox's mark and every focus ring readable in a selected row when
   expect(await rules(selected.className.split(" "))).toMatch(
     /@media \(forced-colors: active\) \{[^@]* :focus-visible \{ outline-color: SelectedItemText; \}/,
   );
+});
+
+it("says what the table holds in a status line, or an alert when it failed, beside or inside the table", () => {
+  const ref = createRef<HTMLDivElement>();
+  const { rerender } = render(
+    <TableState ref={ref} data-track="state" role="presentation" className="py-2">
+      No orders yet.
+    </TableState>,
+  );
+  const line = screen.getByRole("status");
+
+  expect(ref.current).toBe(line);
+  expect(line).toHaveTextContent("No orders yet.");
+  expect(line).toHaveAttribute("data-track", "state");
+  expect(line).toHaveClass("text-pc-fg-muted", "py-2");
+  expect(line.className.endsWith("py-2")).toBe(true);
+
+  rerender(
+    <TableState ref={ref} error>
+      Orders could not be loaded.
+    </TableState>,
+  );
+  expect(screen.getByRole("alert")).toBe(ref.current);
+  expect(ref.current).toHaveClass("text-pc-danger");
+  expect(ref.current).not.toHaveClass("text-pc-fg-muted");
+});
+
+it("spans a state line across the body's columns in a row that never lights up", () => {
+  render(
+    <Table>
+      <TableBody>
+        <TableStateRow colSpan={4} data-track="empty" error>
+          Orders could not be loaded.
+        </TableStateRow>
+      </TableBody>
+    </Table>,
+  );
+  const alert = screen.getByRole("alert");
+  const cell = alert.parentElement as HTMLTableCellElement;
+  const tr = cell.parentElement as HTMLTableRowElement;
+
+  expect(cell.tagName).toBe("TD");
+  expect(cell.colSpan).toBe(4);
+  expect(tr).toHaveAttribute("data-track", "empty");
+  expect(tr).not.toHaveAttribute("class");
+});
+
+it("draws skeleton rows hidden from assistive tech, pulsing only when motion is welcome", async () => {
+  render(
+    <Table aria-busy="true">
+      <TableBody>
+        <TableSkeletonRows rows={3} columns={2} />
+      </TableBody>
+    </Table>,
+  );
+  const rows = [...document.querySelectorAll("tbody > tr")];
+
+  expect(rows).toHaveLength(3);
+  for (const tr of rows) {
+    expect(tr).toHaveAttribute("aria-hidden", "true");
+    expect(tr).not.toHaveAttribute("class");
+    expect(tr.children).toHaveLength(2);
+  }
+  const block = rows[0]?.querySelector("td > span") as HTMLElement;
+  expect(block).toHaveClass("motion-safe:animate-pulse", "bg-pc-fg/10");
+  expect(await rules(block.className.split(" "))).toMatch(
+    /@media \(forced-colors: active\) \{ \.forced-colors\\:bg-\\\[GrayText\\\] \{ background-color: GrayText; \}/,
+  );
+  expect(screen.queryAllByRole("row")).toHaveLength(0);
 });

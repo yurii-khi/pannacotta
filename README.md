@@ -3,7 +3,7 @@
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
-tree, table, tooltip, popover, toast and toolbar are here; more components come next.
+tree, table, pagination, tooltip, popover, toast and toolbar are here; more components come next.
 
 ## Install
 
@@ -43,6 +43,10 @@ import {
   IconRailItem,
   NavItem,
   NavSection,
+  Pagination,
+  PaginationButton,
+  PaginationLink,
+  PaginationPageSize,
   Popover,
   SearchField,
   StatCard,
@@ -56,7 +60,10 @@ import {
   TableHeader,
   TableRow,
   TableSelectionBar,
+  TableSkeletonRows,
   TableSortButton,
+  TableState,
+  TableStateRow,
   TabList,
   TabPanel,
   Tabs,
@@ -174,6 +181,19 @@ toast({ title: "Draft saved", severity: "success" });
 - **TableSelectionBar**: a `status` region beside the Table for the "select all" step: once a page is fully selected,
   put its message and a "Select all" or "Clear selection" Button inside. Keep it mounted so the change is announced;
   it collapses while empty, so move focus out of it, for example to the header checkbox, before clearing it.
+- **TableState**: one line saying what the table holds: a `status` for an empty or loading table, an `alert` with
+  `error`; keep it mounted and change its text so the change is announced. Put it beside the Table, or across the body in a **TableStateRow** (`colSpan`, the visible column count).
+  **TableSkeletonRows** draws `rows` × `columns` placeholder rows, hidden from assistive tech, that pulse only when
+  reduced motion is off; set `aria-busy` on the Table while they show. None of these rows light on hover.
+- **Column visibility**: a Popover with a Checkbox per hideable column, its `checked` and `onChange` wired to the
+  table's visibility state.
+- **Pagination**: a `<nav>` named by `aria-label` or `aria-labelledby` that lays out the pager in a row; the
+  "rows x–y of z" text is yours. **PaginationButton** pages with a button (`onClick`); `disabled` sets
+  `aria-disabled` and blocks clicks but keeps focus, so pressing it to the last page does not drop focus.
+  **PaginationLink** pages with your router's link: `render` receives the pager's `className` and `children` to put
+  on it, and, when `disabled`, `aria-disabled` and a click blocker: spread it all onto your link, which keeps its
+  `href` and its focus. **PaginationPageSize** is
+  a labelled native `<select>` (`label`, then the `<option>`s, "all" included); its ref and props go to the select.
 - **Tooltip**: wraps one focusable element and describes it. It opens on hover after `delay` (400 ms) and on
   keyboard focus, and closes on Escape, on blur, or when the pointer leaves (unless keyboard focus opened it); the
   pointer can move onto it. Its trigger must not be `disabled`; use `aria-disabled` instead. `describes={false}` keeps

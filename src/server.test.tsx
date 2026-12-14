@@ -8,6 +8,10 @@ import {
   IconRailItem,
   NavItem,
   NavSection,
+  Pagination,
+  PaginationButton,
+  PaginationLink,
+  PaginationPageSize,
   Popover,
   SearchField,
   StatCard,
@@ -19,7 +23,10 @@ import {
   TableHeader,
   TableRow,
   TableSelectionBar,
+  TableSkeletonRows,
   TableSortButton,
+  TableState,
+  TableStateRow,
   TabList,
   TabPanel,
   Tabs,
@@ -79,6 +86,38 @@ it("renders on the server, leaving pending toasts to the browser", () => {
           </TableRow>
         </TableBody>
       </Table>
+      <Table aria-busy="true">
+        <TableBody>
+          <TableSkeletonRows rows={1} columns={2} />
+          <TableStateRow colSpan={2}>No orders yet.</TableStateRow>
+        </TableBody>
+      </Table>
+      <TableState error>Orders could not be loaded.</TableState>
+      <Pagination aria-label="Order pages">
+        <PaginationPageSize label="Rows per page" defaultValue="all">
+          <option value="all">All</option>
+        </PaginationPageSize>
+        <PaginationLink
+          disabled
+          render={({ children, ...link }) => (
+            <a href="?page=0" {...link}>
+              {children}
+            </a>
+          )}
+        >
+          Previous
+        </PaginationLink>
+        <PaginationLink
+          render={({ className, children }) => (
+            <a className={className} href="?page=2">
+              {children}
+            </a>
+          )}
+        >
+          Next
+        </PaginationLink>
+        <PaginationButton disabled>Last</PaginationButton>
+      </Pagination>
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -96,6 +135,23 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('value="lamps"');
   expect(html).toMatch(/role="tab"[^>]*aria-selected="true"/);
   expect(html).toContain('role="tabpanel"');
+  expect(html).toMatch(/<table aria-busy="true"/);
+  expect(html).toMatch(/<tr aria-hidden="true"><td class="[^"]*"><span class="[^"]*animate-pulse/);
+  expect(html).toMatch(
+    /<td colSpan="2" class="p-0"><div role="status"[^>]*>No orders yet\.<\/div>/,
+  );
+  expect(html).toMatch(/<div role="alert"[^>]*>Orders could not be loaded\.<\/div>/);
+  expect(html).toMatch(/<nav aria-label="Order pages"/);
+  expect(html).toMatch(/<select[^>]*><option value="all" selected="">All<\/option>/);
+  expect(html).toMatch(
+    /<a href="\?page=0" class="[^"]*pc-button[^"]*" aria-disabled="true"><span data-part="label">Previous<\/span><\/a>/,
+  );
+  expect(html).toMatch(
+    /<a class="[^"]*pc-button[^"]*" href="\?page=2"><span data-part="label">Next<\/span><\/a>/,
+  );
+  expect(html).toMatch(
+    /<button type="button" aria-disabled="true"[^>]*><span data-part="label">Last<\/span><\/button>/,
+  );
   expect(html).toMatch(/<table data-pc-density="compact" data-pc-striped="true"/);
   expect(html).toMatch(
     /<th scope="col" aria-sort="ascending" class="[^"]*text-end tabular-nums[^"]*"><button type="button"/,

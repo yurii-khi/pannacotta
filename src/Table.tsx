@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { selectedMark } from "./buttonParts";
 import { cx } from "./cx";
 
@@ -154,4 +154,50 @@ export function TableSelectionBar({ className, ...props }: ComponentPropsWithRef
       )}
     />
   );
+}
+
+export type TableStateProps = ComponentPropsWithRef<"div"> & { error?: boolean | undefined };
+
+export function TableState({ error, className, ...props }: TableStateProps) {
+  return (
+    <div
+      {...props}
+      role={error ? "alert" : "status"}
+      className={cx(
+        "px-3 py-6 text-center text-pc-body",
+        error ? "text-pc-danger" : "text-pc-fg-muted",
+        className,
+      )}
+    />
+  );
+}
+
+export type TableStateRowProps = Omit<ComponentPropsWithRef<"tr">, "children"> & {
+  colSpan: number;
+  error?: boolean | undefined;
+  children: ReactNode;
+};
+
+export function TableStateRow({ colSpan, error, children, ...props }: TableStateRowProps) {
+  return (
+    <tr {...props}>
+      <td colSpan={colSpan} className="p-0">
+        <TableState error={error}>{children}</TableState>
+      </td>
+    </tr>
+  );
+}
+
+export type TableSkeletonRowsProps = { rows: number; columns: number };
+
+export function TableSkeletonRows({ rows, columns }: TableSkeletonRowsProps) {
+  return Array.from({ length: rows }, (_, row) => (
+    <tr key={row} aria-hidden="true">
+      {Array.from({ length: columns }, (_, column) => (
+        <TableCell key={column}>
+          <span className="block h-[1lh] w-3/4 rounded-pc-sm bg-pc-fg/10 motion-safe:animate-pulse forced-colors:bg-[GrayText]" />
+        </TableCell>
+      ))}
+    </tr>
+  ));
 }

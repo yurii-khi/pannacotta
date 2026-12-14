@@ -6,11 +6,21 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import type { RowSelectionState, SortDirection, SortingState } from "@tanstack/react-table";
+import type {
+  RowSelectionState,
+  SortDirection,
+  SortingState,
+  VisibilityState,
+} from "@tanstack/react-table";
 import { useRef, useState } from "react";
 import {
   Button,
   Checkbox,
+  Pagination,
+  PaginationButton,
+  PaginationLink,
+  PaginationPageSize,
+  Popover,
   Table,
   TableBody,
   TableCaption,
@@ -20,8 +30,12 @@ import {
   TableHeader,
   TableRow,
   TableSelectionBar,
+  TableSkeletonRows,
   TableSortButton,
+  TableState,
+  TableStateRow,
 } from "../src";
+import type { PaginationLinkProps } from "../src";
 import { Section } from "./Section";
 
 const invoices = [
@@ -56,6 +70,7 @@ const columns = [
   }),
   column.display({
     id: "actions",
+    enableHiding: false,
     header: () => <span className="sr-only">Actions</span>,
     cell: (cell) => (
       <Button variant="ghost" size="sm" aria-label={`Open order ${cell.row.original.id}`}>
@@ -66,6 +81,13 @@ const columns = [
 ];
 
 const numeric = new Set(["items", "total"]);
+
+const columnLabels: Record<string, string> = {
+  id: "Order",
+  customer: "Customer",
+  items: "Items",
+  total: "Total",
+};
 
 const sortStates = { asc: "ascending", desc: "descending" } as const;
 
@@ -110,12 +132,14 @@ function InvoiceTable() {
 function OrderTable() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const selectPage = useRef<HTMLInputElement>(null);
   const table = useReactTable({
     data: orders,
     columns,
-    state: { sorting, rowSelection },
+    state: { sorting, rowSelection, columnVisibility },
     onSortingChange: setSorting,
+    onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
     getRowId: (order) => order.id,
     enableMultiSort: false,
@@ -126,9 +150,37 @@ function OrderTable() {
   });
   const page = table.getRowModel().rows;
   const everyRow = table.getIsAllRowsSelected();
+  const { pageIndex, pageSize } = table.getState().pagination;
+  const first = pageIndex * pageSize + 1;
 
   return (
     <div className="space-y-2 [--pc-table-max-height:16rem]">
+      <div className="flex justify-end">
+        <Popover
+          label="Columns"
+          trigger={
+            <Button variant="secondary" size="sm" data-track="orders-columns">
+              Columns
+            </Button>
+          }
+        >
+          <div className="grid gap-2">
+            {table
+              .getAllLeafColumns()
+              .filter((column) => column.getCanHide())
+              .map((column) => (
+                <Checkbox
+                  key={column.id}
+                  checked={column.getIsVisible()}
+                  onChange={column.getToggleVisibilityHandler()}
+                  data-track={`orders-column-${column.id}`}
+                >
+                  {columnLabels[column.id]}
+                </Checkbox>
+              ))}
+          </div>
+        </Popover>
+      </div>
       <TableSelectionBar>
         {table.getIsAllPageRowsSelected() && (
           <>
@@ -218,27 +270,109 @@ function OrderTable() {
           ))}
         </TableBody>
       </Table>
-      <div className="flex items-center justify-end gap-2 text-pc-label text-pc-fg-muted">
+      <Pagination aria-label="Order pages">
+        <PaginationPageSize
+          label="Rows per page"
+          value={pageSize === orders.length ? "all" : String(pageSize)}
+          onChange={(event) =>
+            table.setPageSize(
+              event.target.value === "all" ? orders.length : Number(event.target.value),
+            )
+          }
+        >
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="all">All</option>
+        </PaginationPageSize>
         <span>
-          Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+          Rows {first}–{Math.min(first + pageSize - 1, orders.length)} of {orders.length}
         </span>
-        <Button
-          variant="secondary"
-          size="sm"
+        <PaginationButton
           disabled={!table.getCanPreviousPage()}
           onClick={() => table.previousPage()}
+          data-track="orders-previous-page"
         >
           Previous
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
+        </PaginationButton>
+        <PaginationButton
           disabled={!table.getCanNextPage()}
           onClick={() => table.nextPage()}
+          data-track="orders-next-page"
         >
           Next
-        </Button>
+        </PaginationButton>
+      </Pagination>
+    </div>
+  );
+}
+
+const loads = { loading: "Loading", empty: "Empty", error: "Error" } as const;
+
+function StatesTable() {
+  const [load, setLoad] = useState<keyof typeof loads>("loading");
+  const [page, setPage] = useState(1);
+  const pages = 3;
+  const pageLink =
+    (to: number): PaginationLinkProps["render"] =>
+    ({ children, ...link }) => (
+      <a
+        href={`?page=${to}`}
+        onClick={(event) => {
+          event.preventDefault();
+          setPage(to);
+        }}
+        {...link}
+      >
+        {children}
+      </a>
+    );
+
+  return (
+    <div className="space-y-2">
+      <div className="flex gap-2">
+        {Object.entries(loads).map(([state, label]) => (
+          <Button
+            key={state}
+            variant={state === load ? "primary" : "secondary"}
+            size="sm"
+            aria-pressed={state === load}
+            onClick={() => setLoad(state as keyof typeof loads)}
+          >
+            {label}
+          </Button>
+        ))}
       </div>
+      <Table aria-label="Shipments" aria-busy={load === "loading" || undefined}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Shipment</TableHead>
+            <TableHead>Carrier</TableHead>
+            <TableHead align="end">Weight</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {load === "loading" && <TableSkeletonRows rows={3} columns={3} />}
+          {load === "empty" && (
+            <TableStateRow colSpan={3}>No shipments match these filters.</TableStateRow>
+          )}
+        </TableBody>
+      </Table>
+      {load === "error" && (
+        <TableState error>
+          Shipments could not be loaded. Check the connection and try again.
+        </TableState>
+      )}
+      <Pagination aria-label="Shipment pages">
+        <span>
+          Page {page} of {pages}
+        </span>
+        <PaginationLink disabled={page === 1} render={pageLink(page - 1)}>
+          Previous
+        </PaginationLink>
+        <PaginationLink disabled={page === pages} render={pageLink(page + 1)}>
+          Next
+        </PaginationLink>
+      </Pagination>
     </div>
   );
 }
@@ -248,6 +382,7 @@ export function TableSection() {
     <Section title="Table">
       <InvoiceTable />
       <OrderTable />
+      <StatesTable />
     </Section>
   );
 }
