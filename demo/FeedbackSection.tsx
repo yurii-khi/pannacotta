@@ -2,7 +2,7 @@ import { Button, IconButton, Popover, SearchField, toast, Toolbar, Tooltip } fro
 import type { ToastSeverity } from "../src";
 import { Section } from "./Section";
 
-function Icon({ d }: { d: string }) {
+export function Icon({ d }: { d: string }) {
   return (
     <svg
       viewBox="0 0 24 24"

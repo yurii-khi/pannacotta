@@ -3,6 +3,7 @@ import { ToastProvider } from "../src";
 import { ButtonSection } from "./ButtonSection";
 import { ToastSection, ToolbarSection } from "./FeedbackSection";
 import { FieldSection } from "./FieldSection";
+import { NavigationSection } from "./NavSection";
 import { CheckboxSection, OverlaySection } from "./OverlaySection";
 import { TabsSection } from "./TabsSection";
 import { Section } from "./Section";
@@ -60,6 +61,8 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
       <FieldSection />
 
       <TabsSection />
+
+      <NavigationSection />
 
       <OverlaySection />
 

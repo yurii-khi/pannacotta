@@ -25,6 +25,27 @@ it("shows on keyboard focus, describes its trigger and hides on Escape without m
   expect(trigger).toHaveAttribute("aria-describedby", "hint");
 });
 
+it("leaves its trigger's description alone with describes off, on focus as on hover", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tooltip content="Search" describes={false}>
+      <button aria-label="Search" aria-describedby="hint">
+        <svg />
+      </button>
+    </Tooltip>,
+  );
+  const trigger = screen.getByRole("button", { name: "Search" });
+
+  await user.tab();
+  expect(await screen.findByRole("tooltip")).toHaveTextContent("Search");
+  expect(trigger).toHaveAttribute("aria-describedby", "hint");
+
+  await user.keyboard("{Escape}");
+  await user.hover(trigger);
+  expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+  expect(trigger).toHaveAttribute("aria-describedby", "hint");
+});
+
 it("shows on hover after its delay and hides when the pointer leaves", async () => {
   const user = userEvent.setup();
   render(

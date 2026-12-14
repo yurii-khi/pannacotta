@@ -2,8 +2,8 @@
 
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
-Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, tooltip, popover, toast
-and toolbar are here; more components come next.
+Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, tooltip,
+popover, toast and toolbar are here; more components come next.
 
 ## Install
 
@@ -34,9 +34,14 @@ interactive element. The build is marked `"use client"`, so the components rende
 
 ```tsx
 import {
+  Badge,
   Button,
   Checkbox,
   IconButton,
+  IconRail,
+  IconRailItem,
+  NavItem,
+  NavSection,
   Popover,
   SearchField,
   Tab,
@@ -66,6 +71,14 @@ import {
   <TabPanel value="overview">…</TabPanel>
   <TabPanel value="activity">…</TabPanel>
 </Tabs>
+<IconRail aria-label="Apps">
+  <IconRailItem href="/" label="Home" icon={<House />} selected />
+</IconRail>
+<nav aria-label="Sections">
+  <NavSection label="Mail">
+    <NavItem href="/inbox" icon={<Inbox />} count={12} selected>Inbox</NavItem>
+  </NavSection>
+</nav>
 <Toolbar aria-label="Table">
   <IconButton label="Add" icon={<Plus />} />
   <SearchField aria-label="Search rows" />
@@ -96,9 +109,18 @@ toast({ title: "Draft saved", severity: "success" });
   disabled tabs and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the
   ends. A tab is selected as it takes focus, or with `activation="manual"` on Enter or Space. Inactive panels stay
   mounted but `hidden`, so their state survives; each panel is focusable.
+- **Badge**: a muted count pill.
+- **NavItem**: a navigation row with an optional `icon` and `count`, shown as a Badge whenever given, `0` included. It
+  is a link with `href`, a button otherwise, and renders its own list item. `selected` gives it the raised look and
+  `aria-current="page"`.
+- **NavSection**: a list of NavItems in a group named by its quiet `label`. Wrap sections in your own named `<nav>`.
+- **IconRail**: a named `<nav>` holding a dark pill of icon-only items in a frosted tray; its inside is always in the
+  dark theme, so `dark:` classes apply there. Each **IconRailItem** is a link or button named by `label`, which its
+  tooltip repeats on hover or focus without describing it again; `selected` works as on NavItem.
 - **Tooltip**: wraps one focusable element and describes it. It opens on hover after `delay` (400 ms) and on
   keyboard focus, and closes on Escape, on blur, or when the pointer leaves (unless keyboard focus opened it); the
-  pointer can move onto it. Its trigger must not be `disabled`; use `aria-disabled` instead.
+  pointer can move onto it. Its trigger must not be `disabled`; use `aria-disabled` instead. `describes={false}` keeps
+  it out of the trigger's description, for a tooltip that only repeats the trigger's name.
 - **Popover**: a non-modal dialog opened by its `trigger`; `label` or `aria-labelledby` names it. Focus moves into it
   on open and back to the trigger on Escape; a click outside closes it. It works uncontrolled (`defaultOpen`) or
   controlled (`open`, `onOpenChange`).

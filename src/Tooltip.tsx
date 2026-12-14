@@ -20,6 +20,7 @@ export type TooltipProps = Omit<TriggerProps, "content" | "children"> & {
   children: Trigger;
   placement?: FloatingPlacement;
   delay?: number;
+  describes?: boolean;
   panelClassName?: string;
 };
 
@@ -30,6 +31,7 @@ function TooltipPanel({
   children,
   placement = "top",
   delay = 400,
+  describes = true,
   panelClassName,
   ref,
   ...props
@@ -64,7 +66,7 @@ function TooltipPanel({
         "aria-describedby": joinIds(
           children.props["aria-describedby"],
           props["aria-describedby"],
-          open ? id : undefined,
+          open && describes ? id : undefined,
         ),
       })}
       {open && (

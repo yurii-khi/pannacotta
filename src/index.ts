@@ -1,3 +1,5 @@
+export { Badge } from "./Badge";
+export type { BadgeProps } from "./Badge";
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
 export type { ButtonSize, ButtonVariant } from "./buttonParts";
@@ -5,6 +7,10 @@ export { IconButton } from "./IconButton";
 export type { IconButtonProps } from "./IconButton";
 export { Checkbox } from "./Checkbox";
 export type { CheckboxProps } from "./Checkbox";
+export { IconRail, IconRailItem } from "./IconRail";
+export type { IconRailItemProps, IconRailProps } from "./IconRail";
+export { NavItem, NavSection } from "./Nav";
+export type { NavItemProps, NavSectionProps } from "./Nav";
 export type { FloatingPlacement } from "./floating";
 export { Popover } from "./Popover";
 export type { PopoverProps } from "./Popover";
