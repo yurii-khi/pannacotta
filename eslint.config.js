@@ -11,6 +11,12 @@ export default defineConfig(
   jsxA11y.flatConfigs.strict,
   reactHooks.configs.flat["recommended-latest"],
   {
-    rules: { "jsx-a11y/no-noninteractive-tabindex": ["error", { tags: [], roles: ["tabpanel"] }] },
+    rules: {
+      "jsx-a11y/no-noninteractive-tabindex": ["error", { tags: [], roles: ["tabpanel"] }],
+      "jsx-a11y/no-noninteractive-element-to-interactive-role": [
+        "error",
+        { ul: ["tree"], li: ["treeitem"] },
+      ],
+    },
   },
 );

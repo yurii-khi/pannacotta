@@ -3,7 +3,7 @@
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
-tooltip, popover, toast and toolbar are here; more components come next.
+tree, tooltip, popover, toast and toolbar are here; more components come next.
 
 ## Install
 
@@ -55,6 +55,8 @@ import {
   ToastProvider,
   Toolbar,
   Tooltip,
+  Tree,
+  TreeItem,
 } from "pannacotta";
 
 <Button variant="primary" iconEnd={<ArrowRight />}>Continue</Button>
@@ -82,6 +84,11 @@ import {
     <NavItem href="/inbox" icon={<Inbox />} count={12} selected>Inbox</NavItem>
   </NavSection>
 </nav>
+<Tree aria-label="Files" defaultExpanded={["docs"]}>
+  <TreeItem value="docs" label="Documents" count={2}>
+    <TreeItem value="q1" label="Q1 summary" />
+  </TreeItem>
+</Tree>
 <Toolbar aria-label="Table">
   <IconButton label="Add" icon={<Plus />} />
   <SearchField aria-label="Search rows" />
@@ -126,6 +133,14 @@ toast({ title: "Draft saved", severity: "success" });
 - **StatCard**: a Card that shows a quiet `label`, a large light `value`, an optional `trend` chip in a signal `tone`
   (`info`, `success`, `warning`, `danger`; put the sign or direction in the text, as colour alone does not carry it)
   and an optional `footer`, such as a link. It is a group named by its label.
+- **Tree**: a tree view named by `aria-label` or `aria-labelledby`. Selection is `defaultSelected`, or `selected` with
+  `onSelectedChange`, and expansion `defaultExpanded`, or `expanded` with `onExpandedChange` (the values of the open
+  items). Each **TreeItem** has a `value`, a `label`, an optional `icon` and `count`, and child TreeItems; it is named
+  by its label and count. The tree is one tab stop, on the last focused item, else the selected one, else the first; a
+  hidden one passes the stop to its nearest shown ancestor. Up and down move between the shown items, right opens an
+  item or moves into it, left closes it or moves to its parent, Home and End jump to the ends, and a typed letter jumps
+  to the next item starting with it. Enter, Space or a click on the row selects; focus alone does not, and a click on
+  the chevron only opens or closes. Closed children stay mounted but `hidden`.
 - **Tooltip**: wraps one focusable element and describes it. It opens on hover after `delay` (400 ms) and on
   keyboard focus, and closes on Escape, on blur, or when the pointer leaves (unless keyboard focus opened it); the
   pointer can move onto it. Its trigger must not be `disabled`; use `aria-disabled` instead. `describes={false}` keeps

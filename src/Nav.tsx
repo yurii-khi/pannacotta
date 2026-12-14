@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Badge } from "./Badge";
-import { hasContent } from "./buttonParts";
+import { hasContent, selectedMark } from "./buttonParts";
 import { cx } from "./cx";
 
 type Target =
@@ -19,9 +19,6 @@ export type NavSectionProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
   label: ReactNode;
   children: ReactNode;
 };
-
-export const selectedMark =
-  "bg-pc-raised text-pc-fg shadow-pc-raised forced-colors:bg-[SelectedItem] forced-colors:text-[SelectedItemText]";
 
 export function NavItem({
   children,

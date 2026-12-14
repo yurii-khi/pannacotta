@@ -20,6 +20,8 @@ import {
   ToastProvider,
   Toolbar,
   Tooltip,
+  Tree,
+  TreeItem,
 } from ".";
 
 afterEach(() => toast.dismiss());
@@ -49,6 +51,11 @@ it("renders on the server, leaving pending toasts to the browser", () => {
         </NavItem>
       </NavSection>
       <StatCard glass label="Visitors" value="18.4k" trend="+12%" tone="success" />
+      <Tree aria-label="Files" defaultSelected="q1" defaultExpanded={["docs"]}>
+        <TreeItem value="docs" label="Documents">
+          <TreeItem value="q1" label="Q1 summary" />
+        </TreeItem>
+      </Tree>
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -68,6 +75,10 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('role="tabpanel"');
   expect(html).toMatch(/<a[^>]*aria-label="Home"[^>]*aria-current="page"/);
   expect(html).toMatch(/role="group" aria-labelledby="[^"]+"/);
+  expect(html).toMatch(/role="treeitem" aria-labelledby="[^"]+" aria-selected="true"/);
+  expect(html).toMatch(
+    /role="treeitem" aria-labelledby="[^"]+" aria-selected="false" aria-expanded="true"/,
+  );
   expect(html).toMatch(
     /<div[^>]*role="group" aria-labelledby="([^"]+)"[^>]*>.*?<div id="\1"[^>]*>Visitors</,
   );

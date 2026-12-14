@@ -1,7 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { IconSlot } from "./buttonParts";
+import { IconSlot, selectedMark } from "./buttonParts";
 import { cx } from "./cx";
-import { selectedMark } from "./Nav";
 import { Tooltip } from "./Tooltip";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };

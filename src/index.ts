@@ -30,3 +30,5 @@ export { toast, ToastProvider } from "./Toast";
 export type { ToastOptions, ToastProviderProps, ToastSeverity } from "./Toast";
 export { Toolbar } from "./Toolbar";
 export type { ToolbarProps } from "./Toolbar";
+export { Tree, TreeItem } from "./Tree";
+export type { TreeItemProps, TreeProps } from "./Tree";

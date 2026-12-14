@@ -22,6 +22,9 @@ export const buttonSizes: Record<ButtonSize, string> = {
   lg: "text-[1rem]/[1.5rem]",
 };
 
+export const selectedMark =
+  "bg-pc-raised text-pc-fg shadow-pc-raised forced-colors:bg-[SelectedItem] forced-colors:text-[SelectedItemText]";
+
 export function hasContent(node: ReactNode) {
   return node != null && node !== false && node !== "";
 }
