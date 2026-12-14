@@ -55,6 +55,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSelectionBar,
+  TableSortButton,
   TabList,
   TabPanel,
   Tabs,
@@ -162,6 +164,16 @@ toast({ title: "Draft saved", severity: "success" });
   stays in view while the rest scrolls under it; the pinned cell covers the stretch of a focused row's ring that runs
   under it. The parts carry no data logic, so they render plain arrays and the output of a headless table library
   alike.
+- **TableSortButton**: the button inside a sortable column's TableHead. Set `aria-sort` (`ascending` or
+  `descending`) on the TableHead and the button shows the matching arrow, before the label when the column is
+  end-aligned; it handles no state, so two-state or three-state sorting is your `onClick`. The column keeps its label
+  as its name; put a hint for the next step, such as "Sort ascending", in `aria-description`.
+- **Selection column**: a Checkbox in a TableHead and one in each row's first TableCell, each with its own
+  `aria-label`; the header one takes `indeterminate` while only some rows are checked. Pass `selected` to the rows it
+  checks. A checkbox or sort button in a cell adds no height to the row.
+- **TableSelectionBar**: a `status` region beside the Table for the "select all" step: once a page is fully selected,
+  put its message and a "Select all" or "Clear selection" Button inside. Keep it mounted so the change is announced;
+  it collapses while empty, so move focus out of it, for example to the header checkbox, before clearing it.
 - **Tooltip**: wraps one focusable element and describes it. It opens on hover after `delay` (400 ms) and on
   keyboard focus, and closes on Escape, on blur, or when the pointer leaves (unless keyboard focus opened it); the
   pointer can move onto it. Its trigger must not be `disabled`; use `aria-disabled` instead. `describes={false}` keeps

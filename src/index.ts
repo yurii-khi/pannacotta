@@ -29,6 +29,8 @@ export {
   TableHead,
   TableHeader,
   TableRow,
+  TableSelectionBar,
+  TableSortButton,
 } from "./Table";
 export type {
   TableAlign,

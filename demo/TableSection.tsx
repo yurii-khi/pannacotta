@@ -2,10 +2,15 @@ import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import type { RowSelectionState, SortDirection, SortingState } from "@tanstack/react-table";
+import { useRef, useState } from "react";
 import {
   Button,
+  Checkbox,
   Table,
   TableBody,
   TableCaption,
@@ -14,6 +19,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSelectionBar,
+  TableSortButton,
 } from "../src";
 import { Section } from "./Section";
 
@@ -60,6 +67,12 @@ const columns = [
 
 const numeric = new Set(["items", "total"]);
 
+const sortStates = { asc: "ascending", desc: "descending" } as const;
+
+const sortHints = { asc: "Sort ascending", desc: "Sort descending" } as const;
+
+const sortHint = (next: SortDirection | false) => (next ? sortHints[next] : "Clear sort");
+
 function InvoiceTable() {
   return (
     <Table>
@@ -74,7 +87,7 @@ function InvoiceTable() {
       </TableHeader>
       <TableBody>
         {invoices.map(([id, client, status, total]) => (
-          <TableRow key={id} selected={id === "INV-1044"}>
+          <TableRow key={id} tabIndex={0} selected={id === "INV-1044"}>
             <TableCell>{id}</TableCell>
             <TableCell>{client}</TableCell>
             <TableCell>{status}</TableCell>
@@ -95,29 +108,103 @@ function InvoiceTable() {
 }
 
 function OrderTable() {
-  const table = useReactTable({ data: orders, columns, getCoreRowModel: getCoreRowModel() });
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  const selectPage = useRef<HTMLInputElement>(null);
+  const table = useReactTable({
+    data: orders,
+    columns,
+    state: { sorting, rowSelection },
+    onSortingChange: setSorting,
+    onRowSelectionChange: setRowSelection,
+    getRowId: (order) => order.id,
+    enableMultiSort: false,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageSize: 10 } },
+  });
+  const page = table.getRowModel().rows;
+  const everyRow = table.getIsAllRowsSelected();
 
   return (
-    <div className="[--pc-table-max-height:16rem]">
-      <Table density="compact" striped className="min-w-[32rem]">
+    <div className="space-y-2 [--pc-table-max-height:16rem]">
+      <TableSelectionBar>
+        {table.getIsAllPageRowsSelected() && (
+          <>
+            <span>
+              {everyRow
+                ? `All ${orders.length} orders are selected.`
+                : `All ${page.length} orders on this page are selected.`}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              data-track={everyRow ? "orders-clear-selection" : "orders-select-all"}
+              onClick={() => {
+                if (everyRow) {
+                  table.resetRowSelection();
+                  selectPage.current?.focus();
+                } else {
+                  table.toggleAllRowsSelected(true);
+                }
+              }}
+            >
+              {everyRow ? "Clear selection" : `Select all ${orders.length} orders`}
+            </Button>
+          </>
+        )}
+      </TableSelectionBar>
+      <Table density="compact" striped className="min-w-[36rem]">
         <TableHeader>
           {table.getHeaderGroups().map((group) => (
             <TableRow key={group.id}>
-              {group.headers.map((header) => (
-                <TableHead
-                  key={header.id}
-                  align={numeric.has(header.column.id) ? "end" : "start"}
-                  sticky={header.column.id === "actions" ? "end" : undefined}
-                >
-                  {flexRender(header.column.columnDef.header, header.getContext())}
-                </TableHead>
-              ))}
+              <TableHead>
+                <Checkbox
+                  ref={selectPage}
+                  aria-label="Select all orders on this page"
+                  checked={table.getIsAllPageRowsSelected()}
+                  indeterminate={table.getIsSomePageRowsSelected()}
+                  onChange={table.getToggleAllPageRowsSelectedHandler()}
+                />
+              </TableHead>
+              {group.headers.map((header) => {
+                const sorted = header.column.getIsSorted();
+                const label = flexRender(header.column.columnDef.header, header.getContext());
+                return (
+                  <TableHead
+                    key={header.id}
+                    align={numeric.has(header.column.id) ? "end" : "start"}
+                    sticky={header.column.id === "actions" ? "end" : undefined}
+                    aria-sort={sorted ? sortStates[sorted] : undefined}
+                  >
+                    {header.column.getCanSort() ? (
+                      <TableSortButton
+                        onClick={header.column.getToggleSortingHandler()}
+                        aria-description={sortHint(header.column.getNextSortingOrder())}
+                        data-track={`orders-sort-${header.column.id}`}
+                      >
+                        {label}
+                      </TableSortButton>
+                    ) : (
+                      label
+                    )}
+                  </TableHead>
+                );
+              })}
             </TableRow>
           ))}
         </TableHeader>
         <TableBody>
-          {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id} tabIndex={0}>
+          {page.map((row) => (
+            <TableRow key={row.id} selected={row.getIsSelected()}>
+              <TableCell>
+                <Checkbox
+                  aria-label={`Select order ${row.original.id}`}
+                  checked={row.getIsSelected()}
+                  onChange={row.getToggleSelectedHandler()}
+                />
+              </TableCell>
               {row.getVisibleCells().map((cell) => (
                 <TableCell
                   key={cell.id}
@@ -131,6 +218,27 @@ function OrderTable() {
           ))}
         </TableBody>
       </Table>
+      <div className="flex items-center justify-end gap-2 text-pc-label text-pc-fg-muted">
+        <span>
+          Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+        </span>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!table.getCanPreviousPage()}
+          onClick={() => table.previousPage()}
+        >
+          Previous
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!table.getCanNextPage()}
+          onClick={() => table.nextPage()}
+        >
+          Next
+        </Button>
+      </div>
     </div>
   );
 }

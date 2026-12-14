@@ -27,7 +27,7 @@ export function Checkbox({
 
   return (
     <label className="inline-flex items-center gap-2 text-pc-body text-pc-fg has-disabled:cursor-not-allowed has-disabled:opacity-50">
-      <span className="relative inline-grid shrink-0 place-items-center">
+      <span className="relative inline-grid shrink-0 place-items-center forced-color-adjust-auto">
         <input
           {...props}
           ref={inputRef}
@@ -43,7 +43,7 @@ export function Checkbox({
           stroke="currentColor"
           strokeWidth="2"
           aria-hidden="true"
-          className="pointer-events-none absolute hidden size-3 text-pc-on-primary peer-checked:block peer-indeterminate:hidden"
+          className="pointer-events-none absolute hidden size-3 text-pc-on-primary peer-checked:block peer-indeterminate:hidden forced-colors:text-[CanvasText]"
         >
           <path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -53,7 +53,7 @@ export function Checkbox({
           stroke="currentColor"
           strokeWidth="2"
           aria-hidden="true"
-          className="pointer-events-none absolute hidden size-3 text-pc-on-primary peer-indeterminate:block"
+          className="pointer-events-none absolute hidden size-3 text-pc-on-primary peer-indeterminate:block forced-colors:text-[CanvasText]"
         >
           <path d="M4 8h8" strokeLinecap="round" />
         </svg>

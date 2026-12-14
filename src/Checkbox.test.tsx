@@ -75,3 +75,19 @@ it("keeps a border on a checked or mixed box when the system forces colours", as
     );
   }
 });
+
+it("draws its tick and dash in the system's text colour when the system forces colours", async () => {
+  const { container } = render(<Checkbox>Remember me</Checkbox>);
+  const css = readFileSync("src/tokens.css", "utf8");
+  const { build } = await compile(`${css}\n@tailwind utilities;`);
+  const marks = [...container.querySelectorAll("svg")];
+
+  expect(marks).toHaveLength(2);
+  for (const mark of marks) {
+    const classes = mark.getAttribute("class")?.split(" ") ?? [];
+    expect(classes).toContain("forced-colors:text-[CanvasText]");
+    expect(build(classes).replace(/\s+/g, " ")).toContain(
+      "@media (forced-colors: active) { .forced-colors\\:text-\\[CanvasText\\] { color: CanvasText; } }",
+    );
+  }
+});

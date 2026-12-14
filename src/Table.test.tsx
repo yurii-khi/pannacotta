@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { createRef } from "react";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
+import { Checkbox } from "./Checkbox";
 import {
   Table,
   TableBody,
@@ -11,6 +13,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSelectionBar,
+  TableSortButton,
 } from "./Table";
 
 const tokens = readFileSync("src/tokens.css", "utf8");
@@ -314,5 +318,207 @@ it("pins a trailing column to the inline end on a surface that follows the row's
   expect(css).toContain(".bg-\\(--pc-row-fill\\) { background-color: var(--pc-row-fill); }");
   expect(css).toMatch(
     /@media \(forced-colors: active\) \{[^@]* \.forced-colors\\:\\\[--pc-row-fill\\:SelectedItem\\\] \{ --pc-row-fill: SelectedItem; \}/,
+  );
+});
+
+it("sorts through a button that keeps the column's name and passes its ref and other props on", async () => {
+  const user = userEvent.setup();
+  const onClick = vi.fn();
+  const ref = createRef<HTMLButtonElement>();
+  render(
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead aria-sort="descending" align="end">
+            <TableSortButton
+              ref={ref}
+              onClick={onClick}
+              aria-description="Sort ascending"
+              data-track="sort-total"
+              className="italic"
+            >
+              Total
+            </TableSortButton>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+    </Table>,
+  );
+  const button = screen.getByRole("button", { name: "Total" });
+
+  expect(screen.getByRole("columnheader", { name: "Total" })).toHaveAttribute(
+    "aria-sort",
+    "descending",
+  );
+  expect(ref.current).toBe(button);
+  expect(button).toHaveAttribute("type", "button");
+  expect(button).toHaveAttribute("aria-description", "Sort ascending");
+  expect(button).toHaveAttribute("data-track", "sort-total");
+  expect(button).toHaveClass(
+    "italic",
+    "align-top",
+    "hover:text-pc-fg",
+    "focus-visible:outline-2",
+    "focus-visible:outline-offset-2",
+    "focus-visible:outline-pc-primary",
+  );
+  expect(button).not.toHaveClass("font-medium");
+  await user.click(button);
+  expect(onClick).toHaveBeenCalledOnce();
+
+  const glyph = button.querySelector("svg") as SVGElement;
+  const classes = [
+    ...button.className.split(" "),
+    ...(glyph.getAttribute("class") ?? "").split(" "),
+  ];
+  const css = await rules(classes);
+  expect(glyph).toHaveAttribute("aria-hidden", "true");
+  expect(css).toContain(".invisible { visibility: hidden; }");
+  for (const state of ["ascending", "descending"]) {
+    expect(css).toMatch(
+      new RegExp(
+        `th\\[aria-sort=${state}\\] \\.\\\\\\[th\\\\\\[aria-sort\\\\=${state}\\\\\\]_\\\\&\\\\\\]\\\\:visible \\{ visibility: visible; \\}`,
+      ),
+    );
+  }
+  expect(css).toMatch(/th\[aria-sort=descending\] [^{]*rotate-180 \{ rotate: 180deg; \}/);
+  expect(css).not.toMatch(/th\[aria-sort=ascending\] [^{]*rotate-180/);
+  expect(css).toContain(
+    ".text-end > .\\[\\.text-end\\>\\&\\]\\:flex-row-reverse { flex-direction: row-reverse; }",
+  );
+});
+
+it("top-aligns a cell's checkbox and a header's sort button so neither grows the row", async () => {
+  render(
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>
+            <Checkbox aria-label="Select all orders" />
+          </TableHead>
+          <TableHead>
+            <TableSortButton>Order</TableSortButton>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>
+            <Checkbox aria-label="Select order #3100" />
+          </TableCell>
+          <TableCell>#3100</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  const sort = screen.getByRole("button", { name: "Order" });
+
+  expect(sort).toHaveClass("align-top");
+  for (const name of ["Select all orders", "Select order #3100"]) {
+    const label = screen.getByRole("checkbox", { name }).closest("label") as HTMLLabelElement;
+    const cell = label.parentElement as HTMLElement;
+    expect(cell.tagName).toMatch(/^T[HD]$/);
+    expect(cell).toHaveClass("[&>label]:align-top");
+    expect(await rules(cell.className.split(" "))).toMatch(
+      /\.\\\[\\&\\>label\\\]\\:align-top > label \{ vertical-align: top; \}/,
+    );
+  }
+});
+
+it("announces the selection in a status bar that collapses while empty", async () => {
+  const ref = createRef<HTMLDivElement>();
+  const { rerender } = render(
+    <TableSelectionBar ref={ref} data-track="bar" role="presentation" className="mb-2" />,
+  );
+  const bar = screen.getByRole("status");
+
+  expect(ref.current).toBe(bar);
+  expect(bar).toBeEmptyDOMElement();
+  expect(bar).toHaveAttribute("data-track", "bar");
+  expect(bar).toHaveClass(
+    "mb-2",
+    "not-empty:py-1.5",
+    "not-empty:bg-pc-inset",
+    "not-empty:border",
+    "not-empty:border-pc-fg/10",
+    "not-empty:shadow-pc-well",
+  );
+  expect(
+    bar.className.split(" ").filter((name) => !name.startsWith("not-empty:")),
+  ).not.toContainEqual(expect.stringMatching(/^(p[xy]?|border|bg)-/));
+  const css = await rules(bar.className.split(" "));
+  expect(css).toContain(
+    ".not-empty\\:bg-pc-inset:not(:empty) { background-color: var(--color-pc-inset); }",
+  );
+  expect(css).toContain(
+    ".not-empty\\:border:not(:empty) { border-style: var(--tw-border-style); border-width: 1px; }",
+  );
+
+  rerender(
+    <TableSelectionBar ref={ref}>
+      All 10 orders on this page are selected.
+      <button type="button">Select all 24 orders</button>
+    </TableSelectionBar>,
+  );
+  expect(screen.getByRole("status")).toBe(bar);
+  expect(bar).toHaveTextContent("All 10 orders on this page are selected.");
+  expect(within(bar).getByRole("button", { name: "Select all 24 orders" })).toBeInTheDocument();
+});
+
+it("gives links and buttons in a selected row system colours when the system forces colours", async () => {
+  render(
+    <Table>
+      <TableBody>
+        <TableRow selected>
+          <TableCell>
+            <a href="#3100">#3100</a>
+          </TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>#3101</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  const selected = row("#3100");
+  const css = await rules(selected.className.split(" "));
+
+  expect(row("#3101").className).not.toMatch(/ButtonFace|LinkText|ButtonText/);
+  expect(css).toMatch(
+    /@media \(forced-colors: active\) \{[^@]* :is\(a, button\) \{ background-color: ButtonFace !important; \}/,
+  );
+  expect(css).toMatch(
+    /@media \(forced-colors: active\) \{[^@]* a \{ color: LinkText !important; \}/,
+  );
+  expect(css).toMatch(
+    /@media \(forced-colors: active\) \{[^@]* button \{ color: ButtonText !important; \}/,
+  );
+});
+
+it("keeps a checkbox's mark and every focus ring readable in a selected row when colours are forced", async () => {
+  render(
+    <Table>
+      <TableBody>
+        <TableRow selected>
+          <TableCell>
+            <Checkbox aria-label="Select order #3100" defaultChecked />
+          </TableCell>
+          <TableCell>
+            <button type="button">Open</button>
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  const selected = row("Select order #3100");
+  const box = screen.getByRole("checkbox").parentElement as HTMLElement;
+
+  expect(box).toHaveClass("forced-color-adjust-auto");
+  expect(await rules(box.className.split(" "))).toContain(
+    ".forced-color-adjust-auto { forced-color-adjust: auto; }",
+  );
+  expect(selected).toHaveClass("forced-color-adjust-none");
+  expect(await rules(selected.className.split(" "))).toMatch(
+    /@media \(forced-colors: active\) \{[^@]* :focus-visible \{ outline-color: SelectedItemText; \}/,
   );
 });

@@ -20,6 +20,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSelectionBar,
+  TableSortButton,
   TabList,
   TabPanel,
   Tabs,
@@ -70,13 +72,23 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
         </TabList>
         <TabPanel value="a">Summary</TabPanel>
       </Tabs>
+      <TableSelectionBar data-track="selection">
+        {selectedId ? "1 order selected." : null}
+      </TableSelectionBar>
       <Table density="compact" striped data-track="orders">
         <TableCaption>Orders</TableCaption>
         <TableHeader>
           <TableRow>
             {columns.map((column) => (
-              <TableHead key={column} align={numeric(column)} sticky={pinned(column)}>
-                {column}
+              <TableHead
+                key={column}
+                align={numeric(column)}
+                sticky={pinned(column)}
+                aria-sort={column === "total" ? "descending" : undefined}
+              >
+                <TableSortButton data-track={`sort-${column}`} aria-description="Sort ascending">
+                  {column}
+                </TableSortButton>
               </TableHead>
             ))}
           </TableRow>
