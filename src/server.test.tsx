@@ -6,6 +6,10 @@ import {
   IconButton,
   Popover,
   SearchField,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
   TextField,
   toast,
   ToastProvider,
@@ -31,6 +35,12 @@ it("renders on the server, leaving pending toasts to the browser", () => {
         <SearchField aria-label="Search rows" defaultValue="lamps" />
       </Toolbar>
       <TextField label="Email" error="Enter a full address." />
+      <Tabs defaultValue="a">
+        <TabList aria-label="Views">
+          <Tab value="a">Overview</Tab>
+        </TabList>
+        <TabPanel value="a">Summary</TabPanel>
+      </Tabs>
     </ToastProvider>,
   );
 
@@ -40,6 +50,8 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('type="checkbox"');
   expect(html).toContain('type="search"');
   expect(html).toContain('value="lamps"');
+  expect(html).toMatch(/role="tab"[^>]*aria-selected="true"/);
+  expect(html).toContain('role="tabpanel"');
   expect(html).toMatch(/<input[^>]*aria-invalid="true"[^>]*aria-describedby="[^"]+-error"/);
   expect(html).toContain('aria-label="Notifications"');
   expect(html).not.toContain("Queued before hydration");

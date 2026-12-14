@@ -10,6 +10,8 @@ export { Popover } from "./Popover";
 export type { PopoverProps } from "./Popover";
 export { SearchField } from "./SearchField";
 export type { SearchFieldProps } from "./SearchField";
+export { Tab, TabList, TabPanel, Tabs } from "./Tabs";
+export type { TabListProps, TabPanelProps, TabProps, TabsProps } from "./Tabs";
 export { TextField } from "./TextField";
 export type { TextFieldProps } from "./TextField";
 export { Tooltip } from "./Tooltip";

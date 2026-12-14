@@ -4,6 +4,7 @@ import { ButtonSection } from "./ButtonSection";
 import { ToastSection, ToolbarSection } from "./FeedbackSection";
 import { FieldSection } from "./FieldSection";
 import { CheckboxSection, OverlaySection } from "./OverlaySection";
+import { TabsSection } from "./TabsSection";
 import { Section } from "./Section";
 
 const scale = [
@@ -57,6 +58,8 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
       <CheckboxSection />
 
       <FieldSection />
+
+      <TabsSection />
 
       <OverlaySection />
 

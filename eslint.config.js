@@ -10,4 +10,7 @@ export default defineConfig(
   tseslint.configs.strict,
   jsxA11y.flatConfigs.strict,
   reactHooks.configs.flat["recommended-latest"],
+  {
+    rules: { "jsx-a11y/no-noninteractive-tabindex": ["error", { tags: [], roles: ["tabpanel"] }] },
+  },
 );

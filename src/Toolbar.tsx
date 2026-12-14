@@ -11,7 +11,7 @@ export type ToolbarProps = Omit<ComponentPropsWithRef<"div">, "aria-label" | "ar
 const editable =
   'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=image], [type=hidden])';
 
-const focusable = `:is(button, a[href], input, select, textarea, [tabindex]):not([aria-hidden="true"], [data-floating-ui-focus-guard], [hidden], :scope [hidden] *, :scope [data-pc-field] *, input[type=hidden], ${editable})`;
+const focusable = `:is(button, a[href], input, select, textarea, [tabindex]):not([aria-hidden="true"], [data-floating-ui-focus-guard], [hidden], :scope [hidden] *, :scope [data-pc-field] *, :scope [role=tablist] *, input[type=hidden], ${editable})`;
 
 const keys = {
   horizontal: { previous: "ArrowLeft", next: "ArrowRight" },

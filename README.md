@@ -2,8 +2,8 @@
 
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
-Early work in progress: the design tokens, buttons, checkbox, text and search fields, tooltip, popover, toast and
-toolbar are here; more components come next.
+Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, tooltip, popover, toast
+and toolbar are here; more components come next.
 
 ## Install
 
@@ -39,6 +39,10 @@ import {
   IconButton,
   Popover,
   SearchField,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
   TextField,
   toast,
   ToastProvider,
@@ -54,6 +58,14 @@ import {
   <Checkbox defaultChecked>Only mine</Checkbox>
 </Popover>
 <TextField label="Email" description="We never share it." error={emailError} required />
+<Tabs defaultValue="overview">
+  <TabList aria-label="Account">
+    <Tab value="overview">Overview</Tab>
+    <Tab value="activity">Activity</Tab>
+  </TabList>
+  <TabPanel value="overview">…</TabPanel>
+  <TabPanel value="activity">…</TabPanel>
+</Tabs>
 <Toolbar aria-label="Table">
   <IconButton label="Add" icon={<Plus />} />
   <SearchField aria-label="Search rows" />
@@ -78,6 +90,12 @@ toast({ title: "Draft saved", severity: "success" });
 - **SearchField**: a TextField with `type="search"`, a search glyph in `start` (replaceable) and a clear button
   labelled by `clearLabel` ("Clear"). The button shows while there is text to clear and stays out of the tab order;
   Escape clears the text too, and reaches an enclosing Popover only when there is no editable text to clear.
+- **Tabs**: `Tabs` holds the selection (`defaultValue`, or `value` with `onValueChange`); `TabList` needs an
+  `aria-label` or `aria-labelledby`; each `Tab` and `TabPanel` pairs by `value`. The selected tab is the list's one tab
+  stop (the first enabled tab when none is usable); the left and right arrows move between tabs, wrapping and skipping
+  disabled tabs and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the
+  ends. A tab is selected as it takes focus, or with `activation="manual"` on Enter or Space. Inactive panels stay
+  mounted but `hidden`, so their state survives; each panel is focusable.
 - **Tooltip**: wraps one focusable element and describes it. It opens on hover after `delay` (400 ms) and on
   keyboard focus, and closes on Escape, on blur, or when the pointer leaves (unless keyboard focus opened it); the
   pointer can move onto it. Its trigger must not be `disabled`; use `aria-disabled` instead.
@@ -96,8 +114,8 @@ toast({ title: "Draft saved", severity: "success" });
   between items (left and right, or up and down when `orientation="vertical"`), wrapping and skipping disabled items
   and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the ends, and tabbing
   back in returns to the last item used. Tooltip and Popover triggers work as items. Text, number, date and similar
-  inputs, selects, text areas and editable content keep their own tab stop and keys, as do TextField and SearchField
-  with everything inside them.
+  inputs, selects, text areas and editable content keep their own tab stop and keys, as do TextField, SearchField and
+  a TabList with everything inside them.
 
 Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
 dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger: handlers, refs and
