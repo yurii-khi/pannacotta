@@ -116,11 +116,14 @@ prefix, so importing the tokens leaves your app's classes alone. The one excepti
 - **Text** `pc-fg` and `pc-fg-muted`, at WCAG AA contrast on every surface and on glass over any of them or over a
   signal colour.
 - **Signals** `pc-primary`, `pc-success`, `pc-warning`, `pc-danger`, `pc-info`, each with a `pc-on-*` text colour.
-- **Radius** `rounded-pc-sm`, `-md`, `-lg`, `-xl`; **shadow** `shadow-pc-raised`, `shadow-pc-glass`; **blur**
-  `blur-pc-glass`.
+- **Radius** `rounded-pc-sm`, `-md`, `-lg`, `-xl`; **shadow** `shadow-pc-raised`, `shadow-pc-glass`, `shadow-pc-filled`
+  for signal-coloured fills, `shadow-pc-lip` for a surface that keeps its own border, and `shadow-pc-pane` for a large
+  panel; **blur** `blur-pc-glass`.
 - **Type** `text-pc-label`, `text-pc-body`, `text-pc-title`, `text-pc-display`.
 - **Motion** `animate-pc-enter`.
 
+Light falls from the top, slightly right of vertical: both shadows carry a 1px inner rim, brighter along the top edge
+and faintly along the right, and drop down-left. `--pc-light-x` (the horizontal lean, 0.41 by default) sets the angle.
 The `pc-glass` utility adds the backdrop blur and shadow, and falls back to an opaque surface under
 `prefers-reduced-transparency` or where `backdrop-filter` is unsupported.
 

@@ -135,7 +135,7 @@ function ToastItem({
       <span
         aria-hidden="true"
         className={cx(
-          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full",
+          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full shadow-pc-filled",
           marks[severity].disc,
         )}
       >

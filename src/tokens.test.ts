@@ -94,22 +94,46 @@ describe.each([
   it.each(signals.map((signal) => [`on-${signal}`, signal]))("%s on %s", (text, fill) => {
     expect(contrast(t(text), t(fill))).toBeGreaterThanOrEqual(4.5);
   });
+
+  it.each(["fg-muted", "primary"].flatMap((edge) => solidSurfaces.map((bg) => [edge, bg])))(
+    "%s control edge on %s, solid and under glass",
+    (edge, bg) => {
+      expect(contrast(t(edge), t(bg))).toBeGreaterThanOrEqual(3);
+      expect(contrast(t(edge), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(3);
+    },
+  );
 });
 
 describe("shadows", () => {
-  it("take their colour from a variable that flips in dark mode", async () => {
+  it("take their colours from variables that flip in dark mode", async () => {
     const { build } = await compile(`${css}\n@tailwind utilities;`);
-    const utilities = ["shadow-pc-raised", "shadow-pc-glass", "pc-glass"];
-    const output = build(utilities);
+    const rims = {
+      "shadow-pc-raised": "--pc-rim",
+      "shadow-pc-glass": "--pc-rim",
+      "pc-glass": "--pc-rim",
+      "shadow-pc-filled": "--pc-rim-on-color",
+      "shadow-pc-lip": "--pc-rim",
+      "shadow-pc-pane": "--pc-rim",
+    };
+    const output = build(Object.keys(rims));
 
-    for (const utility of utilities) {
+    for (const [utility, rim] of Object.entries(rims)) {
       const rule = new RegExp(`\\.${utility} \\{[^}]*\\}`).exec(output)?.[0];
       expect(rule, utility).toContain("var(--pc-shadow)");
+      expect(rule, utility).toContain(
+        `inset calc(var(--pc-light-x) * -1px) 1px 0 var(--tw-shadow-color, var(${rim}))`,
+      );
     }
-    const shadow = (selector: string) => /--pc-shadow:\s*([^;]+);/.exec(block(selector))?.[1];
-    expect(shadow(":root")).toBeDefined();
-    expect(shadow(".dark")).toBeDefined();
-    expect(shadow(".dark")).not.toBe(shadow(":root"));
+    expect(new RegExp(`\\.shadow-pc-lip \\{[^}]*\\}`).exec(output)?.[0]).not.toContain(
+      "inset 0 0 0 1px",
+    );
+    for (const variable of ["--pc-shadow", "--pc-rim", "--pc-rim-on-color"]) {
+      const value = (selector: string) =>
+        new RegExp(`${variable}:\\s*([^;]+);`).exec(block(selector))?.[1];
+      expect(value(":root"), variable).toBeDefined();
+      expect(value(".dark"), variable).toBeDefined();
+      expect(value(".dark"), variable).not.toBe(value(":root"));
+    }
   });
 });
 

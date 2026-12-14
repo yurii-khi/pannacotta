@@ -20,9 +20,9 @@ const scale = [
 ] as const;
 
 const surfaces = [
-  ["canvas", "bg-pc-canvas"],
-  ["surface", "bg-pc-surface"],
-  ["inset", "bg-pc-inset"],
+  ["canvas", "bg-pc-canvas border border-pc-line"],
+  ["surface", "bg-pc-surface border border-pc-line"],
+  ["inset", "bg-pc-inset border border-pc-line"],
   ["raised", "bg-pc-raised shadow-pc-raised"],
 ] as const;
 
@@ -47,7 +47,7 @@ type Theme = "Light" | "Dark";
 function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
   return (
     <div
-      className={`${theme === "Dark" ? "dark" : ""} space-y-8 rounded-pc-xl bg-pc-canvas p-6 text-pc-body text-pc-fg`}
+      className={`${theme === "Dark" ? "dark" : ""} space-y-8 rounded-pc-xl bg-pc-canvas p-6 text-pc-body text-pc-fg shadow-pc-pane`}
     >
       <h2 className="text-pc-title">{theme}</h2>
 
@@ -75,7 +75,7 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
       <Section title="Surfaces">
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {surfaces.map(([name, className]) => (
-            <li key={name} className={`${className} rounded-pc-lg border border-pc-line p-4`}>
+            <li key={name} className={`${className} rounded-pc-lg p-4`}>
               <p>{name}</p>
               <p className="text-pc-fg-muted">muted text</p>
             </li>
@@ -83,9 +83,9 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
         </ul>
         <div className="relative overflow-hidden rounded-pc-xl bg-pc-inset p-6">
           <div aria-hidden className="absolute inset-0">
-            <div className="absolute top-3 left-8 size-16 rounded-full bg-pc-primary" />
-            <div className="absolute top-10 left-1/2 size-14 rounded-full bg-pc-warning" />
-            <div className="absolute right-10 bottom-3 size-20 rounded-full bg-pc-success" />
+            <div className="absolute top-3 left-8 size-16 rounded-full bg-pc-primary shadow-pc-filled" />
+            <div className="absolute top-10 left-1/2 size-14 rounded-full bg-pc-warning shadow-pc-filled" />
+            <div className="absolute right-10 bottom-3 size-20 rounded-full bg-pc-success shadow-pc-filled" />
           </div>
           <div className="relative rounded-pc-lg pc-glass p-4">
             <p>glass</p>
@@ -97,7 +97,7 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
       <Section title="Signals">
         <ul className="flex flex-wrap gap-2">
           {signals.map(([name, className]) => (
-            <li key={name} className={`${className} rounded-full px-3 py-1`}>
+            <li key={name} className={`${className} rounded-full px-3 py-1 shadow-pc-filled`}>
               {name}
             </li>
           ))}
@@ -109,7 +109,7 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
           {radii.map(([name, className]) => (
             <li
               key={name}
-              className={`${className} flex size-14 items-center justify-center border border-pc-line bg-pc-surface text-pc-label text-pc-fg-muted`}
+              className={`${className} flex size-14 items-center justify-center bg-pc-surface text-pc-label text-pc-fg-muted shadow-pc-raised`}
             >
               {name}
             </li>

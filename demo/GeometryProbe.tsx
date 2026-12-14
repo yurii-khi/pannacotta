@@ -56,7 +56,7 @@ function measure(button: HTMLElement): Geometry {
 function Chip({ pass, children }: { pass: boolean; children: string }) {
   return (
     <span
-      className={`rounded-full px-2 py-0.5 text-pc-label ${pass ? "bg-pc-success text-pc-on-success" : "bg-pc-danger text-pc-on-danger"}`}
+      className={`rounded-full px-2 py-0.5 text-pc-label shadow-pc-filled ${pass ? "bg-pc-success text-pc-on-success" : "bg-pc-danger text-pc-on-danger"}`}
     >
       {pass ? "✓" : "✗"} {children}
     </span>

@@ -81,10 +81,10 @@ export function ToolbarSection() {
           }
         >
           <div className="flex flex-col gap-1">
-            <Button size="sm" variant="ghost">
+            <Button size="sm" variant="ghost" className="[--pc-r:var(--radius-pc-sm)]">
               Newest first
             </Button>
-            <Button size="sm" variant="ghost">
+            <Button size="sm" variant="ghost" className="[--pc-r:var(--radius-pc-sm)]">
               Oldest first
             </Button>
           </div>

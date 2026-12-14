@@ -7,10 +7,13 @@ export const buttonBase =
   "pc-button shrink-0 font-medium whitespace-nowrap transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress motion-reduce:transition-none";
 
 export const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-pc-primary text-pc-on-primary enabled:not-aria-busy:hover:bg-pc-primary/90",
+  primary:
+    "bg-pc-primary text-pc-on-primary shadow-pc-filled enabled:not-aria-busy:hover:bg-pc-primary/90",
   secondary: "bg-pc-raised text-pc-fg shadow-pc-raised enabled:not-aria-busy:hover:bg-pc-inset",
-  ghost: "text-pc-fg enabled:not-aria-busy:hover:bg-pc-inset",
-  danger: "bg-pc-danger text-pc-on-danger enabled:not-aria-busy:hover:bg-pc-danger/90",
+  ghost:
+    "text-pc-fg enabled:not-aria-busy:hover:bg-pc-inset enabled:not-aria-busy:active:bg-pc-inset",
+  danger:
+    "bg-pc-danger text-pc-on-danger shadow-pc-filled enabled:not-aria-busy:hover:bg-pc-danger/90",
 };
 
 export const buttonSizes: Record<ButtonSize, string> = {

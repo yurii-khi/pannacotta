@@ -39,11 +39,31 @@
   --radius-pc-xl: 1.25rem;
 
   --shadow-pc-raised:
-    0 1px 2px color-mix(in oklab, var(--pc-shadow) 40%, transparent),
-    0 1px 1px color-mix(in oklab, var(--pc-shadow) 16%, transparent);
+    inset calc(var(--pc-light-x) * -1px) 1px 0 var(--pc-rim),
+    inset 0 0 0 1px color-mix(in oklab, var(--pc-rim) 35%, transparent),
+    calc(var(--pc-light-x) * -1px) 1px 2px color-mix(in oklab, var(--pc-shadow) 40%, transparent),
+    calc(var(--pc-light-x) * -1px) 1px 1px color-mix(in oklab, var(--pc-shadow) 16%, transparent);
+  --shadow-pc-lip:
+    inset calc(var(--pc-light-x) * -1px) 1px 0 var(--pc-rim),
+    calc(var(--pc-light-x) * -1px) 1px 2px color-mix(in oklab, var(--pc-shadow) 40%, transparent),
+    calc(var(--pc-light-x) * -1px) 1px 1px color-mix(in oklab, var(--pc-shadow) 16%, transparent);
+  --shadow-pc-filled:
+    inset calc(var(--pc-light-x) * -1px) 1px 0 var(--pc-rim-on-color),
+    inset 0 0 0 1px color-mix(in oklab, var(--pc-rim-on-color) 35%, transparent),
+    calc(var(--pc-light-x) * -1px) 1px 2px color-mix(in oklab, var(--pc-shadow) 40%, transparent),
+    calc(var(--pc-light-x) * -1px) 1px 1px color-mix(in oklab, var(--pc-shadow) 16%, transparent);
   --shadow-pc-glass:
-    0 1px 1px color-mix(in oklab, var(--pc-shadow) 20%, transparent),
-    0 12px 40px -12px color-mix(in oklab, var(--pc-shadow) 60%, transparent);
+    inset calc(var(--pc-light-x) * -1px) 1px 0 var(--pc-rim),
+    inset 0 0 0 1px color-mix(in oklab, var(--pc-rim) 35%, transparent),
+    calc(var(--pc-light-x) * -1px) 1px 1px color-mix(in oklab, var(--pc-shadow) 20%, transparent),
+    calc(var(--pc-light-x) * -12px) 12px 40px -12px
+      color-mix(in oklab, var(--pc-shadow) 60%, transparent);
+  --shadow-pc-pane:
+    inset calc(var(--pc-light-x) * -1px) 1px 0 var(--pc-rim),
+    inset 0 0 0 1px color-mix(in oklab, var(--pc-rim) 35%, transparent),
+    calc(var(--pc-light-x) * -1px) 1px 2px color-mix(in oklab, var(--pc-shadow) 24%, transparent),
+    calc(var(--pc-light-x) * -24px) 24px 64px -16px
+      color-mix(in oklab, var(--pc-shadow) 50%, transparent);
 
   --blur-pc-glass: 24px;
 
@@ -72,11 +92,16 @@
 
 @layer base {
   :root {
+    --pc-light-x: 0.41;
     --pc-shadow: oklch(0.2 0.01 60 / 0.25);
+    --pc-rim: oklch(1 0 0 / 0.9);
+    --pc-rim-on-color: oklch(1 0 0 / 0.3);
   }
 
   .dark {
     --pc-shadow: oklch(0 0 0);
+    --pc-rim: oklch(1 0 0 / 0.1);
+    --pc-rim-on-color: oklch(1 0 0 / 0.2);
 
     --color-pc-canvas: var(--color-warm-950);
     --color-pc-surface: var(--color-warm-900);
