@@ -36,9 +36,11 @@ it("closes on Escape and returns focus to the trigger", async () => {
   await user.click(screen.getByRole("button", { name: "Filter" }));
   await screen.findByRole("dialog");
 
-  await user.keyboard("{Escape}");
+  const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+  screen.getByRole("button", { name: "Filter" }).dispatchEvent(escape);
 
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(escape.defaultPrevented).toBe(true);
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   await waitFor(() => expect(screen.getByRole("button", { name: "Filter" })).toHaveFocus());
 });
 

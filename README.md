@@ -4,7 +4,7 @@ Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind 
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
 tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner, skeleton, progress bar, avatar,
-segmented control, select, date field and toolbar are here; more components come next.
+segmented control, dialog, drawer, select, date field and toolbar are here; more components come next.
 
 ## Install
 
@@ -42,6 +42,8 @@ import {
   Card,
   Checkbox,
   DateField,
+  Dialog,
+  Drawer,
   EmptyState,
   Field,
   IconButton,
@@ -251,6 +253,18 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   a button (`"false"` on the rest) and `aria-current="page"` on a link, and the raised look follows; you keep which one
   is selected. Each segment is its own tab stop. Link segments that differ only in search params meet the same router
   matching as TabNav: tune the router's rule until it marks only the current one.
+- **Dialog**: a modal on the native `<dialog>`, shown while `open` is true; `title` names it from a heading, or it needs
+  an `aria-label` or `aria-labelledby`, and `description` describes it. It moves focus inside on opening, keeps the
+  rest of the page inert behind a dimmed backdrop, and returns focus to where it was on closing. Escape, a click on the
+  backdrop (from Chrome 134, Firefox 141 and Safari 27.3; in Firefox and in Chrome before 154 a tap on the backdrop
+  also reaches what lies under it) and the close button (shown when you pass its `closeLabel`)
+  close it and call `onOpenChange(false)`; set `open` to false in return, since it closes either way. Setting `open`
+  to false closes it without the call. Its ref and other props go to the `<dialog>`. Tooltips and Popovers inside it
+  render inside the dialog, so they stay usable, and Escape closes an open one before the dialog. A toast shown while
+  it is open stays under its backdrop and cannot be reached until it closes.
+- **Drawer**: the same modal as a full-height panel at the `start` (default) or `end` edge, for a menu or sidebar on a
+  small screen. It takes the same props, without `description`, and needs a `closeLabel`, so its close button is there
+  wherever the backdrop does not close it.
 - **Alert**: an inline notice: a disc in its `tone` (`info`, the default, `success`, `warning` or `danger`) beside
   its message in the body colour. A `danger` alert is an `alert` live region and the rest are `status` ones; pass
   `role` to choose another, or `role={undefined}` for a notice that is on the page from the start. Keep a live alert
@@ -291,8 +305,8 @@ Apart from Tooltip and Popover, which pass `className` to their trigger, every c
 after its own classes on its element and merges nothing, so it composes with plain `clsx`. Which of two conflicting
 utilities wins is decided by CSS order, not by their order in the attribute: set colours and sizes through the props,
 or force a class with Tailwind's `!` suffix. Skeleton, Spinner, Avatar and ProgressBar keep their default size and
-shape in the `pc-skeleton`, `pc-spinner`, `pc-avatar` and `pc-progress` utilities, which your size, height and radius
-classes override.
+shape in the `pc-skeleton`, `pc-spinner`, `pc-avatar` and `pc-progress` utilities, and Dialog and Drawer in
+`pc-dialog` and `pc-drawer`, which your size, height and radius classes override.
 
 ### Pill geometry
 
@@ -315,8 +329,8 @@ Browsers without CSS typed arithmetic (before Chrome 140, Safari 26 and Firefox 
 ## Tokens
 
 The tokens are a Tailwind `@theme` block, so each one is both a CSS variable and a utility class; the same file also
-carries the `pc-glass`, `pc-button`, `pc-nested`, `pc-skeleton`, `pc-spinner`, `pc-avatar` and `pc-progress`
-utilities. Everything except the neutral scale lives under a `pc-`
+carries the `pc-glass`, `pc-button`, `pc-nested`, `pc-skeleton`, `pc-spinner`, `pc-avatar`, `pc-progress`,
+`pc-dialog` and `pc-drawer` utilities. Everything except the neutral scale lives under a `pc-`
 prefix, so importing the tokens leaves your app's classes alone. The one exception is `dark:`, which then follows the
 `.dark` class.
 

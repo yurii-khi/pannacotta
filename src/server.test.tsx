@@ -6,6 +6,8 @@ import {
   Button,
   Checkbox,
   DateField,
+  Dialog,
+  Drawer,
   EmptyState,
   IconButton,
   IconRail,
@@ -166,6 +168,12 @@ it("renders on the server, leaving pending toasts to the browser", () => {
         <Segment selected>List</Segment>
         <Segment href="#grid">Grid</Segment>
       </SegmentedControl>
+      <Dialog open onOpenChange={() => {}} title="Log out?">
+        Body
+      </Dialog>
+      <Drawer open={false} onOpenChange={() => {}} aria-label="Menu" closeLabel="Close menu">
+        Links
+      </Drawer>
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -185,6 +193,10 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('role="tabpanel"');
   expect(html).toMatch(/<div role="group" aria-label="View"|<div aria-label="View" role="group"/);
   expect(html).toMatch(/<button type="button" aria-pressed="true" class="[^"]*pc-button/);
+  expect(html).toMatch(
+    /<dialog closedby="any" aria-labelledby="[^"]+-title" class="[^"]*pc-dialog[^"]*"><div/,
+  );
+  expect(html).not.toMatch(/<dialog[^>]* open/);
   expect(html).toMatch(
     /<span id="([^"]+)-label">Upload<\/span><div aria-labelledby="\1-label" id="\1" role="progressbar" aria-valuenow="40"/,
   );

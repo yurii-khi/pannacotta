@@ -9,7 +9,10 @@ import {
   useFloatingParentNodeId,
 } from "@floating-ui/react";
 import type { OpenChangeReason } from "@floating-ui/react";
+import { createContext, useContext } from "react";
 import type { HTMLAttributes, ReactElement, ReactNode, Ref } from "react";
+
+export const PortalRoot = createContext<HTMLElement | null | undefined>(undefined);
 
 export type FloatingPlacement =
   "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" | "left" | "right";
@@ -28,14 +31,19 @@ export function useFloatingPanel(
   const floating = useFloating({
     nodeId,
     open,
-    onOpenChange,
+    onOpenChange: (next, event, reason) => {
+      if (reason === "escape-key") event?.preventDefault();
+      onOpenChange(next, event, reason);
+    },
     placement,
+    strategy: "fixed",
     whileElementsMounted: autoUpdate,
     middleware: [offset(gap), flip({ padding: 8 }), shift({ padding: 8 })],
   });
   const dark = open && floating.elements.domReference?.closest(".dark") != null;
   const { setReference, setFloating } = floating.refs;
-  return { ...floating, setReference, setFloating, dark, nodeId };
+  const portalRoot = useContext(PortalRoot);
+  return { ...floating, setReference, setFloating, dark, nodeId, portalRoot };
 }
 
 export function joinIds(...ids: (string | undefined)[]) {

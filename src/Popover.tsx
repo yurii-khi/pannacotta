@@ -48,12 +48,8 @@ function PopoverPanel({
     if (controlledOpen === undefined) setUncontrolledOpen(next);
     onOpenChange?.(next);
   };
-  const { setReference, setFloating, floatingStyles, context, dark, nodeId } = useFloatingPanel(
-    open,
-    setOpen,
-    placement,
-    8,
-  );
+  const { setReference, setFloating, floatingStyles, context, dark, nodeId, portalRoot } =
+    useFloatingPanel(open, setOpen, placement, 8);
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useClick(context),
     useDismiss(context),
@@ -70,7 +66,7 @@ function PopoverPanel({
         "aria-describedby": joinIds(trigger.props["aria-describedby"], props["aria-describedby"]),
       })}
       {open && (
-        <FloatingPortal>
+        <FloatingPortal root={portalRoot}>
           <FloatingFocusManager context={context} modal={false}>
             <div
               {...getFloatingProps()}

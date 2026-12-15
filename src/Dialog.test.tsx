@@ -1,0 +1,205 @@
+import { readFileSync } from "node:fs";
+import { createRef, useState } from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { compile } from "tailwindcss";
+import { Dialog, Drawer } from "./Dialog";
+import { Popover } from "./Popover";
+import { Tooltip } from "./Tooltip";
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  });
+  HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+    if (!this.hasAttribute("open")) return;
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  });
+});
+
+function Confirm({
+  initial = false,
+  onOpenChange = () => {},
+}: {
+  initial?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const [open, setOpen] = useState(initial);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Log out
+      </button>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          onOpenChange(next);
+          setOpen(next);
+        }}
+        title="Log out?"
+        description="You will need to sign in again."
+        closeLabel="Dismiss"
+      >
+        <button type="button">Stay</button>
+      </Dialog>
+    </>
+  );
+}
+
+const theme = readFileSync("node_modules/tailwindcss/theme.css", "utf8");
+const tokens = readFileSync("src/tokens.css", "utf8");
+
+async function rules(classes: string[]) {
+  const { build } = await compile(`${theme}\n${tokens}\n@tailwind utilities;`);
+  return build(classes).replace(/\s+/g, " ");
+}
+
+const dialog = () => document.querySelector("dialog") as HTMLDialogElement;
+
+it("opens as a modal named by its title and described by its description", async () => {
+  const user = userEvent.setup();
+  render(<Confirm />);
+
+  expect(dialog()).not.toHaveAttribute("open");
+  await user.click(screen.getByRole("button", { name: "Log out" }));
+  expect(dialog().showModal).toHaveBeenCalled();
+  expect(dialog()).toHaveAttribute("open");
+  expect(screen.getByRole("dialog", { name: "Log out?" })).toBe(dialog());
+  expect(dialog()).toHaveAccessibleDescription("You will need to sign in again.");
+  expect(screen.getByRole("heading", { level: 2, name: "Log out?" })).toHaveClass("text-pc-title");
+});
+
+it("tells the consumer when it closes itself, from Escape, its close button or the backdrop", async () => {
+  const user = userEvent.setup();
+  const onOpenChange = vi.fn();
+  render(<Confirm initial onOpenChange={onOpenChange} />);
+
+  fireEvent(dialog(), new Event("close"));
+  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+
+  await user.click(screen.getByRole("button", { name: "Log out" }));
+  await user.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(dialog()).not.toHaveAttribute("open");
+  expect(onOpenChange).toHaveBeenCalledTimes(2);
+  expect(dialog()).toHaveAttribute("closedby", "any");
+});
+
+it("closes when the consumer sets open to false, without calling back", () => {
+  const onOpenChange = vi.fn();
+  const view = (open: boolean) => (
+    <Dialog open={open} onOpenChange={onOpenChange} aria-label="Filters">
+      Body
+    </Dialog>
+  );
+  const { rerender } = render(view(true));
+
+  rerender(view(false));
+  expect(dialog()).not.toHaveAttribute("open");
+  expect(onOpenChange).not.toHaveBeenCalled();
+  expect(screen.queryByRole("heading")).toBeNull();
+  expect(screen.queryByRole("button")).toBeNull();
+});
+
+it("passes its ref and props to the dialog, running the consumer's handlers first", () => {
+  const ref = createRef<HTMLDialogElement>();
+  const onOpenChange = vi.fn();
+  const onClose = vi.fn();
+  render(
+    <>
+      <h2 id="heading">Filters</h2>
+      <Dialog
+        ref={ref}
+        open
+        onOpenChange={onOpenChange}
+        aria-labelledby="heading"
+        description="Narrow the list."
+        aria-describedby="heading"
+        data-track="filters"
+        closedby="closerequest"
+        className="w-96"
+        onClose={onClose}
+      >
+        Body
+      </Dialog>
+    </>,
+  );
+
+  expect(ref.current).toBe(dialog());
+  expect(screen.getByRole("dialog", { name: "Filters" })).toBe(dialog());
+  expect(dialog()).toHaveAccessibleDescription("Narrow the list. Filters");
+  expect(dialog()).toHaveAttribute("data-track", "filters");
+  expect(dialog()).toHaveAttribute("closedby", "closerequest");
+  expect(dialog()).toHaveClass(
+    "pc-dialog",
+    "bg-pc-surface",
+    "shadow-pc-pane",
+    "forced-colors:border",
+    "backdrop:bg-warm-950/50",
+  );
+  expect(dialog().className.endsWith("w-96")).toBe(true);
+  fireEvent(dialog(), new Event("close"));
+  expect(onClose).toHaveBeenCalledOnce();
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});
+
+it("keeps the title's name when aria-labelledby is passed as undefined", () => {
+  render(
+    <Dialog open onOpenChange={() => {}} title="Log out?" aria-labelledby={undefined}>
+      Body
+    </Dialog>,
+  );
+
+  expect(screen.getByRole("dialog", { name: "Log out?" })).toBe(dialog());
+});
+
+it("hosts a popover or tooltip inside it, even one open from the start, so neither is behind the modal", async () => {
+  const user = userEvent.setup();
+  render(
+    <Dialog open onOpenChange={() => {}} aria-label="Filters">
+      <Popover label="Help" defaultOpen trigger={<button type="button">Why?</button>}>
+        Signs you out everywhere.
+      </Popover>
+      <Tooltip content="Ends every session" delay={0}>
+        <button type="button">Everywhere</button>
+      </Tooltip>
+    </Dialog>,
+  );
+  const help = await screen.findByRole("dialog", { name: "Help" });
+
+  expect(dialog().contains(help)).toBe(true);
+  expect(help).toHaveStyle({ position: "fixed" });
+  await user.hover(screen.getByRole("button", { name: "Everywhere" }));
+  expect(dialog().contains(await screen.findByRole("tooltip"))).toBe(true);
+});
+
+it("sits at the start edge by default, or at the end", () => {
+  const { rerender } = render(
+    <Drawer open onOpenChange={() => {}} aria-label="Menu" closeLabel="Close menu" className="w-72">
+      Links
+    </Drawer>,
+  );
+
+  expect(screen.getByRole("dialog", { name: "Menu" })).toHaveClass("pc-drawer", "rounded-s-none");
+  expect(dialog()).not.toHaveClass("ms-auto");
+  expect(screen.getByRole("button", { name: "Close menu" })).toBeInTheDocument();
+  expect(dialog().className.endsWith("w-72")).toBe(true);
+  rerender(
+    <Drawer open onOpenChange={() => {}} aria-label="Menu" closeLabel="Close menu" side="end">
+      Links
+    </Drawer>,
+  );
+  expect(dialog()).toHaveClass("ms-auto", "rounded-e-none");
+  expect(dialog()).not.toHaveClass("rounded-s-none");
+});
+
+it("centres a dialog and pins a drawer to the full height, both giving way to a consumer's size", async () => {
+  const css = await rules(["pc-dialog", "pc-drawer", "w-96", "h-40", "rounded-none"]);
+
+  expect(css).toMatch(
+    /\.pc-dialog \{ margin: auto; width: min\(32rem, 100% - 2rem\); max-height: calc\(100% - 2rem\); border-radius: var\(--pc-card-radius\); \}/,
+  );
+  expect(css).toMatch(
+    /\.pc-drawer \{ width: min\(20rem, 100% - 3rem\); height: 100%; max-height: none; border-radius: var\(--pc-card-radius\); \}.*\.h-40 \{.*\.w-96 \{.*\.rounded-none \{/,
+  );
+});

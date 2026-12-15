@@ -1,5 +1,5 @@
 import { createRef } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Tooltip } from "./Tooltip";
 
@@ -18,9 +18,11 @@ it("shows on keyboard focus, describes its trigger and hides on Escape without m
   expect(tooltip).toHaveTextContent("Saves your draft");
   expect(trigger.getAttribute("aria-describedby")?.split(" ")).toEqual(["hint", tooltip.id]);
 
-  await user.keyboard("{Escape}");
+  const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+  trigger.dispatchEvent(escape);
 
-  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  expect(escape.defaultPrevented).toBe(true);
+  await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
   expect(trigger).toHaveFocus();
   expect(trigger).toHaveAttribute("aria-describedby", "hint");
 });

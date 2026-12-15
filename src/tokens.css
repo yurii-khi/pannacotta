@@ -256,3 +256,17 @@
   height: 0.5rem;
   border-radius: calc(infinity* 1px);
 }
+
+@utility pc-dialog {
+  margin: auto;
+  width: min(32rem, 100% - 2rem);
+  max-height: calc(100% - 2rem);
+  border-radius: var(--pc-card-radius);
+}
+
+@utility pc-drawer {
+  width: min(20rem, 100% - 3rem);
+  height: 100%;
+  max-height: none;
+  border-radius: var(--pc-card-radius);
+}

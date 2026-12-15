@@ -15,6 +15,8 @@ export type {
 } from "./buttonParts";
 export { DateField } from "./DateField";
 export type { DateFieldProps, DatePreset } from "./DateField";
+export { Dialog, Drawer } from "./Dialog";
+export type { DialogProps, DrawerProps } from "./Dialog";
 export { EmptyState } from "./EmptyState";
 export type { EmptyStateProps } from "./EmptyState";
 export { Field } from "./Field";

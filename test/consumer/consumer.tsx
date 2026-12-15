@@ -6,6 +6,8 @@ import {
   Card,
   Checkbox,
   DateField,
+  Dialog,
+  Drawer,
   EmptyState,
   Field,
   IconButton,
@@ -295,6 +297,36 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
       <SegmentedControl>
         <Segment>List</Segment>
       </SegmentedControl>
+      <Dialog
+        open={Boolean(selectedId)}
+        onOpenChange={() => undefined}
+        title="Log out?"
+        description={selectedId ? undefined : "Sign in again later."}
+        closeLabel={selectedId ? undefined : "Close"}
+      >
+        Body
+      </Dialog>
+      <Drawer
+        open={false}
+        onOpenChange={() => undefined}
+        aria-label="Menu"
+        closeLabel="Close menu"
+        side={selectedId ? undefined : "end"}
+      >
+        Links
+      </Drawer>
+      {/* @ts-expect-error a drawer needs its close button */}
+      <Drawer open={false} onOpenChange={() => undefined} aria-label="Menu">
+        Links
+      </Drawer>
+      {/* @ts-expect-error a dialog needs a name */}
+      <Dialog open={false} onOpenChange={() => undefined}>
+        Body
+      </Dialog>
+      {/* @ts-expect-error a dialog is named once */}
+      <Dialog open={false} onOpenChange={() => undefined} title="Log out?" aria-label="Log out">
+        Body
+      </Dialog>
       <EmptyState icon={null} action={undefined} role="status">
         Nothing here.
       </EmptyState>

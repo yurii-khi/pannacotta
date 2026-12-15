@@ -1,0 +1,116 @@
+import { useMergeRefs } from "@floating-ui/react";
+import { useEffect, useId, useState } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
+import { hasContent } from "./buttonParts";
+import { cx } from "./cx";
+import { joinIds, PortalRoot } from "./floating";
+import { IconButton } from "./IconButton";
+import { Close } from "./tone";
+
+type Heading =
+  | { title: ReactNode; "aria-label"?: undefined; "aria-labelledby"?: undefined }
+  | { title?: undefined; "aria-label": string; "aria-labelledby"?: undefined }
+  | { title?: undefined; "aria-label"?: undefined; "aria-labelledby": string };
+
+type ModalProps = Omit<
+  ComponentPropsWithRef<"dialog">,
+  "open" | "title" | "children" | "aria-label" | "aria-labelledby"
+> &
+  Heading & {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    closeLabel?: string | undefined;
+    children: ReactNode;
+  };
+
+export type DialogProps = ModalProps & { description?: ReactNode };
+
+export type DrawerProps = ModalProps & { closeLabel: string; side?: "start" | "end" | undefined };
+
+function Modal({
+  open,
+  onOpenChange,
+  title,
+  description,
+  closeLabel,
+  children,
+  className,
+  ref,
+  onClose,
+  ...props
+}: ModalProps & { description?: ReactNode }) {
+  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
+  const dialogRef = useMergeRefs([ref, setDialog]);
+  const id = useId();
+  const titleId = hasContent(title) ? `${id}-title` : undefined;
+  const descriptionId = hasContent(description) ? `${id}-description` : undefined;
+
+  useEffect(() => {
+    if (open && !dialog?.open) dialog?.showModal();
+    if (!open && dialog?.open) dialog.close();
+  }, [open, dialog]);
+
+  return (
+    <dialog
+      closedby="any"
+      {...props}
+      ref={dialogRef}
+      aria-labelledby={props["aria-labelledby"] ?? titleId}
+      aria-describedby={joinIds(descriptionId, props["aria-describedby"])}
+      onClose={(event) => {
+        onClose?.(event);
+        if (open) onOpenChange(false);
+      }}
+      className={cx(
+        "bg-pc-surface text-pc-body text-pc-fg shadow-pc-pane backdrop:bg-warm-950/50 forced-colors:border",
+        className,
+      )}
+    >
+      <PortalRoot value={dialog}>
+        <div className="grid h-full content-start gap-3 overflow-auto p-4">
+          {(titleId || closeLabel) && (
+            <div className="flex items-start gap-3">
+              {titleId && (
+                <h2 id={titleId} className="min-w-0 flex-1 text-pc-title">
+                  {title}
+                </h2>
+              )}
+              {closeLabel && (
+                <IconButton
+                  label={closeLabel}
+                  icon={<Close />}
+                  size="sm"
+                  className="ms-auto -me-1"
+                  onClick={() => dialog?.close()}
+                />
+              )}
+            </div>
+          )}
+          {descriptionId && (
+            <div id={descriptionId} className="text-pc-fg-muted">
+              {description}
+            </div>
+          )}
+          {children}
+        </div>
+      </PortalRoot>
+    </dialog>
+  );
+}
+
+export function Dialog({ className, ...props }: DialogProps) {
+  return <Modal {...props} className={cx("pc-dialog", className)} />;
+}
+
+export function Drawer({ side = "start", className, ...props }: DrawerProps) {
+  return (
+    <Modal
+      {...props}
+      className={cx(
+        "pc-drawer",
+        side === "start" ? "rounded-s-none" : "ms-auto rounded-e-none",
+        className,
+      )}
+    />
+  );
+}

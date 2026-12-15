@@ -39,17 +39,18 @@ function TooltipPanel({
   const [open, setOpen] = useState(false);
   const openedByFocus = useRef(false);
   const id = useId();
-  const { setReference, setFloating, floatingStyles, context, dark, nodeId } = useFloatingPanel(
-    open,
-    (next, _event, reason) => {
-      if (next && reason === "focus") openedByFocus.current = true;
-      if (!next && openedByFocus.current && pointerReasons.includes(reason)) return;
-      if (!next) openedByFocus.current = false;
-      setOpen(next);
-    },
-    placement,
-    6,
-  );
+  const { setReference, setFloating, floatingStyles, context, dark, nodeId, portalRoot } =
+    useFloatingPanel(
+      open,
+      (next, _event, reason) => {
+        if (next && reason === "focus") openedByFocus.current = true;
+        if (!next && openedByFocus.current && pointerReasons.includes(reason)) return;
+        if (!next) openedByFocus.current = false;
+        setOpen(next);
+      },
+      placement,
+      6,
+    );
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useHover(context, { delay: { open: delay, close: 0 }, handleClose: safePolygon() }),
     useFocus(context),
@@ -70,7 +71,7 @@ function TooltipPanel({
         ),
       })}
       {open && (
-        <FloatingPortal>
+        <FloatingPortal root={portalRoot}>
           <div
             {...getFloatingProps()}
             ref={setFloating}
