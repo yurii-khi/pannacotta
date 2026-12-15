@@ -5,6 +5,7 @@ import {
   Card,
   Checkbox,
   EmptyState,
+  Field,
   IconButton,
   IconRail,
   IconRailItem,
@@ -193,6 +194,15 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
       >
         Saved.
       </Alert>
+      <Field
+        label="Notes"
+        description={selectedId ? undefined : "Shown to buyers."}
+        error={selectedId ? "Too long." : undefined}
+        required={selectedId ? true : undefined}
+        aria-invalid={selectedId ? undefined : "grammar"}
+      >
+        {(control, { invalid }) => <textarea {...control} data-invalid={invalid} />}
+      </Field>
       <EmptyState icon={null} action={undefined} role="status">
         Nothing here.
       </EmptyState>

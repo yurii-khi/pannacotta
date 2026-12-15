@@ -40,6 +40,7 @@ import {
   Card,
   Checkbox,
   EmptyState,
+  Field,
   IconButton,
   IconRail,
   IconRailItem,
@@ -131,6 +132,9 @@ toast({ title: "Draft saved", severity: "success" });
   `description` and `error` join its accessible description, and `error` also marks it invalid. `required` adds a marker
   that stays out of the name. `start` and `end` sit inside the field, before and after the input; pressing the field
   outside its controls focuses the input. Its `className` styles the input; size the field through its container.
+- **Field**: the label, description and error around one control of your own. Its `children` is a function that
+  receives the `id`, `aria-describedby` and `aria-invalid` to spread onto the control, and a second argument whose
+  `invalid` tells you to show the invalid look. TextField is built on it.
 - **SearchField**: a TextField with `type="search"`, a search glyph in `start` (replaceable) and a clear button
   labelled by `clearLabel` ("Clear"). The button shows while there is text to clear and stays out of the tab order;
   Escape clears the text too, and reaches an enclosing Popover only when there is no editable text to clear.

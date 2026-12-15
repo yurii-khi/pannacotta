@@ -13,6 +13,8 @@ export type {
 } from "./buttonParts";
 export { EmptyState } from "./EmptyState";
 export type { EmptyStateProps } from "./EmptyState";
+export { Field } from "./Field";
+export type { FieldControl, FieldProps } from "./Field";
 export { IconButton } from "./IconButton";
 export type { IconButtonProps } from "./IconButton";
 export { Card } from "./Card";
