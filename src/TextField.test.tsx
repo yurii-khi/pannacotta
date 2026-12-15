@@ -155,3 +155,9 @@ it("needs a name", () => {
   // @ts-expect-error -- a field needs a label, aria-label or aria-labelledby
   render(<TextField />);
 });
+
+it("follows the theme's colour scheme, so native date and number parts stay readable", () => {
+  render(<TextField label="Due" type="date" />);
+
+  expect(screen.getByLabelText("Due")).toHaveClass("scheme-light", "dark:scheme-dark");
+});

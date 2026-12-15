@@ -74,7 +74,7 @@ export function TextField({
             aria-invalid={control["aria-invalid"]}
             aria-describedby={control["aria-describedby"]}
             className={cx(
-              "peer min-w-0 flex-1 bg-transparent py-1.5 outline-none placeholder:text-pc-fg-muted disabled:cursor-not-allowed",
+              "peer min-w-0 flex-1 bg-transparent py-1.5 scheme-light outline-none placeholder:text-pc-fg-muted disabled:cursor-not-allowed dark:scheme-dark",
               className,
             )}
           />
