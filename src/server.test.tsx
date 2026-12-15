@@ -17,6 +17,8 @@ import {
   PaginationPageSize,
   Popover,
   Select,
+  Skeleton,
+  Spinner,
   SearchField,
   StatCard,
   Tab,
@@ -152,6 +154,8 @@ it("renders on the server, leaving pending toasts to the browser", () => {
         presetsLabel="Quick dates"
         presets={[{ label: "Today", value: "2026-12-15" }]}
       />
+      <Spinner label="Loading" />
+      <Skeleton className="w-1/2" />
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -169,6 +173,10 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('value="lamps"');
   expect(html).toMatch(/role="tab"[^>]*aria-selected="true"/);
   expect(html).toContain('role="tabpanel"');
+  expect(html).toMatch(
+    /<svg viewBox="0 0 16 16" fill="none" role="img" aria-label="Loading" class="[^"]*animate-spin/,
+  );
+  expect(html).toMatch(/<span class="[^"]*animate-pulse[^"]*w-1\/2" aria-hidden="true"><\/span>/);
   expect(html).toMatch(
     /<select data-part="input" id="[^"]+"[^>]*><option value="north">North<\/option><option value="south" selected="">South/,
   );

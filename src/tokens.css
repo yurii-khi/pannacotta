@@ -231,3 +231,15 @@
 @utility pc-nested {
   border-radius: max(0px, calc(var(--pc-card-radius) - var(--pc-card-padding)));
 }
+
+@utility pc-skeleton {
+  display: block;
+  height: 1lh;
+  border-radius: var(--radius-pc-sm);
+}
+
+@utility pc-spinner {
+  flex-shrink: 0;
+  width: 1lh;
+  height: 1lh;
+}

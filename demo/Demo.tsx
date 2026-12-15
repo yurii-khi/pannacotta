@@ -4,6 +4,7 @@ import { ButtonSection } from "./ButtonSection";
 import { CardSection } from "./CardSection";
 import { AlertSection, ToastSection, ToolbarSection } from "./FeedbackSection";
 import { FieldSection } from "./FieldSection";
+import { ProgressSection } from "./ProgressSection";
 import { NavigationSection } from "./NavSection";
 import { CheckboxSection, OverlaySection } from "./OverlaySection";
 import { TableSection } from "./TableSection";
@@ -80,6 +81,8 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
       <ToastSection onToast={onToast} />
 
       <AlertSection />
+
+      <ProgressSection />
 
       <Section title="Neutral scale">
         <ul className="grid grid-cols-11 gap-1">

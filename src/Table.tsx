@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { selectedMark } from "./buttonParts";
 import { cx } from "./cx";
+import { Skeleton } from "./Skeleton";
 
 export type TableDensity = "comfortable" | "compact";
 export type TableAlign = "start" | "center" | "end";
@@ -195,7 +196,7 @@ export function TableSkeletonRows({ rows, columns }: TableSkeletonRowsProps) {
     <tr key={row} aria-hidden="true">
       {Array.from({ length: columns }, (_, column) => (
         <TableCell key={column}>
-          <span className="block h-[1lh] w-3/4 rounded-pc-sm bg-pc-fg/10 motion-safe:animate-pulse forced-colors:bg-[GrayText]" />
+          <Skeleton className="w-3/4" />
         </TableCell>
       ))}
     </tr>

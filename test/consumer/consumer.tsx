@@ -18,6 +18,8 @@ import {
   PaginationPageSize,
   Popover,
   Select,
+  Skeleton,
+  Spinner,
   SearchField,
   StatCard,
   Tab,
@@ -233,6 +235,15 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
       />
       {/* @ts-expect-error presets need a group name */}
       <DateField label="Due" presets={[{ label: "Today", value: "2026-12-15" }]} />
+      <Spinner
+        label={selectedId ? undefined : "Loading"}
+        className={selectedId ? undefined : "size-6"}
+      />
+      <Skeleton className={selectedId ? undefined : "w-1/2"} data-track="skeleton" />
+      {/* @ts-expect-error a spinner is named by its label */}
+      <Spinner aria-label="Loading" />
+      {/* @ts-expect-error a spinner sets its own role */}
+      <Spinner role="status" label="Loading" />
       <EmptyState icon={null} action={undefined} role="status">
         Nothing here.
       </EmptyState>

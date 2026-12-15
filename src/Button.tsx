@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
 import { buttonBase, buttonSizes, buttonVariants, hasContent, IconSlot } from "./buttonParts";
 import type { ButtonSize, ButtonVariant } from "./buttonParts";
 import { cx } from "./cx";
+import { Spinner } from "./Spinner";
 
 export type ButtonProps = ComponentPropsWithRef<"button"> & {
   variant?: ButtonVariant | undefined;
@@ -13,20 +14,6 @@ export type ButtonProps = ComponentPropsWithRef<"button"> & {
 
 function blockClick(event: MouseEvent<HTMLButtonElement>) {
   event.preventDefault();
-}
-
-function Spinner() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" className="motion-safe:animate-spin">
-      <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
-      <path
-        d="M14.5 8A6.5 6.5 0 0 0 8 1.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }
 
 export function Button({
@@ -60,9 +47,7 @@ export function Button({
           <span className={spinnerOverLabel ? "opacity-0" : undefined}>{children}</span>
           {spinnerOverLabel && (
             <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
-              <span className="size-[1lh]">
-                <Spinner />
-              </span>
+              <Spinner />
             </span>
           )}
         </span>
