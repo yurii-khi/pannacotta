@@ -37,7 +37,7 @@ it("is a button by default and a link with an href, each in its own list item", 
   ]);
 });
 
-it("marks the selected item as current and gives it the raised look, from the prop alone", () => {
+it("marks the selected item as current, from the prop alone, and keys the raised look to that mark", async () => {
   render(
     <ul>
       <NavItem href="/inbox" selected>
@@ -50,29 +50,46 @@ it("marks the selected item as current and gives it the raised look, from the pr
   );
   const inbox = screen.getByRole("link", { name: "Inbox" });
   const drafts = screen.getByRole("link", { name: "Drafts" });
+  const css = readFileSync("src/tokens.css", "utf8");
+  const { build } = await compile(`${css}\n@tailwind utilities;`);
+  const rules = build(inbox.className.split(" ")).replace(/\s+/g, " ");
 
   expect(inbox).toHaveAttribute("aria-current", "page");
-  expect(inbox).toHaveClass("bg-pc-raised", "shadow-pc-raised");
   expect(drafts).not.toHaveAttribute("aria-current");
-  expect(drafts).not.toHaveClass("bg-pc-raised");
-  expect(drafts).toHaveClass("not-disabled:hover:bg-pc-inset");
+  expect(drafts.className).toBe(inbox.className);
+  expect(inbox).toHaveClass(
+    "aria-[current=page]:bg-pc-raised",
+    "aria-[current=page]:text-pc-fg",
+    "aria-[current=page]:shadow-pc-raised",
+    "text-pc-fg-muted",
+    "not-aria-[current=page]:not-disabled:hover:text-pc-fg",
+  );
+  expect(rules).toContain(
+    '.aria-\\[current\\=page\\]\\:bg-pc-raised[aria-current="page"] { background-color: var(--color-pc-raised); }',
+  );
+  expect(rules).toContain(
+    '.not-aria-\\[current\\=page\\]\\:not-disabled\\:hover\\:bg-pc-inset:not([aria-current="page"]):not(:disabled):hover { background-color: var(--color-pc-inset); }',
+  );
 });
 
-it("keeps the selected item marked when the system forces colours", async () => {
+it("keeps the current item marked when the system forces colours", async () => {
   render(
     <ul>
       <NavItem selected>Inbox</NavItem>
-      <NavItem>Drafts</NavItem>
     </ul>,
   );
   const css = readFileSync("src/tokens.css", "utf8");
   const { build } = await compile(`${css}\n@tailwind utilities;`);
-  const selected = screen.getByRole("button", { name: "Inbox" }).className.split(" ");
-  const other = screen.getByRole("button", { name: "Drafts" }).className.split(" ");
+  const classes = screen.getByRole("button", { name: "Inbox" }).className.split(" ");
 
-  expect(other.filter((name) => name.startsWith("forced-colors:"))).toEqual([]);
-  expect(build(selected).replace(/\s+/g, " ")).toContain(
-    "@media (forced-colors: active) { .forced-colors\\:bg-\\[SelectedItem\\] { background-color: SelectedItem; } .forced-colors\\:text-\\[SelectedItemText\\] { color: SelectedItemText; } .forced-colors\\:focus-visible\\:outline-\\[CanvasText\\]:focus-visible { outline-color: CanvasText; } }",
+  expect(classes.filter((name) => name.startsWith("forced-colors:"))).toEqual([
+    "forced-colors:aria-[current=page]:bg-[SelectedItem]",
+    "forced-colors:aria-[current=page]:text-[SelectedItemText]",
+    "forced-colors:aria-[current=page]:focus-visible:outline-[CanvasText]",
+  ]);
+  expect(classes).toContain("aria-[current=page]:forced-color-adjust-none");
+  expect(build(classes).replace(/\s+/g, " ")).toContain(
+    '@media (forced-colors: active) { .forced-colors\\:aria-\\[current\\=page\\]\\:bg-\\[SelectedItem\\][aria-current="page"] { background-color: SelectedItem; }',
   );
 });
 
@@ -145,8 +162,59 @@ it("looks disabled and keeps its hover fill to enabled items, links included", a
   expect(archive).toBeDisabled();
   expect(rules).toContain(".disabled\\:opacity-50:disabled { opacity: 50%; }");
   expect(rules).toContain(
-    ".not-disabled\\:hover\\:bg-pc-inset:not(:disabled):hover { background-color: var(--color-pc-inset); }",
+    '.not-aria-\\[current\\=page\\]\\:not-disabled\\:hover\\:bg-pc-inset:not([aria-current="page"]):not(:disabled):hover { background-color: var(--color-pc-inset); }',
   );
   expect(rules).not.toMatch(/\.hover\\:bg-pc-inset/);
   expect(screen.getByRole("link", { name: "Inbox" }).className).toBe(archive.className);
+});
+
+it("renders through the consumer's link, which takes the look, content and current mark", () => {
+  const ref = createRef<HTMLAnchorElement>();
+  render(
+    <ul>
+      <NavItem
+        selected
+        count={4}
+        className="ps-6"
+        render={({ children, ...link }) => (
+          <a ref={ref} href="/inbox" data-track="nav-inbox" {...link}>
+            {children}
+          </a>
+        )}
+      >
+        Inbox
+      </NavItem>
+      <NavItem href="/drafts">Drafts</NavItem>
+    </ul>,
+  );
+  const inbox = screen.getByRole("link", { name: "Inbox 4" });
+
+  expect(ref.current).toBe(inbox);
+  expect(inbox).toHaveAttribute("aria-current", "page");
+  expect(inbox).toHaveAttribute("data-track", "nav-inbox");
+  expect(inbox.className).toBe(`${screen.getByRole("link", { name: "Drafts" }).className} ps-6`);
+  expect(inbox.parentElement?.tagName).toBe("LI");
+});
+
+it("looks current whenever the link says so, even when a router marks it without the prop", () => {
+  render(
+    <ul>
+      <NavItem
+        render={({ children, ...link }) => (
+          <a href="/inbox" {...link} aria-current="page">
+            {children}
+          </a>
+        )}
+      >
+        Inbox
+      </NavItem>
+      <NavItem href="/inbox" selected>
+        Inbox again
+      </NavItem>
+    </ul>,
+  );
+  const routed = screen.getByRole("link", { name: "Inbox" });
+
+  expect(routed).toHaveAttribute("aria-current", "page");
+  expect(routed.className).toBe(screen.getByRole("link", { name: "Inbox again" }).className);
 });

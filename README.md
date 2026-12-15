@@ -3,7 +3,7 @@
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
-tree, table, pagination, tooltip, popover, toast and toolbar are here; more components come next.
+tree, table, pagination, link tabs, tooltip, popover, toast and toolbar are here; more components come next.
 
 ## Install
 
@@ -64,7 +64,9 @@ import {
   TableSortButton,
   TableState,
   TableStateRow,
+  TabLink,
   TabList,
+  TabNav,
   TabPanel,
   Tabs,
   TextField,
@@ -136,14 +138,21 @@ toast({ title: "Draft saved", severity: "success" });
   disabled tabs and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the
   ends. A tab is selected as it takes focus, or with `activation="manual"` on Enter or Space. Inactive panels stay
   mounted but `hidden`, so their state survives; each panel is focusable.
+- **TabNav**: page links that look like tabs, in a `<nav>` named by `aria-label` or `aria-labelledby`. Each
+  **TabLink** is a link with `href` or through `render` (as on NavItem); `selected` sets `aria-current="page"`, and the
+  underline follows that attribute, as on NavItem. They are ordinary links: no tab roles, no arrow keys, one tab stop each.
 - **Badge**: a muted count pill.
 - **NavItem**: a navigation row with an optional `icon` and `count`, shown as a Badge whenever given, `0` included. It
-  is a link with `href`, a button otherwise, and renders its own list item. `selected` gives it the raised look and
-  `aria-current="page"`.
+  is a link with `href`, a button otherwise, and renders its own list item. `selected` sets `aria-current="page"`, and
+  the raised look follows that attribute. For a router's link, pass `render` instead of `href`: it receives the
+  `className`, `children` and `aria-current` to spread onto your link. A router that marks its active link
+  `aria-current="page"` itself gets the raised look too, so the look and the attribute never disagree.
 - **NavSection**: a list of NavItems in a group named by its quiet `label`. Wrap sections in your own named `<nav>`.
 - **IconRail**: a named `<nav>` holding a dark pill of icon-only items in a frosted tray; its inside is always in the
   dark theme, so `dark:` classes apply there. Each **IconRailItem** is a link or button named by `label`, which its
-  tooltip repeats on hover or focus without describing it again; `selected` works as on NavItem.
+  tooltip repeats on hover or focus without describing it again; `selected` and `render` work as on NavItem, with the
+  `aria-label` in what `render` receives. The tooltip attaches its ref and handlers to your link, so a link component
+  must pass them on to its `<a>`, as router links do.
 - **Card**: a pane surface, or frosted with `glass`. Its radius and padding are `--pc-card-radius` and
   `--pc-card-padding` (`rounded-pc-xl` and 1rem); set them with a class such as `[--pc-card-padding:1.5rem]`. Give
   content inside it the `pc-nested` utility for the concentric radius, the card's radius minus its padding.

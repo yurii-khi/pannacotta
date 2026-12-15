@@ -29,7 +29,9 @@ import {
   TableSortButton,
   TableState,
   TableStateRow,
+  TabLink,
   TabList,
+  TabNav,
   TabPanel,
   Tabs,
   TextField,
@@ -40,28 +42,23 @@ import {
   Tree,
   TreeItem,
 } from "pannacotta";
-import type { MouseEvent, ReactNode } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 type Search = { page: number; size: number | "all" };
 
-function RouterLink(props: {
-  to: "/orders";
+function RouterLink({
+  to,
+  search,
+  children,
+  ...props
+}: Omit<ComponentPropsWithRef<"a">, "href"> & {
+  to: "/orders" | "/inbox";
   search: Search | ((previous: Search) => Search);
-  className?: string;
-  children?: ReactNode;
-  "aria-disabled"?: true | undefined;
-  onClick?: ((event: MouseEvent) => void) | undefined;
 }) {
-  const search =
-    typeof props.search === "function" ? props.search({ page: 1, size: 10 }) : props.search;
+  const query = typeof search === "function" ? search({ page: 1, size: 10 }) : search;
   return (
-    <a
-      className={props.className}
-      aria-disabled={props["aria-disabled"]}
-      onClick={props.onClick}
-      href={`${props.to}?page=${search.page}&size=${search.size}`}
-    >
-      {props.children}
+    <a {...props} href={`${to}?page=${query.page}&size=${query.size}`}>
+      {children}
     </a>
   );
 }
@@ -85,6 +82,13 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
       <TextField label="Email" error={selectedId ? undefined : "Enter a full address."} />
       <IconRail aria-label="Apps">
         <IconRailItem href="/home" label="Home" icon={null} selected />
+        <IconRailItem
+          label="Inbox"
+          icon={null}
+          selected={selectedId === "inbox" ? true : undefined}
+          className={selectedId ? undefined : "mt-1"}
+          render={(link) => <RouterLink to="/inbox" search={{ page: 1, size: 10 }} {...link} />}
+        />
       </IconRail>
       <NavSection label="Mail">
         <NavItem href="/inbox" count={12} selected={selectedId === "inbox"}>
@@ -98,6 +102,35 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
       <Tree aria-label="Files" defaultSelected="q1">
         <TreeItem value="q1" label="Q1 summary" count={2} />
       </Tree>
+      <NavItem
+        selected={selectedId ? undefined : true}
+        className={selectedId ? undefined : "ps-6"}
+        icon={null}
+        render={(link) => <RouterLink to="/inbox" search={(previous) => previous} {...link} />}
+      >
+        Inbox
+      </NavItem>
+      {/* @ts-expect-error a NavItem is a link by href or by render, not both */}
+      <NavItem href="/inbox" render={({ children, ...link }) => <a {...link}>{children}</a>}>
+        Inbox
+      </NavItem>
+      <TabNav aria-labelledby="status" data-track="status">
+        <TabLink
+          href="?status=open"
+          selected={selectedId === "open" ? true : undefined}
+          data-track="status-open"
+        >
+          Open
+        </TabLink>
+        <TabLink
+          className={selectedId ? undefined : "px-1"}
+          render={(link) => <RouterLink to="/orders" search={{ page: 1, size: "all" }} {...link} />}
+        >
+          All
+        </TabLink>
+      </TabNav>
+      {/* @ts-expect-error a TabLink needs an href or a render */}
+      <TabLink>Nowhere</TabLink>
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>

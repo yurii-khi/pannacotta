@@ -1,5 +1,6 @@
-import type { ComponentPropsWithRef, MouseEvent, ReactElement, ReactNode } from "react";
+import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
 import { buttonBase, buttonSizes } from "./buttonParts";
+import type { RenderLink } from "./buttonParts";
 import { cx } from "./cx";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
@@ -52,12 +53,7 @@ export function PaginationButton({
 }
 
 export type PaginationLinkProps = {
-  render: (link: {
-    className: string;
-    children: ReactNode;
-    "aria-disabled"?: true | undefined;
-    onClick?: ((event: MouseEvent) => void) | undefined;
-  }) => ReactElement;
+  render: RenderLink;
   disabled?: boolean | undefined;
   className?: string | undefined;
   children: ReactNode;

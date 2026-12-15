@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Button } from "./Button";
 import { Popover } from "./Popover";
-import { Tab, TabList, TabPanel, Tabs } from "./Tabs";
+import { Tab, TabLink, TabList, TabNav, TabPanel, Tabs } from "./Tabs";
 import type { TabsProps } from "./Tabs";
 import { TextField } from "./TextField";
 import { Toolbar } from "./Toolbar";
@@ -451,4 +451,85 @@ it("needs to be inside Tabs", () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
 
   expect(() => render(<Tab value="a">A</Tab>)).toThrow("Tab must be rendered inside Tabs");
+});
+
+it("lays out page links as tabs in a named navigation, with no tab roles or arrow keys", async () => {
+  const user = userEvent.setup();
+  const nav = createRef<HTMLElement>();
+  const link = createRef<HTMLAnchorElement>();
+  render(
+    <TabNav ref={nav} aria-label="Status" data-track="status" className="mb-4">
+      <TabLink ref={link} href="?status=active" selected data-track="status-active">
+        Active
+      </TabLink>
+      <TabLink href="?status=closed" aria-current="page" className="px-1">
+        Closed
+      </TabLink>
+    </TabNav>,
+  );
+  const landmark = screen.getByRole("navigation", { name: "Status" });
+  const active = screen.getByRole("link", { name: "Active" });
+  const closed = screen.getByRole("link", { name: "Closed" });
+
+  expect(nav.current).toBe(landmark);
+  expect(link.current).toBe(active);
+  expect(landmark).toHaveAttribute("data-track", "status");
+  expect(landmark).toHaveClass("mb-4");
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  expect(screen.queryByRole("tablist")).toBeNull();
+  expect(screen.queryAllByRole("tab")).toHaveLength(0);
+  expect(active).toHaveAttribute("aria-current", "page");
+  expect(active).toHaveAttribute("data-track", "status-active");
+  expect(closed).not.toHaveAttribute("aria-current");
+  expect(active).not.toHaveAttribute("tabindex");
+  expect(closed.className).toBe(`${active.className} px-1`);
+
+  active.focus();
+  await user.keyboard("{ArrowRight}");
+  expect(active).toHaveFocus();
+  await user.tab();
+  expect(closed).toHaveFocus();
+});
+
+it("underlines the current link, keyed to its mark, and renders through the consumer's link", async () => {
+  render(
+    <TabNav aria-label="Days">
+      <TabLink
+        selected
+        render={({ children, ...link }) => (
+          <a href="/days/mon" data-track="day-mon" {...link}>
+            {children}
+          </a>
+        )}
+      >
+        Monday
+      </TabLink>
+      <TabLink
+        render={({ children, ...link }) => (
+          <a href="/days/tue" {...link} aria-current="page">
+            {children}
+          </a>
+        )}
+      >
+        Tuesday
+      </TabLink>
+    </TabNav>,
+  );
+  const monday = screen.getByRole("link", { name: "Monday" });
+  const css = readFileSync("src/tokens.css", "utf8");
+  const { build } = await compile(`${css}\n@tailwind utilities;`);
+
+  expect(monday).toHaveAttribute("aria-current", "page");
+  expect(monday).toHaveAttribute("data-track", "day-mon");
+  expect(screen.getByRole("link", { name: "Tuesday" }).className).toBe(monday.className);
+  expect(monday).toHaveClass(
+    "text-pc-fg-muted",
+    "hover:text-pc-fg",
+    "aria-[current=page]:text-pc-fg",
+    "aria-[current=page]:after:border-current",
+    "focus-visible:outline-pc-primary",
+  );
+  expect(build(monday.className.split(" ")).replace(/\s+/g, " ")).toContain(
+    '.aria-\\[current\\=page\\]\\:after\\:border-b-2[aria-current="page"]::after {',
+  );
 });

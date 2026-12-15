@@ -1,4 +1,5 @@
-import { Tab, TabList, TabPanel, Tabs } from "../src";
+import { useState } from "react";
+import { Tab, TabLink, TabList, TabNav, TabPanel, Tabs } from "../src";
 import { Section } from "./Section";
 
 const views = [
@@ -8,7 +9,15 @@ const views = [
   ["archive", "Archive", "Closed accounts are kept for a year."],
 ] as const;
 
+const statuses = [
+  ["open", "Open"],
+  ["paid", "Paid"],
+  ["overdue", "Overdue"],
+] as const;
+
 export function TabsSection() {
+  const [status, setStatus] = useState("open");
+
   return (
     <Section title="Tabs">
       <Tabs defaultValue="overview">
@@ -25,6 +34,21 @@ export function TabsSection() {
           </TabPanel>
         ))}
       </Tabs>
+      <TabNav aria-label="Invoice status">
+        {statuses.map(([value, label]) => (
+          <TabLink
+            key={value}
+            href={`?status=${value}`}
+            selected={value === status}
+            onClick={(event) => {
+              event.preventDefault();
+              setStatus(value);
+            }}
+          >
+            {label}
+          </TabLink>
+        ))}
+      </TabNav>
     </Section>
   );
 }

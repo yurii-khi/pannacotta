@@ -1,18 +1,23 @@
 import { useId } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Badge } from "./Badge";
-import { hasContent, selectedMark } from "./buttonParts";
+import { currentMark, hasContent, idleMark } from "./buttonParts";
+import type { RenderLinkTarget } from "./buttonParts";
 import { cx } from "./cx";
 
 type Target =
-  | (Omit<ComponentPropsWithRef<"a">, "children"> & { href: string })
-  | (Omit<ComponentPropsWithRef<"button">, "children"> & { href?: undefined });
+  | (Omit<ComponentPropsWithRef<"a">, "children"> & { href: string; render?: undefined })
+  | (Omit<ComponentPropsWithRef<"button">, "children"> & {
+      href?: undefined;
+      render?: undefined;
+    })
+  | RenderLinkTarget;
 
 export type NavItemProps = Target & {
   children: ReactNode;
   icon?: ReactNode;
   count?: ReactNode;
-  selected?: boolean;
+  selected?: boolean | undefined;
 };
 
 export type NavSectionProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
@@ -30,9 +35,8 @@ export function NavItem({
 }: NavItemProps) {
   const look = cx(
     "flex w-full items-center gap-3 rounded-pc-md px-3 py-1.5 text-start text-pc-body transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary motion-reduce:transition-none",
-    selected
-      ? selectedMark
-      : "text-pc-fg-muted not-disabled:hover:bg-pc-inset not-disabled:hover:text-pc-fg disabled:cursor-not-allowed disabled:opacity-50",
+    idleMark,
+    currentMark,
     className,
   );
   const content = (
@@ -55,7 +59,9 @@ export function NavItem({
 
   return (
     <li className="list-none">
-      {props.href === undefined ? (
+      {props.render ? (
+        props.render({ className: look, children: content, "aria-current": current })
+      ) : props.href === undefined ? (
         <button type="button" {...props} aria-current={current} className={look}>
           {content}
         </button>

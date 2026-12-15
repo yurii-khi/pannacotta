@@ -2,7 +2,13 @@ export { Badge } from "./Badge";
 export type { BadgeProps } from "./Badge";
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
-export type { ButtonSize, ButtonVariant } from "./buttonParts";
+export type {
+  ButtonSize,
+  ButtonVariant,
+  LinkRenderProps,
+  RenderLink,
+  RenderLinkTarget,
+} from "./buttonParts";
 export { IconButton } from "./IconButton";
 export type { IconButtonProps } from "./IconButton";
 export { Card } from "./Card";
@@ -53,8 +59,15 @@ export type {
   TableStateProps,
   TableStateRowProps,
 } from "./Table";
-export { Tab, TabList, TabPanel, Tabs } from "./Tabs";
-export type { TabListProps, TabPanelProps, TabProps, TabsProps } from "./Tabs";
+export { Tab, TabLink, TabList, TabNav, TabPanel, Tabs } from "./Tabs";
+export type {
+  TabLinkProps,
+  TabListProps,
+  TabNavProps,
+  TabPanelProps,
+  TabProps,
+  TabsProps,
+} from "./Tabs";
 export { TextField } from "./TextField";
 export type { TextFieldProps } from "./TextField";
 export { Tooltip } from "./Tooltip";

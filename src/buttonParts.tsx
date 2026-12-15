@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactElement, ReactNode } from "react";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -23,7 +23,30 @@ export const buttonSizes: Record<ButtonSize, string> = {
 };
 
 export const selectedMark =
-  "bg-pc-raised text-pc-fg shadow-pc-raised forced-color-adjust-none forced-colors:bg-[SelectedItem] forced-colors:text-[SelectedItemText] forced-colors:focus-visible:outline-[CanvasText]";
+  "bg-pc-raised text-pc-fg shadow-pc-raised forced-color-adjust-none forced-colors:bg-[SelectedItem] forced-colors:text-[SelectedItemText]";
+
+export const currentMark =
+  "aria-[current=page]:bg-pc-raised aria-[current=page]:text-pc-fg aria-[current=page]:shadow-pc-raised aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=page]:bg-[SelectedItem] forced-colors:aria-[current=page]:text-[SelectedItemText] forced-colors:aria-[current=page]:focus-visible:outline-[CanvasText]";
+
+export const idleMark =
+  "text-pc-fg-muted not-aria-[current=page]:not-disabled:hover:bg-pc-inset not-aria-[current=page]:not-disabled:hover:text-pc-fg disabled:cursor-not-allowed disabled:opacity-50";
+
+export type LinkRenderProps = {
+  className: string;
+  children: ReactNode;
+  "aria-current"?: "page" | undefined;
+  "aria-label"?: string | undefined;
+  "aria-disabled"?: true | undefined;
+  onClick?: ((event: MouseEvent) => void) | undefined;
+};
+
+export type RenderLink = (link: LinkRenderProps) => ReactElement;
+
+export type RenderLinkTarget = {
+  render: RenderLink;
+  href?: undefined;
+  className?: string | undefined;
+};
 
 export function hasContent(node: ReactNode) {
   return node != null && node !== false && node !== "";

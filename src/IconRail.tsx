@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { IconSlot, selectedMark } from "./buttonParts";
+import { currentMark, IconSlot, idleMark } from "./buttonParts";
+import type { RenderLinkTarget } from "./buttonParts";
 import { cx } from "./cx";
 import { Tooltip } from "./Tooltip";
 
@@ -12,13 +13,20 @@ export type IconRailProps = Omit<
   Name & { children: ReactNode };
 
 type Target =
-  | (Omit<ComponentPropsWithRef<"a">, "children" | "aria-label"> & { href: string })
-  | (Omit<ComponentPropsWithRef<"button">, "children" | "aria-label"> & { href?: undefined });
+  | (Omit<ComponentPropsWithRef<"a">, "children" | "aria-label"> & {
+      href: string;
+      render?: undefined;
+    })
+  | (Omit<ComponentPropsWithRef<"button">, "children" | "aria-label"> & {
+      href?: undefined;
+      render?: undefined;
+    })
+  | RenderLinkTarget;
 
 export type IconRailItemProps = Target & {
   label: string;
   icon: ReactNode;
-  selected?: boolean;
+  selected?: boolean | undefined;
 };
 
 export function IconRail({ children, className, ...props }: IconRailProps) {
@@ -40,9 +48,8 @@ export function IconRailItem({
 }: IconRailItemProps) {
   const look = cx(
     "pc-button transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary motion-reduce:transition-none",
-    selected
-      ? selectedMark
-      : "text-pc-fg-muted not-disabled:hover:bg-pc-inset not-disabled:hover:text-pc-fg disabled:cursor-not-allowed disabled:opacity-50",
+    idleMark,
+    currentMark,
     className,
   );
   const current = selected ? "page" : undefined;
@@ -51,7 +58,14 @@ export function IconRailItem({
   return (
     <li className="list-none">
       <Tooltip content={label} placement="right" describes={false}>
-        {props.href === undefined ? (
+        {props.render ? (
+          props.render({
+            className: look,
+            children: glyph,
+            "aria-label": label,
+            "aria-current": current,
+          })
+        ) : props.href === undefined ? (
           <button
             type="button"
             {...props}

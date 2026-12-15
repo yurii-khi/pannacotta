@@ -27,7 +27,9 @@ import {
   TableSortButton,
   TableState,
   TableStateRow,
+  TabLink,
   TabList,
+  TabNav,
   TabPanel,
   Tabs,
   TextField,
@@ -118,6 +120,21 @@ it("renders on the server, leaving pending toasts to the browser", () => {
         </PaginationLink>
         <PaginationButton disabled>Last</PaginationButton>
       </Pagination>
+      <NavItem
+        selected
+        render={({ children, ...link }) => (
+          <a href="/inbox" {...link}>
+            {children}
+          </a>
+        )}
+      >
+        Inbox
+      </NavItem>
+      <TabNav aria-label="Status">
+        <TabLink href="?status=open" selected>
+          Open
+        </TabLink>
+      </TabNav>
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -135,6 +152,12 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('value="lamps"');
   expect(html).toMatch(/role="tab"[^>]*aria-selected="true"/);
   expect(html).toContain('role="tabpanel"');
+  expect(html).toMatch(
+    /<li class="list-none"><a href="\/inbox" class="[^"]*" aria-current="page">/,
+  );
+  expect(html).toMatch(
+    /<nav aria-label="Status"><ul class="[^"]*"><li class="flex list-none"><a href="\?status=open" aria-current="page" class="[^"]*">Open<\/a><\/li><\/ul><\/nav>/,
+  );
   expect(html).toMatch(/<table aria-busy="true"/);
   expect(html).toMatch(/<tr aria-hidden="true"><td class="[^"]*"><span class="[^"]*animate-pulse/);
   expect(html).toMatch(

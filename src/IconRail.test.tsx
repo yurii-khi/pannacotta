@@ -42,14 +42,17 @@ it("is a link with an href and a button otherwise, each its own tab stop", async
   expect(screen.getByRole("button", { name: "Search" })).toHaveFocus();
 });
 
-it("marks the selected item as current with the raised look", () => {
+it("marks the selected item as current, its raised look keyed to that mark", () => {
   render(<Rail />);
+  const home = screen.getByRole("link", { name: "Home" });
+  const search = screen.getByRole("button", { name: "Search" });
 
-  expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-  expect(screen.getByRole("link", { name: "Home" })).toHaveClass("bg-pc-raised");
-  expect(screen.getByRole("button", { name: "Search" })).not.toHaveAttribute("aria-current");
-  expect(screen.getByRole("button", { name: "Search" })).toHaveClass(
-    "not-disabled:hover:bg-pc-inset",
+  expect(home).toHaveAttribute("aria-current", "page");
+  expect(search).not.toHaveAttribute("aria-current");
+  expect(home.className).toBe(search.className);
+  expect(home).toHaveClass(
+    "aria-[current=page]:bg-pc-raised",
+    "not-aria-[current=page]:not-disabled:hover:bg-pc-inset",
   );
 });
 
@@ -79,4 +82,31 @@ it("passes refs and other props to the landmark and to each item", () => {
   expect(link.current).toHaveAttribute("data-track", "home");
   expect(item.current).toBe(screen.getByRole("button", { name: "Search" }));
   expect(item.current).toHaveAttribute("data-track", "search");
+});
+
+it("renders through the consumer's link, which takes the look, the glyph, the name and the tooltip", async () => {
+  const user = userEvent.setup();
+  render(
+    <IconRail aria-label="Main">
+      <IconRailItem
+        label="Home"
+        icon={<svg data-testid="glyph" />}
+        selected
+        render={({ children, ...link }) => (
+          <a href="/home" data-track="rail-home" {...link}>
+            {children}
+          </a>
+        )}
+      />
+      <IconRailItem href="/inbox" label="Inbox" icon={<svg />} />
+    </IconRail>,
+  );
+  const home = screen.getByRole("link", { name: "Home" });
+
+  expect(home).toHaveAttribute("aria-current", "page");
+  expect(home).toHaveAttribute("data-track", "rail-home");
+  expect(home.className).toBe(screen.getByRole("link", { name: "Inbox" }).className);
+  expect(screen.getByTestId("glyph").parentElement?.parentElement).toBe(home);
+  await user.hover(home);
+  expect(await screen.findByRole("tooltip")).toHaveTextContent("Home");
 });

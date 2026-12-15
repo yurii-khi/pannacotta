@@ -1,6 +1,7 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { createContext, use, useId, useLayoutEffect, useRef, useState } from "react";
-import type { ComponentPropsWithRef } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
+import type { RenderLinkTarget } from "./buttonParts";
 import { cx } from "./cx";
 
 type Activation = "automatic" | "manual";
@@ -184,5 +185,41 @@ export function TabPanel({ value, className, ...props }: TabPanelProps) {
         className,
       )}
     />
+  );
+}
+
+export type TabNavProps = Omit<ComponentPropsWithRef<"nav">, "aria-label" | "aria-labelledby"> &
+  Name;
+
+export function TabNav({ children, ...props }: TabNavProps) {
+  return (
+    <nav {...props}>
+      <ul className="flex gap-4 border-b border-pc-line">{children}</ul>
+    </nav>
+  );
+}
+
+export type TabLinkProps = (
+  | (Omit<ComponentPropsWithRef<"a">, "children"> & { href: string; render?: undefined })
+  | RenderLinkTarget
+) & { children: ReactNode; selected?: boolean | undefined };
+
+export function TabLink({ children, selected, className, ...props }: TabLinkProps) {
+  const look = cx(
+    "relative -mb-px py-2 text-pc-body text-pc-fg-muted transition-colors after:absolute after:inset-x-0 after:bottom-0 hover:text-pc-fg focus-visible:rounded-pc-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary aria-[current=page]:text-pc-fg aria-[current=page]:after:border-b-2 aria-[current=page]:after:border-current motion-reduce:transition-none",
+    className,
+  );
+  const current = selected ? "page" : undefined;
+
+  return (
+    <li className="flex list-none">
+      {props.render ? (
+        props.render({ className: look, children, "aria-current": current })
+      ) : (
+        <a {...props} aria-current={current} className={look}>
+          {children}
+        </a>
+      )}
+    </li>
   );
 }
