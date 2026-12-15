@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ToastProvider } from "../src";
 import { ButtonSection } from "./ButtonSection";
 import { CardSection } from "./CardSection";
+import { DialogSection } from "./DialogSection";
 import { AlertSection, ToastSection, ToolbarSection } from "./FeedbackSection";
 import { FieldSection } from "./FieldSection";
 import { ProgressSection } from "./ProgressSection";
@@ -83,6 +84,8 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
       <AlertSection />
 
       <ProgressSection />
+
+      <DialogSection />
 
       <Section title="Neutral scale">
         <ul className="grid grid-cols-11 gap-1">

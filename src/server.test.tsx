@@ -18,6 +18,8 @@ import {
   PaginationPageSize,
   Popover,
   ProgressBar,
+  Segment,
+  SegmentedControl,
   Select,
   Skeleton,
   Spinner,
@@ -160,6 +162,10 @@ it("renders on the server, leaving pending toasts to the browser", () => {
       <Skeleton className="w-1/2" />
       <ProgressBar label="Upload" value={40} />
       <Avatar label="Ada" initials="AL" src="/ada.png" />
+      <SegmentedControl aria-label="View">
+        <Segment selected>List</Segment>
+        <Segment href="#grid">Grid</Segment>
+      </SegmentedControl>
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -177,6 +183,8 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('value="lamps"');
   expect(html).toMatch(/role="tab"[^>]*aria-selected="true"/);
   expect(html).toContain('role="tabpanel"');
+  expect(html).toMatch(/<div role="group" aria-label="View"|<div aria-label="View" role="group"/);
+  expect(html).toMatch(/<button type="button" aria-pressed="true" class="[^"]*pc-button/);
   expect(html).toMatch(
     /<span id="([^"]+)-label">Upload<\/span><div aria-labelledby="\1-label" id="\1" role="progressbar" aria-valuenow="40"/,
   );

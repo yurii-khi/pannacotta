@@ -39,6 +39,7 @@ it("shows every token section in both themes", () => {
     "Toast",
     "Alert and empty state",
     "Loading and progress",
+    "Segmented control",
     "Neutral scale",
     "Surfaces",
     "Signals",

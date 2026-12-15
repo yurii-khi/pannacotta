@@ -4,7 +4,7 @@ Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind 
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
 tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner, skeleton, progress bar, avatar,
-select, date field and toolbar are here; more components come next.
+segmented control, select, date field and toolbar are here; more components come next.
 
 ## Install
 
@@ -56,6 +56,8 @@ import {
   Popover,
   ProgressBar,
   SearchField,
+  Segment,
+  SegmentedControl,
   Select,
   Skeleton,
   Spinner,
@@ -244,6 +246,11 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   so the two groups stack apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while the pointer or
   focus is on the toasts, and enters with a short animation that reduced motion turns off. Closing one from the
   keyboard moves focus to the next toast, or back to where it was before the toasts.
+- **SegmentedControl**: a pill of choices in a `role="group"` named by `aria-label` or `aria-labelledby`. Each
+  **Segment** is a button, or a link with `href` or through `render` (as on NavItem). `selected` sets `aria-pressed` on
+  a button (`"false"` on the rest) and `aria-current="page"` on a link, and the raised look follows; you keep which one
+  is selected. Each segment is its own tab stop. Link segments that differ only in search params meet the same router
+  matching as TabNav: tune the router's rule until it marks only the current one.
 - **Alert**: an inline notice: a disc in its `tone` (`info`, the default, `success`, `warning` or `danger`) beside
   its message in the body colour. A `danger` alert is an `alert` live region and the rest are `status` ones; pass
   `role` to choose another, or `role={undefined}` for a notice that is on the page from the start. Keep a live alert

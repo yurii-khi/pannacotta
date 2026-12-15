@@ -43,6 +43,8 @@ export { ProgressBar } from "./ProgressBar";
 export type { ProgressBarProps } from "./ProgressBar";
 export { SearchField } from "./SearchField";
 export type { SearchFieldProps } from "./SearchField";
+export { Segment, SegmentedControl } from "./SegmentedControl";
+export type { SegmentedControlProps, SegmentProps } from "./SegmentedControl";
 export { Select } from "./Select";
 export type { SelectProps } from "./Select";
 export { Skeleton } from "./Skeleton";

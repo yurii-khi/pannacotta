@@ -19,6 +19,8 @@ import {
   PaginationPageSize,
   Popover,
   ProgressBar,
+  Segment,
+  SegmentedControl,
   Select,
   Skeleton,
   Spinner,
@@ -262,6 +264,37 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
         src={selectedId ? undefined : "/ada.png"}
         label={selectedId ? undefined : "Ada"}
       />
+      <SegmentedControl aria-label="View" className={selectedId ? undefined : "mt-2"}>
+        <Segment
+          selected={selectedId ? undefined : true}
+          onClick={() => undefined}
+          data-track="list"
+        >
+          List
+        </Segment>
+        <Segment href="#month" selected={selectedId ? undefined : true}>
+          Month
+        </Segment>
+        <Segment
+          render={({ children, ...link }) => (
+            <a href="#year" {...link}>
+              {children}
+            </a>
+          )}
+        >
+          Year
+        </Segment>
+        {/* @ts-expect-error a button segment's pressed state comes from selected */}
+        <Segment aria-pressed>Grid</Segment>
+        {/* @ts-expect-error a link segment's current state comes from selected */}
+        <Segment href="#week" aria-current="page">
+          Week
+        </Segment>
+      </SegmentedControl>
+      {/* @ts-expect-error a segmented control needs a name */}
+      <SegmentedControl>
+        <Segment>List</Segment>
+      </SegmentedControl>
       <EmptyState icon={null} action={undefined} role="status">
         Nothing here.
       </EmptyState>
