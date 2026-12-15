@@ -6,7 +6,7 @@ import { cx } from "./cx";
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 
 export type ToolbarProps = Omit<ComponentPropsWithRef<"div">, "aria-label" | "aria-labelledby"> &
-  Name & { orientation?: "horizontal" | "vertical" };
+  Name & { orientation?: "horizontal" | "vertical" | undefined };
 
 const editable =
   'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=image], [type=hidden])';

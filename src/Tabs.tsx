@@ -7,11 +7,19 @@ import { cx } from "./cx";
 type Activation = "automatic" | "manual";
 
 type Selection =
-  | { value: string; defaultValue?: undefined; onValueChange?: (value: string) => void }
-  | { value?: undefined; defaultValue: string; onValueChange?: (value: string) => void };
+  | {
+      value: string;
+      defaultValue?: undefined;
+      onValueChange?: ((value: string) => void) | undefined;
+    }
+  | {
+      value?: undefined;
+      defaultValue: string;
+      onValueChange?: ((value: string) => void) | undefined;
+    };
 
 export type TabsProps = Omit<ComponentPropsWithRef<"div">, "defaultValue" | "onChange"> &
-  Selection & { activation?: Activation };
+  Selection & { activation?: Activation | undefined };
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 

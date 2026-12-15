@@ -9,7 +9,7 @@ type Name =
   | { children?: undefined; "aria-labelledby": string };
 
 export type CheckboxProps = Omit<ComponentPropsWithRef<"input">, "type" | "children"> &
-  Name & { indeterminate?: boolean };
+  Name & { indeterminate?: boolean | undefined };
 
 export function Checkbox({
   indeterminate = false,

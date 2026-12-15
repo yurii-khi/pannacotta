@@ -6,8 +6,8 @@ import { cx } from "./cx";
 export type IconButtonProps = Omit<ComponentPropsWithRef<"button">, "children"> & {
   label: string;
   icon: ReactNode;
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+  variant?: ButtonVariant | undefined;
+  size?: ButtonSize | undefined;
 };
 
 export function IconButton({

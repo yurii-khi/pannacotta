@@ -11,20 +11,24 @@ type Selection =
   | {
       selected: string | null;
       defaultSelected?: undefined;
-      onSelectedChange?: (value: string) => void;
+      onSelectedChange?: ((value: string) => void) | undefined;
     }
-  | { selected?: undefined; defaultSelected?: string; onSelectedChange?: (value: string) => void };
+  | {
+      selected?: undefined;
+      defaultSelected?: string | undefined;
+      onSelectedChange?: ((value: string) => void) | undefined;
+    };
 
 type Expansion =
   | {
       expanded: string[];
       defaultExpanded?: undefined;
-      onExpandedChange?: (value: string[]) => void;
+      onExpandedChange?: ((value: string[]) => void) | undefined;
     }
   | {
       expanded?: undefined;
-      defaultExpanded?: string[];
-      onExpandedChange?: (value: string[]) => void;
+      defaultExpanded?: string[] | undefined;
+      onExpandedChange?: ((value: string[]) => void) | undefined;
     };
 
 export type TreeProps = Omit<

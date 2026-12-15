@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef } from "react";
 import { cx } from "./cx";
 
-export type CardProps = ComponentPropsWithRef<"div"> & { glass?: boolean };
+export type CardProps = ComponentPropsWithRef<"div"> & { glass?: boolean | undefined };
 
 export function Card({ glass = false, className, ...props }: CardProps) {
   return (

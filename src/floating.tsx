@@ -14,7 +14,7 @@ import type { HTMLAttributes, ReactElement, ReactNode, Ref } from "react";
 export type FloatingPlacement =
   "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" | "left" | "right";
 
-export type TriggerProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
+export type TriggerProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> | undefined };
 
 export type Trigger = ReactElement<TriggerProps>;
 

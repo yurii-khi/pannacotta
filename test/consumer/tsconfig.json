@@ -11,5 +11,5 @@
     "noEmit": true,
     "types": []
   },
-  "include": ["consumer.tsx"]
+  "include": ["consumer.tsx", "props.ts"]
 }

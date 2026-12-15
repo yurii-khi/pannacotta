@@ -18,10 +18,10 @@ import type { FloatingPlacement, Trigger, TriggerProps } from "./floating";
 export type TooltipProps = Omit<TriggerProps, "content" | "children"> & {
   content: ReactNode;
   children: Trigger;
-  placement?: FloatingPlacement;
-  delay?: number;
-  describes?: boolean;
-  panelClassName?: string;
+  placement?: FloatingPlacement | undefined;
+  delay?: number | undefined;
+  describes?: boolean | undefined;
+  panelClassName?: string | undefined;
 };
 
 const pointerReasons: (OpenChangeReason | undefined)[] = ["hover", "safe-polygon"];

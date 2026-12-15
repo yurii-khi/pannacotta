@@ -4,11 +4,11 @@ import type { ButtonSize, ButtonVariant } from "./buttonParts";
 import { cx } from "./cx";
 
 export type ButtonProps = ComponentPropsWithRef<"button"> & {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+  variant?: ButtonVariant | undefined;
+  size?: ButtonSize | undefined;
   iconStart?: ReactNode;
   iconEnd?: ReactNode;
-  loading?: boolean;
+  loading?: boolean | undefined;
 };
 
 function blockClick(event: MouseEvent<HTMLButtonElement>) {

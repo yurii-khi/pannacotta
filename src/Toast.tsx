@@ -13,16 +13,16 @@ type DataAttributes = { [key: `data-${string}`]: string | number | boolean | und
 export type ToastOptions = {
   title: ReactNode;
   description?: ReactNode;
-  severity?: ToastSeverity;
-  duration?: number;
-  action?: Omit<ButtonProps, "children"> & DataAttributes & { label: ReactNode };
-  dismissProps?: Omit<IconButtonProps, "label" | "icon"> & DataAttributes;
+  severity?: ToastSeverity | undefined;
+  duration?: number | undefined;
+  action?: (Omit<ButtonProps, "children"> & DataAttributes & { label: ReactNode }) | undefined;
+  dismissProps?: (Omit<IconButtonProps, "label" | "icon"> & DataAttributes) | undefined;
 };
 
 export type ToastProviderProps = {
   children?: ReactNode;
-  label?: string;
-  dismissLabel?: string;
+  label?: string | undefined;
+  dismissLabel?: string | undefined;
 };
 
 type ToastEntry = ToastOptions & { id: string };

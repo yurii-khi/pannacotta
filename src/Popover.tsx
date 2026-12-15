@@ -22,11 +22,11 @@ export type PopoverProps = Omit<TriggerProps, "children" | "aria-labelledby"> &
   Name & {
     trigger: Trigger;
     children: ReactNode;
-    open?: boolean;
-    defaultOpen?: boolean;
-    onOpenChange?: (open: boolean) => void;
-    placement?: FloatingPlacement;
-    panelClassName?: string;
+    open?: boolean | undefined;
+    defaultOpen?: boolean | undefined;
+    onOpenChange?: ((open: boolean) => void) | undefined;
+    placement?: FloatingPlacement | undefined;
+    panelClassName?: string | undefined;
   };
 
 function PopoverPanel({

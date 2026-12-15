@@ -6,7 +6,7 @@ import { TextField } from "./TextField";
 import type { FieldName, TextFieldProps } from "./TextField";
 
 export type SearchFieldProps = Omit<TextFieldProps, "type" | "end"> &
-  FieldName & { clearLabel?: string };
+  FieldName & { clearLabel?: string | undefined };
 
 function Glyph({ d }: { d: string }) {
   return (
