@@ -100,3 +100,5 @@ export { Toolbar } from "./Toolbar";
 export type { ToolbarProps } from "./Toolbar";
 export { Tree, TreeItem } from "./Tree";
 export type { TreeItemProps, TreeProps } from "./Tree";
+export { WindowDots, WindowFrame } from "./Window";
+export type { WindowDot, WindowDotsProps, WindowFrameProps } from "./Window";

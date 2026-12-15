@@ -51,6 +51,8 @@ import {
   Tooltip,
   Tree,
   TreeItem,
+  WindowDots,
+  WindowFrame,
 } from ".";
 
 afterEach(() => toast.dismiss());
@@ -174,6 +176,12 @@ it("renders on the server, leaving pending toasts to the browser", () => {
       <Drawer open={false} onOpenChange={() => {}} aria-label="Menu" closeLabel="Close menu">
         Links
       </Drawer>
+      <WindowFrame
+        title="Weekly report"
+        controls={<WindowDots close={{ label: "Close window" }} />}
+      >
+        Body
+      </WindowFrame>
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -197,6 +205,10 @@ it("renders on the server, leaving pending toasts to the browser", () => {
     /<dialog closedby="any" aria-labelledby="[^"]+-title" class="[^"]*pc-dialog[^"]*"><div/,
   );
   expect(html).not.toMatch(/<dialog[^>]* open/);
+  expect(html).toMatch(
+    /<section aria-labelledby="([^"]+-title)" class="[^"]*pc-window[^"]*">.*id="\1"[^>]*>Weekly report</,
+  );
+  expect(html).toContain('<button type="button" aria-label="Close window"');
   expect(html).toMatch(
     /<span id="([^"]+)-label">Upload<\/span><div aria-labelledby="\1-label" id="\1" role="progressbar" aria-valuenow="40"/,
   );

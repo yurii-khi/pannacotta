@@ -54,6 +54,8 @@ import {
   Tooltip,
   Tree,
   TreeItem,
+  WindowDots,
+  WindowFrame,
 } from "pannacotta";
 import type { ComponentPropsWithRef } from "react";
 
@@ -363,6 +365,22 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
         <TableFooter />
       </Table>
       <Button onClick={() => toast({ title: "Saved" })}>Save</Button>
+      <WindowFrame
+        title={selectedId ? undefined : "Weekly report"}
+        controls={
+          <WindowDots
+            close={{ label: "Close window", onClick: () => undefined, "data-track": "close" }}
+            minimize={selectedId ? undefined : { label: "Minimise window" }}
+          />
+        }
+        actions={undefined}
+      >
+        Body
+      </WindowFrame>
+      {/* @ts-expect-error a window dot needs its label */}
+      <WindowDots close={{ onClick: () => undefined }} />
+      {/* @ts-expect-error a window dot is named by its label */}
+      <WindowDots zoom={{ label: "Zoom window", "aria-label": "Zoom" }} />
     </ToastProvider>
   );
 }

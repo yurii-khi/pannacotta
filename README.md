@@ -4,7 +4,8 @@ Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind 
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
 tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner, skeleton, progress bar, avatar,
-segmented control, dialog, drawer, select, date field and toolbar are here; more components come next.
+segmented control, dialog, drawer, select, date field, toolbar, window dots and window frame are here; more components
+come next.
 
 ## Install
 
@@ -90,6 +91,8 @@ import {
   Tooltip,
   Tree,
   TreeItem,
+  WindowDots,
+  WindowFrame,
 } from "pannacotta";
 
 <Button variant="primary" iconEnd={<ArrowRight />}>Continue</Button>
@@ -289,6 +292,15 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
 - **Avatar**: a round picture from `src` over your `initials`, which show while it loads and if it fails. With `label`
   it is an image named by it; without one it is hidden from assistive tech, for an avatar beside its name. Size it
   with `className`; set a larger text size with it.
+- **WindowDots**: the three round window controls, close, minimise and zoom, in the danger, warning and success
+  fills with a gloss that follows the light. `close`, `minimize` and `zoom` each take a `label`, which names the
+  button, and any other button props such as `onClick`; a dot you don't pass stays a decorative circle hidden from
+  assistive tech, so with none the row is decoration. The glyphs show while the pointer is over the row or a dot has
+  focus, and always on touch screens. Each dot is 14px on a 24px pitch, and a button dot has a 24px hit area.
+- **WindowFrame**: a frosted window: a title bar with `controls` (such as WindowDots) at the start, the `title` in the
+  middle and `actions` at the end, over its children. It is a `<section>` named by its title, or by your
+  `aria-label` or `aria-labelledby`; the title is not a heading, so pass one, such as `<h1>`, when the frame heads a
+  page. A long title ends in an ellipsis. Its radius is `--pc-card-radius`, as for Card.
 - **Toolbar**: groups buttons as one tab stop, named by `aria-label` or `aria-labelledby`. The arrow keys move
   between items (left and right, or up and down when `orientation="vertical"`), wrapping and skipping disabled items
   and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the ends, and tabbing
@@ -301,16 +313,17 @@ dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go
 `aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value wins. The two
 nest either way; `panelClassName` styles the floating panel.
 
-Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, tone discs and glass panels keep a one-pixel edge
+Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, tone discs, window dots and glass panels keep a one-pixel edge
 in the system colours, glass turns opaque, and a selected NavItem, IconRailItem, Segment, TreeItem or TableRow takes
-`Highlight` and `HighlightText`, with a Badge inside it following the system colours again.
+`Highlight` and `HighlightText`, with a Badge inside it following the system colours again. A button window dot always shows its glyph.
 
 Apart from Tooltip and Popover, which pass `className` to their trigger, every component appends your `className`
 after its own classes on its element and merges nothing, so it composes with plain `clsx`. Which of two conflicting
 utilities wins is decided by CSS order, not by their order in the attribute: set colours and sizes through the props,
 or force a class with Tailwind's `!` suffix. Skeleton, Spinner, Avatar and ProgressBar keep their default size and
-shape in the `pc-skeleton`, `pc-spinner`, `pc-avatar` and `pc-progress` utilities, and Dialog and Drawer in
-`pc-dialog` and `pc-drawer`, which your size, height and radius classes override.
+shape in the `pc-skeleton`, `pc-spinner`, `pc-avatar` and `pc-progress` utilities, Dialog and Drawer in
+`pc-dialog` and `pc-drawer`, and WindowFrame and WindowDots in `pc-window`, `pc-window-dots` and
+`pc-window-dot`, which your size, height, spacing and radius classes override.
 
 ### Pill geometry
 
@@ -334,7 +347,7 @@ Browsers without CSS typed arithmetic (before Chrome 140, Safari 26 and Firefox 
 
 The tokens are a Tailwind `@theme` block, so each one is both a CSS variable and a utility class; the same file also
 carries the `pc-glass`, `pc-button`, `pc-nested`, `pc-skeleton`, `pc-spinner`, `pc-avatar`, `pc-progress`,
-`pc-dialog` and `pc-drawer` utilities. Everything except the neutral scale lives under a `pc-`
+`pc-dialog`, `pc-drawer`, `pc-window`, `pc-window-dots` and `pc-window-dot` utilities. Everything except the neutral scale lives under a `pc-`
 prefix, so importing the tokens leaves your app's classes alone. The one exception is `dark:`, which then follows the
 `.dark` class.
 

@@ -11,6 +11,7 @@ import { CheckboxSection, OverlaySection } from "./OverlaySection";
 import { TableSection } from "./TableSection";
 import { TabsSection } from "./TabsSection";
 import { TreeSection } from "./TreeSection";
+import { WindowSection } from "./WindowSection";
 import { Section } from "./Section";
 
 const scale = [
@@ -86,6 +87,8 @@ function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
       <ProgressSection />
 
       <DialogSection />
+
+      <WindowSection />
 
       <Section title="Neutral scale">
         <ul className="grid grid-cols-11 gap-1">

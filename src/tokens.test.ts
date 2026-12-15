@@ -16,14 +16,14 @@ function block(selector: string): string {
 
 function declarations(source: string): Map<string, string> {
   return new Map(
-    [...source.matchAll(/--color-([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [
+    [...source.matchAll(/--(?:color-)?([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [
       name as string,
       (value as string).trim(),
     ]),
   );
 }
 
-const light = declarations(block("@theme"));
+const light = declarations(block("@theme") + block(":root"));
 const dark = new Map([...light, ...declarations(block(".dark"))]);
 
 function resolve(theme: Map<string, string>, name: string): Rgba {
@@ -95,6 +95,10 @@ describe.each([
     expect(contrast(t(text), t(fill))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(["success", "warning", "danger"])("window dot glyph on %s under the gloss", (fill) => {
+    expect(contrast(t(`on-${fill}`), over(t("rim-on-color"), t(fill)))).toBeGreaterThanOrEqual(3);
+  });
+
   it.each(solidSurfaces)("danger text on %s, solid and under glass", (bg) => {
     expect(contrast(t("danger"), t(bg))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t("danger"), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(4.5);
@@ -116,6 +120,7 @@ describe("shadows", () => {
       "shadow-pc-glass": "--pc-rim",
       "pc-glass": "--pc-rim",
       "shadow-pc-filled": "--pc-rim-on-color",
+      "pc-window-dot": "--pc-rim-on-color",
       "shadow-pc-lip": "--pc-rim",
       "shadow-pc-pane": "--pc-rim",
     };
