@@ -4,6 +4,7 @@ import {
   Alert,
   Button,
   Checkbox,
+  DateField,
   EmptyState,
   IconButton,
   IconRail,
@@ -15,6 +16,7 @@ import {
   PaginationLink,
   PaginationPageSize,
   Popover,
+  Select,
   SearchField,
   StatCard,
   Tab,
@@ -141,6 +143,15 @@ it("renders on the server, leaving pending toasts to the browser", () => {
         In review.
       </Alert>
       <EmptyState action={<Button>Clear</Button>}>No ads yet.</EmptyState>
+      <Select label="Region" defaultValue="south">
+        <option value="north">North</option>
+        <option value="south">South</option>
+      </Select>
+      <DateField
+        label="Due"
+        presetsLabel="Quick dates"
+        presets={[{ label: "Today", value: "2026-12-15" }]}
+      />
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -158,6 +169,12 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('value="lamps"');
   expect(html).toMatch(/role="tab"[^>]*aria-selected="true"/);
   expect(html).toContain('role="tabpanel"');
+  expect(html).toMatch(
+    /<select data-part="input" id="[^"]+"[^>]*><option value="north">North<\/option><option value="south" selected="">South/,
+  );
+  expect(html).toMatch(
+    /<input type="date" data-part="input"[^>]*\/><\/div><\/div><div role="group" aria-label="Quick dates"/,
+  );
   expect(html).toMatch(
     /<div role="status" class="[^"]*bg-pc-warning\/20[^"]*"><span aria-hidden="true"[^>]*>.*In review\.<\/div>.*<button[^>]*data-track="hide"[^>]*aria-label="Dismiss"/,
   );

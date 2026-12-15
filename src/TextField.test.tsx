@@ -161,3 +161,9 @@ it("follows the theme's colour scheme, so native date and number parts stay read
 
   expect(screen.getByLabelText("Due")).toHaveClass("scheme-light", "dark:scheme-dark");
 });
+
+it("keeps its rows at their own height beside a taller neighbour", () => {
+  render(<TextField label="Price" />);
+
+  expect(screen.getByLabelText("Price").parentElement?.parentElement).toHaveClass("content-start");
+});

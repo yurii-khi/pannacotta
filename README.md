@@ -3,7 +3,8 @@
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
-tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state and toolbar are here; more components come next.
+tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, select, date field and toolbar are
+here; more components come next.
 
 ## Install
 
@@ -39,6 +40,7 @@ import {
   Button,
   Card,
   Checkbox,
+  DateField,
   EmptyState,
   Field,
   IconButton,
@@ -52,6 +54,7 @@ import {
   PaginationPageSize,
   Popover,
   SearchField,
+  Select,
   StatCard,
   Tab,
   Table,
@@ -134,10 +137,20 @@ toast({ title: "Draft saved", severity: "success" });
   outside its controls focuses the input. Its `className` styles the input; size the field through its container.
 - **Field**: the label, description and error around one control of your own. Its `children` is a function that
   receives the `id`, `aria-describedby` and `aria-invalid` to spread onto the control, and a second argument whose
-  `invalid` tells you to show the invalid look. TextField is built on it.
+  `invalid` tells you to show the invalid look; `required` reaches the control too. TextField and Select are built on
+  it, and they dim while disabled; a control of your own styles its disabled look itself.
 - **SearchField**: a TextField with `type="search"`, a search glyph in `start` (replaceable) and a clear button
   labelled by `clearLabel` ("Clear"). The button shows while there is text to clear and stays out of the tab order;
   Escape clears the text too, and reaches an enclosing Popover only when there is no editable text to clear.
+- **Select**: a native `<select>` with the TextField's label, `description`, `error` and well, and a drawn chevron;
+  its options are your `<option>` children, and its ref and props go to the select. It picks one value: `multiple`
+  and `size` are left out. Size it through its container, so the chevron stays at its end.
+- **DateField**: a TextField with `type="date"`. `presets`, each a `label` and a `YYYY-MM-DD` `value` plus Button
+  props, show as buttons under an editable field in a group named by `presetsLabel`; pressing one fills in its date and fires
+  the input's `onChange`, so it works controlled or not. A preset's own `onClick` runs first and can prevent the fill.
+- **Numbers**: use a TextField with `type="number"` (and `inputMode`, `min`, `step` as you need); `className="text-end
+tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so native date and number parts stay
+  readable in the dark theme.
 - **Tabs**: `Tabs` holds the selection (`defaultValue`, or `value` with `onValueChange`); `TabList` needs an
   `aria-label` or `aria-labelledby`; each `Tab` and `TabPanel` pairs by `value`. The selected tab is the list's one tab
   stop (the first enabled tab when none is usable); the left and right arrows move between tabs, wrapping and skipping

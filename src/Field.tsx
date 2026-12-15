@@ -8,6 +8,7 @@ export type FieldControl = {
   id: string;
   "aria-describedby": string | undefined;
   "aria-invalid": AriaAttributes["aria-invalid"];
+  required: boolean | undefined;
 };
 
 export type FieldProps = {
@@ -42,7 +43,7 @@ export function Field({
   return (
     <div
       className={cx(
-        "grid gap-1 text-pc-body text-pc-fg has-[>[data-pc-field]>[data-part=input]:disabled]:opacity-50",
+        "grid content-start gap-1 text-pc-body text-pc-fg has-[>[data-pc-field]>[data-part=input]:disabled]:opacity-50",
         className,
       )}
     >
@@ -55,8 +56,9 @@ export function Field({
       {children(
         {
           id: controlId,
-          "aria-describedby": joinIds(descriptionId, errorId, describedBy),
           "aria-invalid": invalid || ariaInvalid,
+          "aria-describedby": joinIds(descriptionId, errorId, describedBy),
+          required,
         },
         { invalid },
       )}

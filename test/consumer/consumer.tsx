@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Checkbox,
+  DateField,
   EmptyState,
   Field,
   IconButton,
@@ -16,6 +17,7 @@ import {
   PaginationLink,
   PaginationPageSize,
   Popover,
+  Select,
   SearchField,
   StatCard,
   Tab,
@@ -203,6 +205,34 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
       >
         {(control, { invalid }) => <textarea {...control} data-invalid={invalid} />}
       </Field>
+      <Select
+        label="Region"
+        error={selectedId ? undefined : "Choose one."}
+        required={selectedId ? true : undefined}
+        data-track="region"
+      >
+        <option value="north">North</option>
+      </Select>
+      {/* @ts-expect-error a Select is a single-choice drop-down, not a list box */}
+      <Select label="Regions" multiple>
+        <option value="north">North</option>
+      </Select>
+      <DateField
+        label="Publish on"
+        min={selectedId ? undefined : "2026-01-01"}
+        presetsLabel="Quick dates"
+        presets={[
+          {
+            label: "Today",
+            value: "2026-12-15",
+            disabled: selectedId ? undefined : true,
+            variant: selectedId ? undefined : "ghost",
+            "data-track": "date-today",
+          },
+        ]}
+      />
+      {/* @ts-expect-error presets need a group name */}
+      <DateField label="Due" presets={[{ label: "Today", value: "2026-12-15" }]} />
       <EmptyState icon={null} action={undefined} role="status">
         Nothing here.
       </EmptyState>

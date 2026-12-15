@@ -42,3 +42,13 @@ it("tells the control it is invalid when the consumer marks it so", () => {
 
   expect(screen.getByRole("textbox", { name: "Notes" })).toHaveAttribute("data-invalid", "true");
 });
+
+it("makes the consumer's control required", () => {
+  render(
+    <Field label="Notes" required>
+      {(control) => <textarea {...control} />}
+    </Field>,
+  );
+
+  expect(screen.getByRole("textbox", { name: "Notes" })).toBeRequired();
+});

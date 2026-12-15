@@ -11,6 +11,8 @@ export type {
   RenderLink,
   RenderLinkTarget,
 } from "./buttonParts";
+export { DateField } from "./DateField";
+export type { DateFieldProps, DatePreset } from "./DateField";
 export { EmptyState } from "./EmptyState";
 export type { EmptyStateProps } from "./EmptyState";
 export { Field } from "./Field";
@@ -37,6 +39,8 @@ export { Popover } from "./Popover";
 export type { PopoverProps } from "./Popover";
 export { SearchField } from "./SearchField";
 export type { SearchFieldProps } from "./SearchField";
+export { Select } from "./Select";
+export type { SelectProps } from "./Select";
 export { StatCard } from "./StatCard";
 export type { StatCardProps, StatCardTone } from "./StatCard";
 export {

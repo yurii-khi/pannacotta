@@ -2,6 +2,7 @@ import { useMergeRefs } from "@floating-ui/react";
 import { useRef } from "react";
 import { cx } from "./cx";
 import { IconButton } from "./IconButton";
+import { setValue } from "./setValue";
 import { TextField } from "./TextField";
 import type { FieldName, TextFieldProps } from "./TextField";
 
@@ -20,12 +21,6 @@ function Glyph({ d }: { d: string }) {
       <path d={d} />
     </svg>
   );
-}
-
-function clear(field: HTMLInputElement) {
-  // React tracks the value through the element's own setter; the prototype's lets onChange see the change.
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, "");
-  field.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 export function SearchField({
@@ -66,7 +61,7 @@ export function SearchField({
           return;
         event.preventDefault();
         event.stopPropagation();
-        clear(field);
+        setValue(field, "");
       }}
       end={
         <IconButton
@@ -78,7 +73,7 @@ export function SearchField({
           className="-me-2 peer-placeholder-shown:hidden peer-read-only:hidden peer-disabled:hidden"
           onClick={() => {
             if (!input.current) return;
-            clear(input.current);
+            setValue(input.current, "");
             input.current.focus();
           }}
         />
