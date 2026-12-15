@@ -53,7 +53,7 @@ it("makes button segments pressed or not, passing their ref and props to the but
     "pc-button",
     "bg-pc-raised",
     "shadow-pc-raised",
-    "forced-colors:bg-[SelectedItem]",
+    "forced-colors:bg-[Highlight]",
   );
   expect(grid).toHaveClass("text-pc-fg-muted");
   expect(grid).not.toHaveClass("bg-pc-raised");
@@ -98,5 +98,5 @@ it("marks the current link segment, through an anchor or the consumer's own link
     "aria-[current=page]:bg-pc-raised",
     "aria-[current=page]:shadow-pc-raised",
   );
-  expect(month).toHaveClass("forced-colors:aria-[current=page]:bg-[SelectedItem]");
+  expect(month).toHaveClass("forced-colors:aria-[current=page]:bg-[Highlight]");
 });

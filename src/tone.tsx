@@ -16,7 +16,7 @@ export function ToneMark({ tone }: { tone: Tone }) {
     <span
       aria-hidden="true"
       className={cx(
-        "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full shadow-pc-filled",
+        "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full shadow-pc-filled forced-colors:border",
         marks[tone].disc,
       )}
     >

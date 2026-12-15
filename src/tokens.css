@@ -151,6 +151,12 @@
     background-color: var(--color-pc-surface);
     backdrop-filter: none;
   }
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+    background-color: Canvas;
+    backdrop-filter: none;
+  }
 }
 
 @property --pc-py {

@@ -67,7 +67,12 @@ it("marks its tone with a hidden disc in the tone's fill", () => {
   );
   const [warning, danger] = [...container.querySelectorAll('[aria-hidden="true"]')];
 
-  expect(warning).toHaveClass("bg-pc-warning", "text-pc-on-warning", "rounded-full");
+  expect(warning).toHaveClass(
+    "bg-pc-warning",
+    "text-pc-on-warning",
+    "rounded-full",
+    "forced-colors:border",
+  );
   expect(danger).toHaveClass("bg-pc-danger", "text-pc-on-danger");
   expect(screen.getByRole("alert")).toHaveClass("text-pc-fg");
 });

@@ -299,7 +299,7 @@ it("marks the selected row and the focused row's ring on the row, not the subtre
   const { build } = await compile(`${css}\n@tailwind utilities;`);
   const rules = build(item("Drafts").className.split(" ")).replace(/\s+/g, " ");
 
-  expect(row).toHaveClass("bg-pc-raised", "shadow-pc-raised", "forced-colors:bg-[SelectedItem]");
+  expect(row).toHaveClass("bg-pc-raised", "shadow-pc-raised", "forced-colors:bg-[Highlight]");
   expect(item("Reports").querySelector('[data-part="row"]')).toHaveClass("hover:bg-pc-inset");
   expect(rules).toContain(
     ":outline-2:focus-visible > [data-part=row] { outline-style: var(--tw-outline-style); outline-width: 2px; }",

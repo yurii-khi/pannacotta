@@ -53,10 +53,10 @@ export function TableRow({ selected, className, ...props }: TableRowProps) {
       {...props}
       aria-selected={selected}
       className={cx(
-        "bg-(--pc-row-fill) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary forced-colors:focus-visible:outline-[CanvasText]",
+        "bg-(--pc-row-fill) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary",
         selected
-          ? `${selectedMark} [--pc-row-fill:var(--color-pc-raised)] forced-colors:[--pc-row-fill:SelectedItem] forced-colors:[&_:focus-visible]:outline-[SelectedItemText] forced-colors:[&_:is(a,button)]:bg-[ButtonFace]! forced-colors:[&_a]:text-[LinkText]! forced-colors:[&_button]:text-[ButtonText]!`
-          : "[tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]",
+          ? `${selectedMark} [--pc-row-fill:var(--color-pc-raised)] forced-colors:focus-visible:outline-[HighlightText] forced-colors:[&_:focus-visible]:outline-[HighlightText] forced-colors:[&_:is(a,button)]:bg-[ButtonFace]! forced-colors:[&_a]:text-[LinkText]! forced-colors:[&_button]:text-[ButtonText]! forced-colors:[&>.sticky]:[background:linear-gradient(Highlight,Highlight)_Canvas]`
+          : "forced-colors:focus-visible:outline-[CanvasText] [tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]",
         className,
       )}
     />

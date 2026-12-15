@@ -83,13 +83,13 @@ it("keeps the current item marked when the system forces colours", async () => {
   const classes = screen.getByRole("button", { name: "Inbox" }).className.split(" ");
 
   expect(classes.filter((name) => name.startsWith("forced-colors:"))).toEqual([
-    "forced-colors:aria-[current=page]:bg-[SelectedItem]",
-    "forced-colors:aria-[current=page]:text-[SelectedItemText]",
+    "forced-colors:aria-[current=page]:bg-[Highlight]",
+    "forced-colors:aria-[current=page]:text-[HighlightText]",
     "forced-colors:aria-[current=page]:focus-visible:outline-[CanvasText]",
   ]);
   expect(classes).toContain("aria-[current=page]:forced-color-adjust-none");
   expect(build(classes).replace(/\s+/g, " ")).toContain(
-    '@media (forced-colors: active) { .forced-colors\\:aria-\\[current\\=page\\]\\:bg-\\[SelectedItem\\][aria-current="page"] { background-color: SelectedItem; }',
+    '@media (forced-colors: active) { .forced-colors\\:aria-\\[current\\=page\\]\\:bg-\\[Highlight\\][aria-current="page"] { background-color: Highlight; }',
   );
 });
 

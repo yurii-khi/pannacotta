@@ -4,7 +4,7 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export const buttonBase =
-  "pc-button shrink-0 font-medium whitespace-nowrap transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress motion-reduce:transition-none";
+  "pc-button shrink-0 font-medium whitespace-nowrap transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress forced-colors:border motion-reduce:transition-none";
 
 export const buttonVariants: Record<ButtonVariant, string> = {
   primary:
@@ -23,10 +23,10 @@ export const buttonSizes: Record<ButtonSize, string> = {
 };
 
 export const selectedMark =
-  "bg-pc-raised text-pc-fg shadow-pc-raised forced-color-adjust-none forced-colors:bg-[SelectedItem] forced-colors:text-[SelectedItemText]";
+  "bg-pc-raised text-pc-fg shadow-pc-raised forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
 
 export const currentMark =
-  "aria-[current=page]:bg-pc-raised aria-[current=page]:text-pc-fg aria-[current=page]:shadow-pc-raised aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=page]:bg-[SelectedItem] forced-colors:aria-[current=page]:text-[SelectedItemText] forced-colors:aria-[current=page]:focus-visible:outline-[CanvasText]";
+  "aria-[current=page]:bg-pc-raised aria-[current=page]:text-pc-fg aria-[current=page]:shadow-pc-raised aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:focus-visible:outline-[CanvasText]";
 
 export const idleMark =
   "text-pc-fg-muted not-aria-[current=page]:not-disabled:hover:bg-pc-inset not-aria-[current=page]:not-disabled:hover:text-pc-fg disabled:cursor-not-allowed disabled:opacity-50";

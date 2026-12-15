@@ -23,7 +23,7 @@ export function Pagination({ className, ...props }: PaginationProps) {
 const pagerLook = cx(
   buttonBase,
   buttonSizes.sm,
-  "bg-pc-raised text-pc-fg shadow-pc-raised not-aria-disabled:hover:bg-pc-inset aria-disabled:cursor-not-allowed aria-disabled:opacity-50 forced-colors:border",
+  "bg-pc-raised text-pc-fg shadow-pc-raised not-aria-disabled:hover:bg-pc-inset aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
 );
 
 function blockClick(event: MouseEvent) {

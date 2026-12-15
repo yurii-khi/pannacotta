@@ -79,6 +79,12 @@ it("overlays the spinner on a text-only label without adding a part", () => {
   expect(button.children[0]?.querySelector('[aria-hidden="true"] svg')).toBeInTheDocument();
 });
 
+it("draws an edge when the system forces colours", () => {
+  render(<Button variant="ghost">Save</Button>);
+
+  expect(screen.getByRole("button", { name: "Save" })).toHaveClass("forced-colors:border");
+});
+
 it("ignores clicks when disabled", async () => {
   const user = userEvent.setup();
   const onClick = vi.fn();

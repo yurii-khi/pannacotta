@@ -185,3 +185,14 @@ describe("button geometry", () => {
     }
   });
 });
+
+describe("forced colours", () => {
+  it("gives glass an opaque fill and an edge when the system forces colours", async () => {
+    const { build } = await compile(`${css}\n@tailwind utilities;`);
+    const output = build(["pc-glass"]).replace(/\s+/g, " ");
+
+    expect(output).toContain(
+      "@media (forced-colors: active) { border: 1px solid CanvasText; background-color: Canvas; backdrop-filter: none; }",
+    );
+  });
+});

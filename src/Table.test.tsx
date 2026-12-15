@@ -259,7 +259,7 @@ it("marks a selected row with the shared selected look, and lights only unselect
   );
   expect(css).toContain(".forced-color-adjust-none { forced-color-adjust: none; }");
   expect(css).toContain(
-    "@media (forced-colors: active) { .forced-colors\\:bg-\\[SelectedItem\\] { background-color: SelectedItem; } .forced-colors\\:text-\\[SelectedItemText\\] { color: SelectedItemText; }",
+    "@media (forced-colors: active) { .forced-colors\\:bg-\\[Highlight\\] { background-color: Highlight; } .forced-colors\\:text-\\[HighlightText\\] { color: HighlightText; }",
   );
 });
 
@@ -320,7 +320,7 @@ it("pins a trailing column to the inline end on a surface that follows the row's
   expect(css).toContain("background-color: var(--pc-row-fill,var(--color-pc-surface));");
   expect(css).toContain(".bg-\\(--pc-row-fill\\) { background-color: var(--pc-row-fill); }");
   expect(css).toMatch(
-    /@media \(forced-colors: active\) \{[^@]* \.forced-colors\\:\\\[--pc-row-fill\\:SelectedItem\\\] \{ --pc-row-fill: SelectedItem; \}/,
+    /@media \(forced-colors: active\) \{[^@]* > \.sticky \{ background: linear-gradient\(Highlight,Highlight\) Canvas; \}/,
   );
 });
 
@@ -521,9 +521,14 @@ it("keeps a checkbox's mark and every focus ring readable in a selected row when
     ".forced-color-adjust-auto { forced-color-adjust: auto; }",
   );
   expect(selected).toHaveClass("forced-color-adjust-none");
-  expect(await rules(selected.className.split(" "))).toMatch(
-    /@media \(forced-colors: active\) \{[^@]* :focus-visible \{ outline-color: SelectedItemText; \}/,
+  const css = await rules(selected.className.split(" "));
+  expect(css).toMatch(
+    /@media \(forced-colors: active\) \{[^@]* :focus-visible \{ outline-color: HighlightText; \}/,
   );
+  expect(css).toMatch(
+    /\.forced-colors\\:focus-visible\\:outline-\\\[HighlightText\\\]:focus-visible \{ outline-color: HighlightText; \}/,
+  );
+  expect(css).not.toContain("CanvasText");
 });
 
 it("says what the table holds in a status line, or an alert when it failed, beside or inside the table", () => {

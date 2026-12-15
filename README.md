@@ -301,6 +301,10 @@ dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go
 `aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value wins. The two
 nest either way; `panelClassName` styles the floating panel.
 
+Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, tone discs and glass panels keep a one-pixel edge
+in the system colours, glass turns opaque, and a selected NavItem, IconRailItem, Segment, TreeItem or TableRow takes
+`Highlight` and `HighlightText`, with a Badge inside it following the system colours again.
+
 Apart from Tooltip and Popover, which pass `className` to their trigger, every component appends your `className`
 after its own classes on its element and merges nothing, so it composes with plain `clsx`. Which of two conflicting
 utilities wins is decided by CSS order, not by their order in the attribute: set colours and sizes through the props,
