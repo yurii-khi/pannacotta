@@ -141,6 +141,9 @@ toast({ title: "Draft saved", severity: "success" });
 - **TabNav**: page links that look like tabs, in a `<nav>` named by `aria-label` or `aria-labelledby`. Each
   **TabLink** is a link with `href` or through `render` (as on NavItem); `selected` sets `aria-current="page"`, and the
   underline follows that attribute, as on NavItem. They are ordinary links: no tab roles, no arrow keys, one tab stop each.
+  When the tabs are router links to one route that differ only in search params, a router that marks its active link
+  `aria-current="page"` itself does so for every tab its matching rule accepts, whatever `selected` says; tune that
+  rule (in TanStack Router, the link's `activeOptions`) until it accepts only the current tab.
 - **Badge**: a muted count pill.
 - **NavItem**: a navigation row with an optional `icon` and `count`, shown as a Badge whenever given, `0` included. It
   is a link with `href`, a button otherwise, and renders its own list item. `selected` sets `aria-current="page"`, and
