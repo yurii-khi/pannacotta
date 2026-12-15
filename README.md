@@ -379,7 +379,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` serves the demo page; `npm test`, `npm run lint` and `npm run typecheck` check the code, and
+`npm run dev` serves the demo pages; `npm test`, `npm run lint` and `npm run typecheck` check the code, and
 `npm run licenses` checks the licences of the runtime dependencies. After `npm run build`,
 `npm run typecheck:consumer` checks that the published types work in a consumer with `strict` and
 `exactOptionalPropertyTypes`.

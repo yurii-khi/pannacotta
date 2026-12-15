@@ -19,6 +19,15 @@ beforeEach(() => {
   });
 });
 
+it("links to the dashboard composed from the components", () => {
+  render(<Demo />);
+
+  expect(screen.getByRole("link", { name: "a dashboard composed from them" })).toHaveAttribute(
+    "href",
+    "dashboard.html",
+  );
+});
+
 it("shows every token section in both themes", () => {
   render(<Demo />);
 

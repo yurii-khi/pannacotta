@@ -168,7 +168,13 @@ export function Demo() {
     <main className="mx-auto max-w-6xl space-y-6 p-6 text-pc-fg">
       <header>
         <h1 className="text-pc-title">pannacotta</h1>
-        <p className="text-pc-fg-muted">Components and tokens in light and dark.</p>
+        <p className="text-pc-fg-muted">
+          Components and tokens in light and dark, and{" "}
+          <a href="dashboard.html" className="underline">
+            a dashboard composed from them
+          </a>
+          .
+        </p>
       </header>
       <div className="grid gap-6 lg:grid-cols-2">
         <Sheet theme="Light" onToast={() => setToastTheme("Light")} />

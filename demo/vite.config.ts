@@ -5,4 +5,12 @@ import { defineConfig } from "vite";
 export default defineConfig({
   root: import.meta.dirname,
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      input: {
+        main: `${import.meta.dirname}/index.html`,
+        dashboard: `${import.meta.dirname}/dashboard.html`,
+      },
+    },
+  },
 });
