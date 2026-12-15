@@ -1,4 +1,15 @@
-import { Button, IconButton, Popover, SearchField, toast, Toolbar, Tooltip } from "../src";
+import { useState } from "react";
+import {
+  Alert,
+  Button,
+  EmptyState,
+  IconButton,
+  Popover,
+  SearchField,
+  toast,
+  Toolbar,
+  Tooltip,
+} from "../src";
 import type { ToastSeverity } from "../src";
 import { Section } from "./Section";
 
@@ -92,6 +103,37 @@ export function ToolbarSection() {
         <SearchField aria-label="Search rows" placeholder="Search" />
         <Button variant="primary">Export</Button>
       </Toolbar>
+    </Section>
+  );
+}
+
+export function AlertSection() {
+  const [banner, setBanner] = useState(true);
+
+  return (
+    <Section title="Alert and empty state">
+      <div className="grid gap-3">
+        <Alert tone="danger">Enter a price above zero.</Alert>
+        <Alert tone="success">Your listing is live.</Alert>
+        <Alert band tone="warning" action={<Button size="sm">Review</Button>}>
+          This ad is in review. Changes go live once it is approved.
+        </Alert>
+        {banner && (
+          <Alert band dismiss={{ label: "Dismiss", onClick: () => setBanner(false) }}>
+            Scheduled maintenance on Sunday from 02:00 to 04:00.
+          </Alert>
+        )}
+        <EmptyState
+          icon={<Icon d="M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5" />}
+          action={
+            <Button size="sm" variant="secondary">
+              Clear filters
+            </Button>
+          }
+        >
+          No ads match these filters.
+        </EmptyState>
+      </div>
     </Section>
   );
 }

@@ -1,3 +1,5 @@
+export { Alert } from "./Alert";
+export type { AlertProps, AlertTone } from "./Alert";
 export { Badge } from "./Badge";
 export type { BadgeProps } from "./Badge";
 export { Button } from "./Button";
@@ -9,6 +11,8 @@ export type {
   RenderLink,
   RenderLinkTarget,
 } from "./buttonParts";
+export { EmptyState } from "./EmptyState";
+export type { EmptyStateProps } from "./EmptyState";
 export { IconButton } from "./IconButton";
 export type { IconButtonProps } from "./IconButton";
 export { Card } from "./Card";

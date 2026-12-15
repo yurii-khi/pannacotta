@@ -1,8 +1,10 @@
 import {
+  Alert,
   Badge,
   Button,
   Card,
   Checkbox,
+  EmptyState,
   IconButton,
   IconRail,
   IconRailItem,
@@ -181,6 +183,19 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
           Next
         </PaginationButton>
       </Pagination>
+      <Alert
+        tone={selectedId ? undefined : "danger"}
+        band={selectedId ? true : undefined}
+        role={selectedId ? undefined : "status"}
+        action={selectedId ? <Button>Retry</Button> : null}
+        dismiss={selectedId ? { label: "Dismiss", "data-track": "hide" } : undefined}
+        data-track="notice"
+      >
+        Saved.
+      </Alert>
+      <EmptyState icon={null} action={undefined} role="status">
+        Nothing here.
+      </EmptyState>
       <TableSelectionBar data-track="selection">
         {selectedId ? "1 order selected." : null}
       </TableSelectionBar>

@@ -3,7 +3,7 @@
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
-tree, table, pagination, link tabs, tooltip, popover, toast and toolbar are here; more components come next.
+tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state and toolbar are here; more components come next.
 
 ## Install
 
@@ -34,10 +34,12 @@ interactive element. The build is marked `"use client"`, so the components rende
 
 ```tsx
 import {
+  Alert,
   Badge,
   Button,
   Card,
   Checkbox,
+  EmptyState,
   IconButton,
   IconRail,
   IconRailItem,
@@ -221,6 +223,15 @@ toast({ title: "Draft saved", severity: "success" });
   so the two groups stack apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while the pointer or
   focus is on the toasts, and enters with a short animation that reduced motion turns off. Closing one from the
   keyboard moves focus to the next toast, or back to where it was before the toasts.
+- **Alert**: an inline notice: a disc in its `tone` (`info`, the default, `success`, `warning` or `danger`) beside
+  its message in the body colour. A `danger` alert is an `alert` live region and the rest are `status` ones; pass
+  `role` to choose another, or `role={undefined}` for a notice that is on the page from the start. Keep a live alert
+  mounted and change its text, so the change is announced. `band` sets it on a tinted, rimmed surface for page-wide
+  notices; `action` holds your Button, and `dismiss` takes IconButton props with a `label` for a close button, whose
+  `onClick` removes the alert. While it has no message, the alert paints nothing.
+- **EmptyState**: the centred, quiet line for a page or list with nothing to show, with an optional `icon` above it
+  and your `action` below. It has no role; where results empty out as the user filters, keep a `role="status"`
+  element mounted and render the empty state inside it, so the change is announced.
 - **Toolbar**: groups buttons as one tab stop, named by `aria-label` or `aria-labelledby`. The arrow keys move
   between items (left and right, or up and down when `orientation="vertical"`), wrapping and skipping disabled items
   and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the ends, and tabbing

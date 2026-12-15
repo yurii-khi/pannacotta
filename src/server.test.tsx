@@ -1,8 +1,10 @@
 // @vitest-environment node
 import { renderToString } from "react-dom/server";
 import {
+  Alert,
   Button,
   Checkbox,
+  EmptyState,
   IconButton,
   IconRail,
   IconRailItem,
@@ -135,6 +137,10 @@ it("renders on the server, leaving pending toasts to the browser", () => {
           Open
         </TabLink>
       </TabNav>
+      <Alert tone="warning" band dismiss={{ label: "Dismiss", "data-track": "hide" }}>
+        In review.
+      </Alert>
+      <EmptyState action={<Button>Clear</Button>}>No ads yet.</EmptyState>
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -152,6 +158,10 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('value="lamps"');
   expect(html).toMatch(/role="tab"[^>]*aria-selected="true"/);
   expect(html).toContain('role="tabpanel"');
+  expect(html).toMatch(
+    /<div role="status" class="[^"]*bg-pc-warning\/20[^"]*"><span aria-hidden="true"[^>]*>.*In review\.<\/div>.*<button[^>]*data-track="hide"[^>]*aria-label="Dismiss"/,
+  );
+  expect(html).toMatch(/<div class="[^"]*text-center[^"]*"><div>No ads yet\.<\/div><div><button/);
   expect(html).toMatch(
     /<li class="list-none"><a href="\/inbox" class="[^"]*" aria-current="page">/,
   );

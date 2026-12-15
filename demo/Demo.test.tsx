@@ -37,6 +37,7 @@ it("shows every token section in both themes", () => {
     "Tooltip and popover",
     "Toolbar",
     "Toast",
+    "Alert and empty state",
     "Neutral scale",
     "Surfaces",
     "Signals",

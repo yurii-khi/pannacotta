@@ -2,13 +2,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { Button } from "./Button";
 import type { ButtonProps } from "./Button";
-import { cx } from "./cx";
 import { IconButton } from "./IconButton";
 import type { IconButtonProps } from "./IconButton";
+import { Close, ToneMark } from "./tone";
+import type { DataAttributes, Tone } from "./tone";
 
-export type ToastSeverity = "info" | "success" | "warning" | "danger";
-
-type DataAttributes = { [key: `data-${string}`]: string | number | boolean | undefined };
+export type ToastSeverity = Tone;
 
 export type ToastOptions = {
   title: ReactNode;
@@ -52,27 +51,6 @@ export function toast(options: ToastOptions) {
 toast.dismiss = (id?: string) => {
   publish(id === undefined ? none : entries.filter((entry) => entry.id !== id));
 };
-
-const marks: Record<ToastSeverity, { disc: string; path: string }> = {
-  info: { disc: "bg-pc-info text-pc-on-info", path: "M8 7.5v3.5M8 5v.01" },
-  success: { disc: "bg-pc-success text-pc-on-success", path: "M5.5 8.25l1.75 1.75 3.25-3.75" },
-  warning: { disc: "bg-pc-warning text-pc-on-warning", path: "M8 4.75v3.75M8 11v.01" },
-  danger: { disc: "bg-pc-danger text-pc-on-danger", path: "M6 6l4 4M10 6l-4 4" },
-};
-
-function Close() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    >
-      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-    </svg>
-  );
-}
 
 function ToastAction({
   label,
@@ -132,24 +110,7 @@ function ToastItem({
       ref={item}
       className="pointer-events-auto flex w-80 max-w-full items-start gap-3 rounded-pc-lg pc-glass p-3 text-pc-body text-pc-fg motion-safe:animate-pc-enter"
     >
-      <span
-        aria-hidden="true"
-        className={cx(
-          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full shadow-pc-filled",
-          marks[severity].disc,
-        )}
-      >
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d={marks[severity].path} />
-        </svg>
-      </span>
+      <ToneMark tone={severity} />
       <div className="min-w-0 flex-1">
         <div className="font-medium">{title}</div>
         {description != null && <div className="text-pc-fg-muted">{description}</div>}
