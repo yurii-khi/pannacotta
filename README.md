@@ -3,8 +3,8 @@
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
-tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner, skeleton, select, date field and
-toolbar are here; more components come next.
+tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner, skeleton, progress bar, avatar,
+select, date field and toolbar are here; more components come next.
 
 ## Install
 
@@ -36,6 +36,7 @@ interactive element. The build is marked `"use client"`, so the components rende
 ```tsx
 import {
   Alert,
+  Avatar,
   Badge,
   Button,
   Card,
@@ -53,6 +54,7 @@ import {
   PaginationLink,
   PaginationPageSize,
   Popover,
+  ProgressBar,
   SearchField,
   Select,
   Skeleton,
@@ -258,6 +260,14 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
 - **Skeleton**: a placeholder bar, one line high and hidden from assistive tech; give it a width, or a height for a
   block, through `className`, and stack several for a paragraph. It pulses only when motion is welcome and shows in
   `GrayText` under forced colours. Mark the region it stands in for `aria-busy`.
+- **ProgressBar**: a `role="progressbar"` bar from 0 to `max` (100 by default); `value` is kept within that range,
+  and a `max` that is not a finite positive number counts as 100. `label` names it from above, or it needs an `aria-label`
+  or `aria-labelledby`; pass `aria-valuetext` when the number alone does not say it ("3 of 5 photos"). `segmented`
+  draws one segment per step of `max`, each filled once `value` reaches its end. Its ref, `id` and props go to the
+  bar.
+- **Avatar**: a round picture from `src` over your `initials`, which show while it loads and if it fails. With `label`
+  it is an image named by it; without one it is hidden from assistive tech, for an avatar beside its name. Size it
+  with `className`; set a larger text size with it.
 - **Toolbar**: groups buttons as one tab stop, named by `aria-label` or `aria-labelledby`. The arrow keys move
   between items (left and right, or up and down when `orientation="vertical"`), wrapping and skipping disabled items
   and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the ends, and tabbing
@@ -273,8 +283,9 @@ nest either way; `panelClassName` styles the floating panel.
 Apart from Tooltip and Popover, which pass `className` to their trigger, every component appends your `className`
 after its own classes on its element and merges nothing, so it composes with plain `clsx`. Which of two conflicting
 utilities wins is decided by CSS order, not by their order in the attribute: set colours and sizes through the props,
-or force a class with Tailwind's `!` suffix. Skeleton and Spinner keep their default size and shape in the
-`pc-skeleton` and `pc-spinner` utilities, which your size, height and radius classes override.
+or force a class with Tailwind's `!` suffix. Skeleton, Spinner, Avatar and ProgressBar keep their default size and
+shape in the `pc-skeleton`, `pc-spinner`, `pc-avatar` and `pc-progress` utilities, which your size, height and radius
+classes override.
 
 ### Pill geometry
 
@@ -297,7 +308,8 @@ Browsers without CSS typed arithmetic (before Chrome 140, Safari 26 and Firefox 
 ## Tokens
 
 The tokens are a Tailwind `@theme` block, so each one is both a CSS variable and a utility class; the same file also
-carries the `pc-glass`, `pc-button`, `pc-nested`, `pc-skeleton` and `pc-spinner` utilities. Everything except the neutral scale lives under a `pc-`
+carries the `pc-glass`, `pc-button`, `pc-nested`, `pc-skeleton`, `pc-spinner`, `pc-avatar` and `pc-progress`
+utilities. Everything except the neutral scale lives under a `pc-`
 prefix, so importing the tokens leaves your app's classes alone. The one exception is `dark:`, which then follows the
 `.dark` class.
 

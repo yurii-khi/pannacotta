@@ -2,6 +2,7 @@
 import { renderToString } from "react-dom/server";
 import {
   Alert,
+  Avatar,
   Button,
   Checkbox,
   DateField,
@@ -16,6 +17,7 @@ import {
   PaginationLink,
   PaginationPageSize,
   Popover,
+  ProgressBar,
   Select,
   Skeleton,
   Spinner,
@@ -156,6 +158,8 @@ it("renders on the server, leaving pending toasts to the browser", () => {
       />
       <Spinner label="Loading" />
       <Skeleton className="w-1/2" />
+      <ProgressBar label="Upload" value={40} />
+      <Avatar label="Ada" initials="AL" src="/ada.png" />
       <Tabs defaultValue="a">
         <TabList aria-label="Views">
           <Tab value="a">Overview</Tab>
@@ -173,6 +177,13 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toContain('value="lamps"');
   expect(html).toMatch(/role="tab"[^>]*aria-selected="true"/);
   expect(html).toContain('role="tabpanel"');
+  expect(html).toMatch(
+    /<span id="([^"]+)-label">Upload<\/span><div aria-labelledby="\1-label" id="\1" role="progressbar" aria-valuenow="40"/,
+  );
+  expect(html).toMatch(/style="width:40%"/);
+  expect(html).toMatch(
+    /<span role="img" aria-label="Ada" class="[^"]*">AL<img src="\/ada.png" alt=""/,
+  );
   expect(html).toMatch(
     /<svg viewBox="0 0 16 16" fill="none" role="img" aria-label="Loading" class="[^"]*animate-spin/,
   );

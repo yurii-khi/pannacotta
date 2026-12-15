@@ -243,3 +243,16 @@
   width: 1lh;
   height: 1lh;
 }
+
+@utility pc-avatar {
+  width: 2rem;
+  height: 2rem;
+  font-size: var(--text-pc-label);
+  line-height: var(--text-pc-label--line-height);
+  letter-spacing: var(--text-pc-label--letter-spacing);
+}
+
+@utility pc-progress {
+  height: 0.5rem;
+  border-radius: calc(infinity* 1px);
+}

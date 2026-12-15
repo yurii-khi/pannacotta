@@ -1,5 +1,6 @@
 import {
   Alert,
+  Avatar,
   Badge,
   Button,
   Card,
@@ -17,6 +18,7 @@ import {
   PaginationLink,
   PaginationPageSize,
   Popover,
+  ProgressBar,
   Select,
   Skeleton,
   Spinner,
@@ -240,10 +242,26 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
         className={selectedId ? undefined : "size-6"}
       />
       <Skeleton className={selectedId ? undefined : "w-1/2"} data-track="skeleton" />
+      <ProgressBar
+        label={selectedId ? undefined : "Uploading"}
+        aria-label={selectedId ? "Uploading" : undefined}
+        value={40}
+        max={selectedId ? undefined : 50}
+        segmented={selectedId ? undefined : true}
+      />
       {/* @ts-expect-error a spinner is named by its label */}
       <Spinner aria-label="Loading" />
       {/* @ts-expect-error a spinner sets its own role */}
       <Spinner role="status" label="Loading" />
+      {/* @ts-expect-error an avatar is named by its label */}
+      <Avatar initials="AL" aria-label="Ada" />
+      {/* @ts-expect-error a progress bar needs a name */}
+      <ProgressBar value={40} />
+      <Avatar
+        initials="AL"
+        src={selectedId ? undefined : "/ada.png"}
+        label={selectedId ? undefined : "Ada"}
+      />
       <EmptyState icon={null} action={undefined} role="status">
         Nothing here.
       </EmptyState>

@@ -1,0 +1,70 @@
+import { useId } from "react";
+import type { ComponentPropsWithRef } from "react";
+import { hasContent } from "./buttonParts";
+import { cx } from "./cx";
+import type { FieldName } from "./TextField";
+
+export type ProgressBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "role"> &
+  FieldName & {
+    value: number;
+    max?: number | undefined;
+    segmented?: boolean | undefined;
+  };
+
+const fill = "bg-pc-primary shadow-pc-filled forced-colors:bg-[Highlight]";
+const track = "bg-pc-fg/10 shadow-pc-well forced-colors:border";
+
+export function ProgressBar({
+  label,
+  value,
+  max = 100,
+  segmented,
+  id,
+  className,
+  ...props
+}: ProgressBarProps) {
+  const fallbackId = useId();
+  const top = Number.isFinite(max) && max > 0 ? max : 100;
+  const now = Math.min(Math.max(Number.isFinite(value) ? value : 0, 0), top);
+  const barId = id ?? fallbackId;
+  const labelId = hasContent(label) ? `${barId}-label` : undefined;
+
+  const bar = (
+    <div
+      {...props}
+      aria-labelledby={props["aria-labelledby"] ?? labelId}
+      id={barId}
+      role="progressbar"
+      aria-valuenow={now}
+      aria-valuemin={0}
+      aria-valuemax={top}
+      className={cx(
+        "pc-progress",
+        segmented ? "flex gap-1" : `overflow-hidden ${track}`,
+        className,
+      )}
+    >
+      {segmented ? (
+        Array.from({ length: Math.ceil(top) }, (_, cell) => (
+          <span
+            key={cell}
+            className={cx("flex-1 rounded-full", Math.min(cell + 1, top) <= now ? fill : track)}
+          />
+        ))
+      ) : (
+        <span
+          className={`block h-full rounded-full transition-[width] motion-reduce:transition-none ${fill}`}
+          style={{ width: `${(now / top) * 100}%` }}
+        />
+      )}
+    </div>
+  );
+
+  if (!labelId) return bar;
+  return (
+    <div className="grid gap-1 text-pc-body text-pc-fg">
+      <span id={labelId}>{label}</span>
+      {bar}
+    </div>
+  );
+}

@@ -1,5 +1,7 @@
 export { Alert } from "./Alert";
 export type { AlertProps, AlertTone } from "./Alert";
+export { Avatar } from "./Avatar";
+export type { AvatarProps } from "./Avatar";
 export { Badge } from "./Badge";
 export type { BadgeProps } from "./Badge";
 export { Button } from "./Button";
@@ -37,6 +39,8 @@ export type {
 export type { FloatingPlacement } from "./floating";
 export { Popover } from "./Popover";
 export type { PopoverProps } from "./Popover";
+export { ProgressBar } from "./ProgressBar";
+export type { ProgressBarProps } from "./ProgressBar";
 export { SearchField } from "./SearchField";
 export type { SearchFieldProps } from "./SearchField";
 export { Select } from "./Select";
