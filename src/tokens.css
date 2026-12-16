@@ -101,6 +101,7 @@
     --pc-card-radius: var(--radius-pc-xl);
     --pc-card-padding: 1rem;
     --pc-table-cell-py: 0.625rem;
+    --pc-table-head-py: 0.625rem;
   }
 
   [data-pc-density="compact"] {

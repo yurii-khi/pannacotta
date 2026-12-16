@@ -203,7 +203,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
 - **Table**: a `<table>` in a pane that scrolls both ways, so the header stays put while the rows scroll under it. Its
   ref and props go to the `<table>`; a **TableCaption** names it. Bound the pane's height with
   `--pc-table-max-height` (`none`) on the Table's parent or above. `density="compact"` tightens the rows, whose
-  vertical padding is `--pc-table-cell-py` (0.625rem, compact 0.25rem; a class on the Table overrides both), and
+  vertical padding is `--pc-table-cell-py` (0.625rem, compact 0.25rem; a class on the Table overrides both); the
+  header keeps `--pc-table-head-py` (0.625rem) in both densities, and
   `striped` shades every other body row. **TableHeader**, **TableBody** and **TableFooter** are its row groups and
   **TableRow** its rows: a body row lights on hover, and `selected` gives a row the raised look and `aria-selected`;
   a row with `tabIndex` shows a focus ring inside its edge. **TableHead** is a sticky column header (`scope="col"`)

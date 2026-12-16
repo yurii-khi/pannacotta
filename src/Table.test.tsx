@@ -177,17 +177,20 @@ it("sets its density and stripes through tokens a consumer's class can still ove
   expect(dense).toHaveAttribute("data-pc-density", "compact");
   expect(dense).toHaveAttribute("data-pc-striped");
   expect(base).toMatch(/:root \{[^}]*--pc-table-cell-py: 0\.625rem;/);
+  expect(base).toMatch(/:root \{[^}]*--pc-table-head-py: 0\.625rem;/);
   expect(base).toMatch(/\[data-pc-density="compact"\] \{\s*--pc-table-cell-py: 0\.25rem;\s*\}/);
   expect(base).toMatch(
     /\[data-pc-striped\] > tbody > tr:nth-child\(even\) \{\s*--pc-row-fill: color-mix\(in oklab, var\(--color-pc-inset\) 60%, var\(--color-pc-surface\)\);\s*\}/,
   );
   expect(await rules(dense.className.split(" "))).toContain("--pc-table-cell-py: 2px;");
-  for (const cell of [screen.getByRole("columnheader"), screen.getByRole("cell")]) {
-    expect(cell).toHaveClass("py-(--pc-table-cell-py)");
-    expect(await rules(cell.className.split(" "))).toContain(
-      "padding-block: var(--pc-table-cell-py);",
-    );
-  }
+  expect(screen.getByRole("cell")).toHaveClass("py-(--pc-table-cell-py)");
+  expect(await rules(screen.getByRole("cell").className.split(" "))).toContain(
+    "padding-block: var(--pc-table-cell-py);",
+  );
+  expect(screen.getByRole("columnheader")).toHaveClass("py-(--pc-table-head-py)");
+  expect(await rules(screen.getByRole("columnheader").className.split(" "))).toContain(
+    "padding-block: var(--pc-table-head-py);",
+  );
   for (const table of [roomy, dense]) {
     expect(table.className).not.toMatch(/\[--pc-table-cell-py:(?!2px)/);
   }
@@ -201,7 +204,7 @@ it("scrolls inside a pane whose rim is drawn above the sticky header and the row
 
   expect(scroller).toHaveClass(
     "max-h-(--pc-table-max-height)",
-    "scroll-pt-[calc(1rem+2*var(--pc-table-cell-py)+1px)]",
+    "scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)]",
     "overflow-auto",
     "rounded-[inherit]",
   );

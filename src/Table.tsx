@@ -19,7 +19,7 @@ export function Table({
 }: TableProps) {
   return (
     <div className="relative isolate rounded-pc-xl bg-pc-surface text-pc-fg after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:shadow-pc-pane forced-colors:border">
-      <div className="max-h-(--pc-table-max-height) scroll-pt-[calc(1rem+2*var(--pc-table-cell-py)+1px)] overflow-auto rounded-[inherit]">
+      <div className="max-h-(--pc-table-max-height) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit]">
         <table
           {...props}
           data-pc-density={density}
@@ -81,7 +81,7 @@ export function TableHead({ align = "start", sticky, className, ...props }: Tabl
       scope="col"
       {...props}
       className={cx(
-        "sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface px-3 py-(--pc-table-cell-py) text-pc-label font-medium text-pc-fg-muted [&>label]:align-top",
+        "sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface px-3 py-(--pc-table-head-py) text-pc-label font-medium text-pc-fg-muted [&>label]:align-top",
         aligns[align],
         sticky && stickyEnd,
         className,
