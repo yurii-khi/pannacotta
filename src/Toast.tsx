@@ -4,7 +4,7 @@ import { Button } from "./Button";
 import type { ButtonProps } from "./Button";
 import { IconButton } from "./IconButton";
 import type { IconButtonProps } from "./IconButton";
-import { Close, ToneMark } from "./tone";
+import { Close, firstLine, ToneMark } from "./tone";
 import type { DataAttributes, Tone } from "./tone";
 
 export type ToastSeverity = Tone;
@@ -115,18 +115,24 @@ function ToastItem({
         <div className="font-medium">{title}</div>
         {description != null && <div className="text-pc-fg-muted">{description}</div>}
       </div>
-      {action && <ToastAction {...action} onDone={dismiss} />}
-      <IconButton
-        size="sm"
-        {...dismissProps}
-        data-toast-dismiss=""
-        label={dismissLabel}
-        icon={<Close />}
-        onClick={(event) => {
-          dismissProps?.onClick?.(event);
-          dismiss(event);
-        }}
-      />
+      {action && (
+        <div className={firstLine}>
+          <ToastAction {...action} onDone={dismiss} />
+        </div>
+      )}
+      <div className={firstLine}>
+        <IconButton
+          size="sm"
+          {...dismissProps}
+          data-toast-dismiss=""
+          label={dismissLabel}
+          icon={<Close />}
+          onClick={(event) => {
+            dismissProps?.onClick?.(event);
+            dismiss(event);
+          }}
+        />
+      </div>
     </li>
   );
 }

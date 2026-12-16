@@ -2,6 +2,8 @@ import { cx } from "./cx";
 
 export type Tone = "info" | "success" | "warning" | "danger";
 
+export const firstLine = "flex h-lh shrink-0 items-center";
+
 export type DataAttributes = { [key: `data-${string}`]: string | number | boolean | undefined };
 
 const marks: Record<Tone, { disc: string; path: string }> = {

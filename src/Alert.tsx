@@ -3,7 +3,7 @@ import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
 import { IconButton } from "./IconButton";
 import type { IconButtonProps } from "./IconButton";
-import { Close, ToneMark } from "./tone";
+import { Close, firstLine, ToneMark } from "./tone";
 import type { DataAttributes, Tone } from "./tone";
 
 export type AlertTone = Tone;
@@ -47,8 +47,12 @@ export function Alert({
     >
       {shown && <ToneMark tone={tone} />}
       <div className="min-w-0 flex-1">{children}</div>
-      {shown && hasContent(action) && <div className="shrink-0">{action}</div>}
-      {shown && dismiss && <IconButton size="sm" {...dismiss} icon={<Close />} />}
+      {shown && hasContent(action) && <div className={firstLine}>{action}</div>}
+      {shown && dismiss && (
+        <div className={firstLine}>
+          <IconButton size="sm" {...dismiss} icon={<Close />} />
+        </div>
+      )}
     </div>
   );
 }

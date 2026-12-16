@@ -222,6 +222,20 @@ it("runs its action, passes its props on, and closes", async () => {
   expect(screen.queryByText("Saved")).not.toBeInTheDocument();
 });
 
+it("centres its action and dismiss on the title's line", () => {
+  setup();
+  show({ title: "Row deleted", action: { label: "Undo" } });
+
+  for (const name of ["Undo", "Dismiss"]) {
+    expect(screen.getByRole("button", { name }).parentElement).toHaveClass(
+      "flex",
+      "h-lh",
+      "shrink-0",
+      "items-center",
+    );
+  }
+});
+
 it("can be dismissed by id, or all at once", () => {
   setup();
   const first = show({ title: "First" });

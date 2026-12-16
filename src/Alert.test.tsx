@@ -140,6 +140,23 @@ it("holds the consumer's action and a named dismiss button that carries its prop
   expect(onDismiss).toHaveBeenCalledTimes(1);
 });
 
+it("centres its action and dismiss on the first line of the message", async () => {
+  render(
+    <Alert band action={<Button size="sm">Review</Button>} dismiss={{ label: "Hide notice" }}>
+      Maintenance on Sunday.
+    </Alert>,
+  );
+  const slots = [
+    screen.getByRole("button", { name: "Review" }).parentElement as HTMLElement,
+    screen.getByRole("button", { name: "Hide notice" }).parentElement as HTMLElement,
+  ];
+
+  for (const slot of slots) {
+    expect(slot).toHaveClass("flex", "h-lh", "shrink-0", "items-center");
+  }
+  expect(await rules(["h-lh"])).toContain(".h-lh { height: 1lh; }");
+});
+
 it("shows no action or dismiss slot unless given one", () => {
   render(<Alert action={false}>Saved.</Alert>);
 
