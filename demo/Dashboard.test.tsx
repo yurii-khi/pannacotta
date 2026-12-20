@@ -16,9 +16,9 @@ it("composes the page in a window frame headed by its title", () => {
   expect(
     within(frame).getByRole("treeitem", { name: "Spring launch", selected: true }),
   ).toBeInTheDocument();
-  expect(within(frame).getByRole("searchbox", { name: "Search" })).toBeInTheDocument();
+  expect(within(frame).getByRole("searchbox", { name: "Search" })).toHaveClass("min-w-20");
   expect(within(frame).getByRole("tablist", { name: "Period" })).toBeInTheDocument();
-  expect(within(frame).getByRole("toolbar", { name: "Orders" })).toBeInTheDocument();
+  expect(within(frame).getByRole("toolbar", { name: "Orders" })).toHaveClass("pc-toolbar");
   expect(
     within(frame).getAllByRole("group", { name: /Revenue|Orders|Refunds|Visitors/ }),
   ).toHaveLength(4);

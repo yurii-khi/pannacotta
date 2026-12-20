@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { act, createRef, useState } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { compile } from "tailwindcss";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import { Popover } from "./Popover";
@@ -347,4 +349,38 @@ it("skips hidden items when choosing the tab stop", async () => {
   await user.tab();
 
   expect(button("Save")).toHaveFocus();
+});
+
+it("wraps items in a raised pill tray when surface is set, yielding to a consumer's classes", async () => {
+  const { rerender } = render(
+    <Toolbar aria-label="Table">
+      <Button>Add</Button>
+    </Toolbar>,
+  );
+  const toolbar = screen.getByRole("toolbar", { name: "Table" });
+
+  expect(toolbar).not.toHaveClass("pc-toolbar");
+  expect(toolbar).not.toHaveAttribute("surface");
+
+  rerender(
+    <Toolbar surface aria-label="Table" className="w-full rounded-pc-lg p-2">
+      <Button>Add</Button>
+    </Toolbar>,
+  );
+
+  expect(toolbar).toHaveClass("pc-toolbar");
+  expect(toolbar).not.toHaveAttribute("surface");
+  expect(toolbar.className.endsWith("w-full rounded-pc-lg p-2")).toBe(true);
+
+  const theme = readFileSync("node_modules/tailwindcss/theme.css", "utf8");
+  const tokens = readFileSync("src/tokens.css", "utf8");
+  const { build } = await compile(`${theme}\n${tokens}\n@tailwind utilities;`);
+  const css = build(["pc-toolbar", "w-full", "p-2", "rounded-pc-lg"]).replace(/\s+/g, " ");
+
+  expect(css).toMatch(
+    /\.pc-toolbar \{ width: fit-content; padding: 0\.25rem; border-radius: calc\(infinity\* 1px\); background-color: var\(--color-pc-surface\);.*@media \(forced-colors: active\) \{ border: 1px solid CanvasText; \}/,
+  );
+  expect(css).toMatch(/\.pc-toolbar \{.*\.w-full \{/);
+  expect(css).toMatch(/\.pc-toolbar \{.*\.rounded-pc-lg \{/);
+  expect(css).toMatch(/\.pc-toolbar \{.*\.p-2 \{/);
 });

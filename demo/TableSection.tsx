@@ -14,6 +14,7 @@ import type {
 } from "@tanstack/react-table";
 import { useRef, useState } from "react";
 import {
+  Badge,
   Button,
   Checkbox,
   Pagination,
@@ -35,7 +36,7 @@ import {
   TableState,
   TableStateRow,
 } from "../src";
-import type { PaginationLinkProps } from "../src";
+import type { BadgeTone, PaginationLinkProps } from "../src";
 import { Section } from "./Section";
 
 const invoices = [
@@ -95,6 +96,12 @@ const sortHints = { asc: "Sort ascending", desc: "Sort descending" } as const;
 
 const sortHint = (next: SortDirection | false) => (next ? sortHints[next] : "Clear sort");
 
+const statusTones: Record<(typeof invoices)[number][2], BadgeTone> = {
+  Paid: "success",
+  Due: "warning",
+  Overdue: "danger",
+};
+
 function InvoiceTable() {
   return (
     <Table>
@@ -112,7 +119,9 @@ function InvoiceTable() {
           <TableRow key={id} tabIndex={0} selected={id === "INV-1044"}>
             <TableCell>{id}</TableCell>
             <TableCell>{client}</TableCell>
-            <TableCell>{status}</TableCell>
+            <TableCell>
+              <Badge tone={statusTones[status]}>{status}</Badge>
+            </TableCell>
             <TableCell align="end">{amount.format(total)}</TableCell>
           </TableRow>
         ))}

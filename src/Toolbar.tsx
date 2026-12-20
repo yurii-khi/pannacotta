@@ -6,7 +6,10 @@ import { cx } from "./cx";
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 
 export type ToolbarProps = Omit<ComponentPropsWithRef<"div">, "aria-label" | "aria-labelledby"> &
-  Name & { orientation?: "horizontal" | "vertical" | undefined };
+  Name & {
+    orientation?: "horizontal" | "vertical" | undefined;
+    surface?: boolean | undefined;
+  };
 
 const editable =
   'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=image], [type=hidden])';
@@ -20,6 +23,7 @@ const keys = {
 
 export function Toolbar({
   orientation = "horizontal",
+  surface = false,
   className,
   ref,
   onFocus,
@@ -86,6 +90,7 @@ export function Toolbar({
       className={cx(
         "flex gap-1",
         orientation === "vertical" ? "flex-col items-stretch" : "items-center",
+        surface && "pc-toolbar",
         className,
       )}
     />

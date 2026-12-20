@@ -162,8 +162,10 @@ it("follows the theme's colour scheme, so native date and number parts stay read
   expect(screen.getByLabelText("Due")).toHaveClass("scheme-light", "dark:scheme-dark");
 });
 
-it("keeps its rows at their own height beside a taller neighbour", () => {
+it("keeps its rows at their own height beside a taller neighbour and shrinks inside narrow parents", () => {
   render(<TextField label="Price" />);
+  const box = screen.getByLabelText("Price").parentElement;
 
-  expect(screen.getByLabelText("Price").parentElement?.parentElement).toHaveClass("content-start");
+  expect(box).toHaveClass("min-w-0");
+  expect(box?.parentElement).toHaveClass("content-start");
 });

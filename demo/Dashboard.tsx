@@ -88,7 +88,7 @@ export function Dashboard({ initialTheme }: { initialTheme: Theme }) {
         controls={<WindowDots />}
         actions={
           <div className="flex items-center gap-3">
-            <SearchField aria-label="Search" placeholder="Search" className="w-56" />
+            <SearchField aria-label="Search" placeholder="Search" className="w-56 min-w-20" />
             <SegmentedControl aria-label="Theme">
               <Segment selected={theme === "light"} onClick={() => setTheme("light")}>
                 Light
@@ -149,10 +149,7 @@ export function Dashboard({ initialTheme }: { initialTheme: Theme }) {
                   </Tab>
                 ))}
               </TabList>
-              <Toolbar
-                aria-label="Orders"
-                className="rounded-full bg-pc-surface p-1 shadow-pc-raised"
-              >
+              <Toolbar surface aria-label="Orders">
                 <Tooltip content="Filter orders">
                   <IconButton label="Filter" icon={<Icon d={icons.filter} />} />
                 </Tooltip>

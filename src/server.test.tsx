@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import {
   Alert,
   Avatar,
+  Badge,
   Button,
   Checkbox,
   DateField,
@@ -62,7 +63,7 @@ it("renders on the server, leaving pending toasts to the browser", () => {
 
   const html = renderToString(
     <ToastProvider>
-      <Toolbar aria-label="Table">
+      <Toolbar surface aria-label="Table">
         <Tooltip content="Add a row">
           <IconButton label="Add" icon={null} />
         </Tooltip>
@@ -81,6 +82,7 @@ it("renders on the server, leaving pending toasts to the browser", () => {
           Inbox
         </NavItem>
       </NavSection>
+      <Badge tone="success">Paid</Badge>
       <StatCard glass label="Visitors" value="18.4k" trend="+12%" tone="success" />
       <Tree aria-label="Files" defaultSelected="q1" defaultExpanded={["docs"]}>
         <TreeItem value="docs" label="Documents">
@@ -192,6 +194,8 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   );
 
   expect(html).toContain('role="toolbar"');
+  expect(html).toContain("pc-toolbar");
+  expect(html).toMatch(/<span class="[^"]*bg-pc-success[^"]*">Paid<\/span>/);
   expect(html).toContain('aria-label="Add"');
   expect(html).toContain(">Filter<");
   expect(html).toContain('type="checkbox"');

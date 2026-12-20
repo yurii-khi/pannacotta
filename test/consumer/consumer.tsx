@@ -85,7 +85,7 @@ const pinned = (column: string) => (column === "actions" ? "end" : undefined);
 export function Consumer({ selectedId }: { selectedId?: string }) {
   return (
     <ToastProvider>
-      <Toolbar aria-label="Rows">
+      <Toolbar surface={selectedId ? undefined : true} aria-label="Rows">
         <Tooltip content="Add a row">
           <IconButton label="Add" icon={null} data-track="add" />
         </Tooltip>
@@ -112,6 +112,7 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
       </NavSection>
       <Card glass>
         <Badge>3</Badge>
+        <Badge tone={selectedId ? undefined : "success"}>Paid</Badge>
       </Card>
       <StatCard label="Visitors" value="18.4k" trend="+12%" tone="success" />
       <Tree aria-label="Files" defaultSelected="q1">

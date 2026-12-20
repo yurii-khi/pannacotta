@@ -242,7 +242,7 @@ it("divides rows with a hairline, none above the first body row", async () => {
   );
 });
 
-it("marks a selected row with the shared selected look, and lights only unselected body rows on hover", async () => {
+it("marks a selected row with the selected look, and lights only unselected body rows on hover", async () => {
   render(<Invoices selected="Harbour" />);
   const selected = row("Harbour");
   const other = row("Linden");
@@ -262,8 +262,12 @@ it("marks a selected row with the shared selected look, and lights only unselect
   );
   expect(css).toContain(".forced-color-adjust-none { forced-color-adjust: none; }");
   expect(css).toContain(
-    "@media (forced-colors: active) { .forced-colors\\:bg-\\[Highlight\\] { background-color: Highlight; } .forced-colors\\:text-\\[HighlightText\\] { color: HighlightText; }",
+    "@media (forced-colors: active) { .forced-colors\\:bg-transparent { background-color: transparent; } .forced-colors\\:text-\\[HighlightText\\] { color: HighlightText; }",
   );
+  expect(css).toMatch(
+    /@media \(forced-colors: active\) \{[^@]*\.forced-colors\\:shadow-\\\[inset_0_0_0_9999px_Highlight\\\] \{ --tw-shadow: inset 0 0 0 9999px var\(--tw-shadow-color, Highlight\);/,
+  );
+  expect(selected).not.toHaveClass("forced-colors:bg-[Highlight]");
 });
 
 it("rings a focused row inside its edge, in the system's text colour when colours are forced", async () => {

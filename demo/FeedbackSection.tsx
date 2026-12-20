@@ -71,7 +71,7 @@ export function ToastSection({ onToast }: { onToast: () => void }) {
 export function ToolbarSection() {
   return (
     <Section title="Toolbar">
-      <Toolbar aria-label="Table" className="w-fit rounded-full bg-pc-surface p-1 shadow-pc-raised">
+      <Toolbar surface aria-label="Table">
         <Tooltip content="Add a row">
           <IconButton label="Add" icon={<Icon d="M12 5v14M5 12h14" />} />
         </Tooltip>

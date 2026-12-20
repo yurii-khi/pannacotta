@@ -23,6 +23,25 @@ it.each([
   expect(screen.getByText("+12%")).toHaveClass(fill, text, "shadow-pc-filled");
 });
 
+it("aligns the trend chip beside the label so a row of cards stays even regardless of figure width", () => {
+  const { rerender } = render(
+    <StatCard label="Revenue" value="€48.2k" trend="+8%" tone="success" />,
+  );
+  const group = screen.getByRole("group", { name: "Revenue" });
+  const label = screen.getByText("Revenue");
+  const value = screen.getByText("€48.2k");
+  const chip = screen.getByText("+8%");
+
+  expect(group).toHaveClass("grid", "grid-cols-[minmax(0,1fr)_auto]");
+  expect(label).toHaveClass("col-start-1", "row-start-1", "self-start", "wrap-break-word");
+  expect(label).not.toHaveClass("col-span-full");
+  expect(value).toHaveClass("col-span-full");
+  expect(chip).toHaveClass("col-start-2", "row-start-1", "self-start", "justify-self-end");
+
+  rerender(<StatCard label="Uptime" value="99.9%" />);
+  expect(screen.getByText("Uptime")).toHaveClass("col-span-full");
+});
+
 it("shows a footer only when given, and passes its ref and other props to the card", () => {
   const ref = createRef<HTMLDivElement>();
   const { rerender } = render(
@@ -32,7 +51,6 @@ it("shows a footer only when given, and passes its ref and other props to the ca
   expect(ref.current).toHaveAttribute("data-track", "orders");
   expect(ref.current).toHaveClass("pc-glass");
   expect(ref.current?.children).toHaveLength(2);
-  expect(ref.current?.lastElementChild?.children).toHaveLength(1);
 
   rerender(
     <StatCard ref={ref} label="Orders" value="1,204" footer={<a href="#orders">View orders</a>} />,
@@ -41,6 +59,7 @@ it("shows a footer only when given, and passes its ref and other props to the ca
   expect(screen.getByRole("link", { name: "View orders" }).parentElement).toBe(
     ref.current?.lastElementChild,
   );
+  expect(ref.current?.lastElementChild).toHaveClass("col-span-full");
 });
 
 it("draws a divider above the footer that shows on glass, and edges its chip when colours are forced", async () => {
@@ -61,6 +80,7 @@ it("draws a divider above the footer that shows on glass, and edges its chip whe
 
   expect(divider).toHaveClass("border-t", "border-pc-fg/10");
   expect(divider).not.toHaveClass("border-pc-line");
+  expect(chip).toHaveClass("forced-color-adjust-auto");
   expect(build(chip.className.split(" ")).replace(/\s+/g, " ")).toMatch(
     /@media \(forced-colors: active\) \{ \.forced-colors\\:border \{ border-style: var\(--tw-border-style\); border-width: 1px; \} \}/,
   );

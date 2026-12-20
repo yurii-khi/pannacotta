@@ -121,6 +121,7 @@ describe("shadows", () => {
       "pc-glass": "--pc-rim",
       "shadow-pc-filled": "--pc-rim-on-color",
       "pc-window-dot": "--pc-rim-on-color",
+      "pc-toolbar": "--pc-rim",
       "shadow-pc-lip": "--pc-rim",
       "shadow-pc-pane": "--pc-rim",
     };

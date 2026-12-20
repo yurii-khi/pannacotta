@@ -174,7 +174,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   When the tabs are router links to one route that differ only in search params, a router that marks its active link
   `aria-current="page"` itself does so for every tab its matching rule accepts, whatever `selected` says; tune that
   rule (in TanStack Router, the link's `activeOptions`) until it accepts only the current tab.
-- **Badge**: a muted count pill.
+- **Badge**: a pill for counts or short labels; muted by default, or lit in a signal `tone` (`info`, `success`,
+  `warning`, `danger`) for statuses and trends.
 - **NavItem**: a navigation row with an optional `icon` and `count`, shown as a Badge whenever given, `0` included. It
   is a link with `href`, a button otherwise, and renders its own list item. `selected` sets `aria-current="page"`, and
   the raised look follows that attribute. For a router's link, pass `render` instead of `href`: it receives the
@@ -189,9 +190,10 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
 - **Card**: a pane surface, or frosted with `glass`. Its radius and padding are `--pc-card-radius` and
   `--pc-card-padding` (`rounded-pc-xl` and 1rem); set them with a class such as `[--pc-card-padding:1.5rem]`. Give
   content inside it the `pc-nested` utility for the concentric radius, the card's radius minus its padding.
-- **StatCard**: a Card that shows a quiet `label`, a large light `value`, an optional `trend` chip in a signal `tone`
+- **StatCard**: a Card that shows a quiet `label`, a large light `value`, an optional `trend` Badge in a signal `tone`
   (`info`, `success`, `warning`, `danger`; put the sign or direction in the text, as colour alone does not carry it)
-  and an optional `footer`, such as a link. It is a group named by its label.
+  aligned opposite the label so rows stay even, and an optional `footer`, such as a link. It is a group named by its
+  label.
 - **Tree**: a tree view named by `aria-label` or `aria-labelledby`. Selection is `defaultSelected`, or `selected` with
   `onSelectedChange`, and expansion `defaultExpanded`, or `expanded` with `onExpandedChange` (the values of the open
   items). Each **TreeItem** has a `value`, a `label`, an optional `icon` and `count`, and child TreeItems; it is named
@@ -302,19 +304,19 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   middle and `actions` at the end, over its children. It is a `<section>` named by its title, or by your
   `aria-label` or `aria-labelledby`; the title is not a heading, so pass one, such as `<h1>`, when the frame heads a
   page. A long title ends in an ellipsis. Its radius is `--pc-card-radius`, as for Card.
-- **Toolbar**: groups buttons as one tab stop, named by `aria-label` or `aria-labelledby`. The arrow keys move
-  between items (left and right, or up and down when `orientation="vertical"`), wrapping and skipping disabled items
-  and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the ends, and tabbing
-  back in returns to the last item used. Tooltip and Popover triggers work as items. Text, number, date and similar
-  inputs, selects, text areas and editable content keep their own tab stop and keys, as do TextField, SearchField and
-  a TabList with everything inside them.
+- **Toolbar**: groups buttons as one tab stop, named by `aria-label` or `aria-labelledby`. `surface` sets it in a
+  raised pill tray (`pc-toolbar`). The arrow keys move between items (left and right, or up and down when
+  `orientation="vertical"`), wrapping and skipping disabled items and those that are, or sit inside, `hidden` (CSS-only
+  hiding is not seen); Home and End jump to the ends, and tabbing back in returns to the last item used. Tooltip and
+  Popover triggers work as items. Text, number, date and similar inputs, selects, text areas and editable content keep
+  their own tab stop and keys, as do TextField, SearchField and a TabList with everything inside them.
 
 Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
 dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger: handlers, refs and
 `aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value wins. The two
 nest either way; `panelClassName` styles the floating panel.
 
-Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, tone discs, window dots and glass panels keep a one-pixel edge
+Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, Toolbar surfaces, tone discs, window dots and glass panels keep a one-pixel edge
 in the system colours, glass turns opaque, and a selected NavItem, IconRailItem, Segment, TreeItem or TableRow takes
 `Highlight` and `HighlightText`, with a Badge inside it following the system colours again. A button window dot always shows its glyph.
 
@@ -323,8 +325,8 @@ after its own classes on its element and merges nothing, so it composes with pla
 utilities wins is decided by CSS order, not by their order in the attribute: set colours and sizes through the props,
 or force a class with Tailwind's `!` suffix. Skeleton, Spinner, Avatar and ProgressBar keep their default size and
 shape in the `pc-skeleton`, `pc-spinner`, `pc-avatar` and `pc-progress` utilities, Dialog and Drawer in
-`pc-dialog` and `pc-drawer`, and WindowFrame and WindowDots in `pc-window`, `pc-window-dots` and
-`pc-window-dot`, which your size, height, spacing and radius classes override.
+`pc-dialog` and `pc-drawer`, WindowFrame and WindowDots in `pc-window`, `pc-window-dots` and
+`pc-window-dot`, and a surfaced Toolbar in `pc-toolbar`, which your size, height, spacing and radius classes override.
 
 ### Pill geometry
 
@@ -348,7 +350,7 @@ Browsers without CSS typed arithmetic (before Chrome 140, Safari 26 and Firefox 
 
 The tokens are a Tailwind `@theme` block, so each one is both a CSS variable and a utility class; the same file also
 carries the `pc-glass`, `pc-button`, `pc-nested`, `pc-skeleton`, `pc-spinner`, `pc-avatar`, `pc-progress`,
-`pc-dialog`, `pc-drawer`, `pc-window`, `pc-window-dots` and `pc-window-dot` utilities. Everything except the neutral scale lives under a `pc-`
+`pc-dialog`, `pc-drawer`, `pc-window`, `pc-window-dots`, `pc-window-dot` and `pc-toolbar` utilities. Everything except the neutral scale lives under a `pc-`
 prefix, so importing the tokens leaves your app's classes alone. The one exception is `dark:`, which then follows the
 `.dark` class.
 

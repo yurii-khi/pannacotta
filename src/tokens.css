@@ -304,3 +304,15 @@
   );
   @apply shadow-pc-filled;
 }
+
+@utility pc-toolbar {
+  width: fit-content;
+  padding: 0.25rem;
+  border-radius: calc(infinity* 1px);
+  background-color: var(--color-pc-surface);
+  @apply shadow-pc-raised;
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+}
