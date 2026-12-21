@@ -1,10 +1,17 @@
 {
   "name": "pannacotta",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.",
   "license": "MIT",
   "author": "yurii-khi",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yurii-khi/pannacotta.git"
+  },
+  "homepage": "https://github.com/yurii-khi/pannacotta#readme",
+  "bugs": {
+    "url": "https://github.com/yurii-khi/pannacotta/issues"
+  },
   "type": "module",
   "files": [
     "dist",

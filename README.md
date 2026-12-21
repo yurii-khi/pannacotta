@@ -9,10 +9,10 @@ come next.
 
 ## Install
 
-Not yet on npm; once published:
+Install a tagged release tarball from GitHub:
 
 ```sh
-npm install pannacotta
+npm install https://github.com/yurii-khi/pannacotta/releases/download/v0.1.0/pannacotta-0.1.0.tgz
 ```
 
 Requires React 19 and Tailwind CSS v4. Tailwind setups with a `prefix()` are not supported.
@@ -386,6 +386,13 @@ npm run dev
 `npm run licenses` checks the licences of the runtime dependencies. After `npm run build`,
 `npm run typecheck:consumer` checks that the published types work in a consumer with `strict` and
 `exactOptionalPropertyTypes`.
+
+## Releasing
+
+Run `npm run licenses`, bump `version` in `package.json` and `package-lock.json`, commit and push `main`, then push a
+matching `vX.Y.Z` tag (for example `git push origin main && git tag v0.1.0 && git push origin v0.1.0`). The release
+workflow runs the checks, builds and packs the tarball, and creates the GitHub Release with `pannacotta-<version>.tgz`
+attached.
 
 ## Licence
 
