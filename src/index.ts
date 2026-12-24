@@ -91,6 +91,8 @@ export type {
   TabProps,
   TabsProps,
 } from "./Tabs";
+export { TextArea } from "./TextArea";
+export type { TextAreaProps } from "./TextArea";
 export { TextField } from "./TextField";
 export type { TextFieldProps } from "./TextField";
 export { Tooltip } from "./Tooltip";

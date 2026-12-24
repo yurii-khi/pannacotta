@@ -47,6 +47,7 @@ import {
   TabNav,
   TabPanel,
   Tabs,
+  TextArea,
   TextField,
   toast,
   ToastProvider,
@@ -399,6 +400,14 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
       <Button href="/inbox" disabled>
         Inbox
       </Button>
+      <TextArea
+        label="Note"
+        rows={selectedId ? undefined : 4}
+        error={selectedId ? undefined : "Shorten the note."}
+        data-track="note"
+      />
+      {/* @ts-expect-error a TextArea needs a name */}
+      <TextArea />
       <WindowFrame
         title={selectedId ? undefined : "Weekly report"}
         controls={

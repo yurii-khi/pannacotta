@@ -2,10 +2,10 @@
 
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
-Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
-tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner, skeleton, progress bar, avatar,
-segmented control, dialog, drawer, select, date field, toolbar, window dots and window frame are here; more components
-come next.
+Early work in progress: the design tokens, buttons, checkbox, text and search fields, text area, tabs, navigation, badge,
+cards, tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner,
+skeleton, progress bar, avatar, segmented control, dialog, drawer, select, date field, toolbar, window dots and window
+frame are here; more components come next.
 
 ## Install
 
@@ -87,6 +87,7 @@ import {
   TabNav,
   TabPanel,
   Tabs,
+  TextArea,
   TextField,
   toast,
   ToastProvider,
@@ -107,6 +108,7 @@ import {
   <Checkbox defaultChecked>Only mine</Checkbox>
 </Popover>
 <TextField label="Email" description="We never share it." error={emailError} required />
+<TextArea label="Note" rows={3} />
 <Tabs defaultValue="overview">
   <TabList aria-label="Account">
     <Tab value="overview">Overview</Tab>
@@ -155,10 +157,12 @@ toast({ title: "Draft saved", severity: "success" });
   `description` and `error` join its accessible description, and `error` also marks it invalid. `required` adds a marker
   that stays out of the name. `start` and `end` sit inside the field, before and after the input; pressing the field
   outside its controls focuses the input. Its `className` styles the input; size the field through its container.
+- **TextArea**: a `<textarea>` with the TextField's label, `description`, `error` and well; its ref and props go to the
+  textarea. `rows` sets its height, and the user can drag it taller.
 - **Field**: the label, description and error around one control of your own. Its `children` is a function that
   receives the `id`, `aria-describedby` and `aria-invalid` to spread onto the control, and a second argument whose
-  `invalid` tells you to show the invalid look; `required` reaches the control too. TextField and Select are built on
-  it, and they dim while disabled; a control of your own styles its disabled look itself.
+  `invalid` tells you to show the invalid look; `required` reaches the control too. TextField, TextArea and
+  Select are built on it, and they dim while disabled; a control of your own styles its disabled look itself.
 - **SearchField**: a TextField with `type="search"`, a search glyph in `start` (replaceable) and a clear button
   labelled by `clearLabel` ("Clear"). The button shows while there is text to clear and stays out of the tab order;
   Escape clears the text too, and reaches an enclosing Popover only when there is no editable text to clear.

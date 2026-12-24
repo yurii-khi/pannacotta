@@ -45,6 +45,7 @@ import {
   TabNav,
   TabPanel,
   Tabs,
+  TextArea,
   TextField,
   toast,
   ToastProvider,
@@ -74,6 +75,7 @@ it("renders on the server, leaving pending toasts to the browser", () => {
         <SearchField aria-label="Search rows" defaultValue="lamps" />
       </Toolbar>
       <TextField label="Email" error="Enter a full address." />
+      <TextArea label="Note" defaultValue="Ring twice." />
       <Button href="/export">Export</Button>
       <IconRail aria-label="Apps">
         <IconRailItem href="/home" label="Home" icon={null} selected />
@@ -276,6 +278,7 @@ it("renders on the server, leaving pending toasts to the browser", () => {
     /<div[^>]*role="group" aria-labelledby="([^"]+)"[^>]*>.*?<div id="\1"[^>]*>Visitors</,
   );
   expect(html).toMatch(/<input[^>]*aria-invalid="true"[^>]*aria-describedby="[^"]+-error"/);
+  expect(html).toMatch(/<textarea data-part="input" id="[^"]+"[^>]*>Ring twice\.<\/textarea>/);
   expect(html).toMatch(/<a href="\/export" class="[^"]*pc-button[^"]*"><span data-part="label"/);
   expect(html).toContain('aria-label="Notifications"');
   expect(html).not.toContain("Queued before hydration");

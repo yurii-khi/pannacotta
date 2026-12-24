@@ -409,6 +409,12 @@
   border-radius: var(--radius-pc-md);
 }
 
+@utility pc-textarea {
+  min-width: 0;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  border-radius: var(--radius-pc-md);
+}
+
 @utility pc-field {
   display: grid;
   gap: calc(var(--spacing) * 1);
