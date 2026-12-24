@@ -8,6 +8,7 @@ import {
   Popover,
   Segment,
   SegmentedControl,
+  toast,
 } from "../src";
 import { Section } from "./Section";
 
@@ -52,6 +53,13 @@ export function DialogSection() {
           <Popover label="About logging out" trigger={<Button variant="ghost">Why?</Button>}>
             Signs you out everywhere.
           </Popover>
+          <Button
+            onClick={() =>
+              toast({ title: "Reminder set", action: { label: "Undo" }, severity: "success" })
+            }
+          >
+            Remind me later
+          </Button>
           <Button onClick={() => setConfirming(false)}>Stay</Button>
           <Button variant="danger" onClick={() => setConfirming(false)}>
             Log out

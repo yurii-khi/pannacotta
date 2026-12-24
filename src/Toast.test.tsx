@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Dialog, Drawer } from "./Dialog";
 import { toast, ToastProvider } from "./Toast";
 import type { ToastOptions, ToastProviderProps } from "./Toast";
 
@@ -255,4 +256,109 @@ it("enters with the motion-safe animation class", () => {
   show({ title: "Draft saved" });
 
   expect(toastNamed("Draft saved")).toHaveClass("motion-safe:animate-pc-enter");
+});
+
+describe("while a modal is open", () => {
+  const region = () => screen.getByRole("region", { name: "Notifications" });
+  const modal = (name: string) => screen.getByRole("dialog", { name });
+
+  function Page({ confirm = false, menu = false }: { confirm?: boolean; menu?: boolean }) {
+    return (
+      <ToastProvider>
+        <Dialog open={confirm} onOpenChange={() => {}} aria-label="Confirm">
+          Body
+        </Dialog>
+        <Drawer open={menu} onOpenChange={() => {}} aria-label="Menu" closeLabel="Close menu">
+          Links
+        </Drawer>
+      </ToastProvider>
+    );
+  }
+
+  it("shows toasts inside the topmost one, then back where the provider is", () => {
+    const { rerender, container } = render(<Page confirm />);
+    show({ title: "Draft saved", duration: Infinity });
+    const item = toastNamed("Draft saved");
+    expect(modal("Confirm")).toContainElement(item);
+
+    rerender(<Page confirm menu />);
+    expect(modal("Menu")).toContainElement(item);
+
+    rerender(<Page confirm />);
+    expect(modal("Confirm")).toContainElement(item);
+
+    rerender(<Page />);
+    expect(item.closest("dialog")).toBeNull();
+    expect(container).toContainElement(item);
+  });
+
+  it("takes them back from one that closes itself or unmounts while open", () => {
+    const view = (shown: boolean) => (
+      <>
+        <ToastProvider />
+        {shown && (
+          <Dialog open onOpenChange={() => {}} aria-label="Confirm">
+            Body
+          </Dialog>
+        )}
+      </>
+    );
+    const { rerender } = render(view(true));
+    expect(modal("Confirm")).toContainElement(region());
+
+    act(() => (modal("Confirm") as HTMLDialogElement).close());
+    expect(region().closest("dialog")).toBeNull();
+
+    rerender(view(false));
+    rerender(view(true));
+    expect(modal("Confirm")).toContainElement(region());
+    rerender(view(false));
+    expect(region()).toBeInTheDocument();
+  });
+
+  it("leaves nothing in the modal when the provider unmounts", () => {
+    const view = (provided: boolean) => (
+      <>
+        <Dialog open onOpenChange={() => {}} aria-label="Confirm">
+          Body
+        </Dialog>
+        {provided && <ToastProvider />}
+      </>
+    );
+    const { rerender } = render(view(true));
+    expect(modal("Confirm")).toContainElement(region());
+
+    rerender(view(false));
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+  });
+
+  it("keeps their buttons working in a modal from another React root", async () => {
+    const user = setup();
+    render(
+      <Dialog open onOpenChange={() => {}} aria-label="Confirm">
+        Body
+      </Dialog>,
+    );
+    const onClick = vi.fn();
+    show({ title: "Row deleted", action: { label: "Undo", onClick } });
+
+    expect(modal("Confirm")).toContainElement(toastNamed("Row deleted"));
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("moves them without a remove and insert where the browser can, so they don't enter again", () => {
+    const moveBefore = vi.fn(function (this: Element, node: Node) {
+      this.append(node);
+    });
+    Object.assign(HTMLElement.prototype, { moveBefore });
+    try {
+      const { rerender } = render(<Page />);
+      rerender(<Page confirm />);
+      expect(moveBefore).toHaveBeenCalledExactlyOnceWith(region(), null);
+      expect(modal("Confirm")).toContainElement(region());
+    } finally {
+      delete (HTMLElement.prototype as { moveBefore?: unknown }).moveBefore;
+    }
+  });
 });

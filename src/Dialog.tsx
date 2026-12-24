@@ -5,6 +5,7 @@ import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
 import { joinIds, PortalRoot } from "./floating";
 import { IconButton } from "./IconButton";
+import { enterModal, leaveModal } from "./modals";
 import { Close } from "./tone";
 
 type Heading =
@@ -48,6 +49,9 @@ function Modal({
   useEffect(() => {
     if (open && !dialog?.open) dialog?.showModal();
     if (!open && dialog?.open) dialog.close();
+    if (!open || !dialog) return;
+    enterModal(dialog);
+    return () => leaveModal(dialog);
   }, [open, dialog]);
 
   return (
@@ -58,6 +62,7 @@ function Modal({
       aria-labelledby={props["aria-labelledby"] ?? titleId}
       aria-describedby={joinIds(descriptionId, props["aria-describedby"])}
       onClose={(event) => {
+        leaveModal(event.currentTarget);
         onClose?.(event);
         if (open) onOpenChange(false);
       }}

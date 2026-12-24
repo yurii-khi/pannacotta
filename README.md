@@ -253,7 +253,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   ("Dismiss") names each Dismiss button. `danger` toasts go to an `alert` live region and the rest to a `status` one,
   so the two groups stack apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while the pointer or
   focus is on the toasts, and enters with a short animation that reduced motion turns off. Closing one from the
-  keyboard moves focus to the next toast, or back to where it was before the toasts.
+  keyboard moves focus to the next toast, or back to where it was before the toasts. While a Dialog or Drawer
+  is open the region moves into the topmost one, so toasts stay visible, announced and usable, and take its theme.
 - **SegmentedControl**: a pill of choices in a `role="group"` named by `aria-label` or `aria-labelledby`. Each
   **Segment** is a button, or a link with `href` or through `render` (as on NavItem). `selected` sets `aria-pressed` on
   a button (`"false"` on the rest) and `aria-current="page"` on a link, and the raised look follows; you keep which one
@@ -266,8 +267,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   also reaches what lies under it) and the close button (shown when you pass its `closeLabel`)
   close it and call `onOpenChange(false)`; set `open` to false in return, since it closes either way. Setting `open`
   to false closes it without the call. Its ref and other props go to the `<dialog>`. Tooltips and Popovers inside it
-  render inside the dialog, so they stay usable, and Escape closes an open one before the dialog. A toast shown while
-  it is open stays under its backdrop and cannot be reached until it closes.
+  render inside the dialog, so they stay usable, and Escape closes an open one before the dialog. The toasts move into
+  it while it is open.
 - **Drawer**: the same modal as a full-height panel at the `start` (default) or `end` edge, for a menu or sidebar on a
   small screen. It takes the same props, without `description`, and needs a `closeLabel`, so its close button is there
   wherever the backdrop does not close it.

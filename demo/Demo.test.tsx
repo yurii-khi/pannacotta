@@ -68,7 +68,7 @@ it("shows toasts in the theme of the sheet that raised them", async () => {
 
   await user.click(within(darkSheet).getByRole("button", { name: "success" }));
 
-  expect(screen.getByRole("region", { name: "Notifications" }).parentElement).toHaveClass("dark");
+  expect(screen.getByRole("region", { name: "Notifications" }).closest(".dark")).not.toBeNull();
 });
 
 it("renders the dark sheet inside a .dark scope", () => {

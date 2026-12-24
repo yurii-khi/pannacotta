@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useMergeRefs } from "@floating-ui/react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { MouseEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "./Button";
 import type { ButtonProps } from "./Button";
 import { IconButton } from "./IconButton";
 import type { IconButtonProps } from "./IconButton";
+import { followTopModal } from "./modals";
 import { Close, firstLine, ToneMark } from "./tone";
 import type { DataAttributes, Tone } from "./tone";
 
@@ -51,6 +54,14 @@ export function toast(options: ToastOptions) {
 toast.dismiss = (id?: string) => {
   publish(id === undefined ? none : entries.filter((entry) => entry.id !== id));
 };
+
+type Host = HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
+
+function move(node: HTMLElement, host: Host) {
+  if (node.parentNode === host) return;
+  if (host.moveBefore && host.isConnected && node.isConnected) host.moveBefore(node, null);
+  else host.append(node);
+}
 
 function ToastAction({
   label,
@@ -147,10 +158,24 @@ export function ToastProvider({
     () => entries,
     () => none,
   );
+  const home = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLElement>(null);
+  const [container, setContainer] = useState<HTMLElement | null>(null);
+  const regionRef = useMergeRefs([region, setContainer]);
   const returnTo = useRef<HTMLElement | null>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+
+  useLayoutEffect(() => {
+    const section = region.current;
+    const origin = home.current;
+    if (!section || !origin) return;
+    const unfollow = followTopModal((modal) => move(section, modal ?? origin));
+    return () => {
+      unfollow();
+      move(section, origin);
+    };
+  }, []);
 
   useEffect(() => {
     const section = region.current;
@@ -191,7 +216,7 @@ export function ToastProvider({
   };
 
   const group = (assertive: boolean) => (
-    <div role={assertive ? "alert" : "status"} aria-atomic="false">
+    <div key={String(assertive)} role={assertive ? "alert" : "status"} aria-atomic="false">
       <ol className="flex flex-col items-end gap-2">
         {current
           .filter((entry) => (entry.severity === "danger") === assertive)
@@ -211,14 +236,14 @@ export function ToastProvider({
   return (
     <>
       {children}
-      <section
-        ref={region}
-        aria-label={label}
-        className="pointer-events-none fixed right-0 bottom-0 z-50 flex max-h-screen w-full flex-col gap-2 overflow-y-auto p-4 sm:w-auto"
-      >
-        {group(true)}
-        {group(false)}
-      </section>
+      <div ref={home} className="contents">
+        <section
+          ref={regionRef}
+          aria-label={label}
+          className="pointer-events-none fixed right-0 bottom-0 z-50 flex max-h-screen w-full flex-col gap-2 overflow-y-auto p-4 sm:w-auto"
+        />
+      </div>
+      {container && createPortal([group(true), group(false)], container)}
     </>
   );
 }
