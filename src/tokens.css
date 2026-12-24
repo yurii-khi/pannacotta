@@ -446,3 +446,11 @@
   border-radius: var(--radius-pc-md);
   @apply text-pc-label;
 }
+
+@utility pc-segmented {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 0.5);
+  padding: calc(var(--spacing) * 0.5);
+  border-radius: calc(infinity* 1px);
+  @apply text-pc-body;
+}

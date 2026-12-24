@@ -2,6 +2,7 @@ import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Segment, SegmentedControl } from "./SegmentedControl";
+import { losingOverrides } from "../test/overrides";
 
 it("is a named group, passing its ref and props to it", () => {
   const ref = createRef<HTMLDivElement>();
@@ -15,8 +16,7 @@ it("is a named group, passing its ref and props to it", () => {
   expect(ref.current).toBe(group);
   expect(group).toHaveAttribute("data-track", "view");
   expect(group).toHaveClass(
-    "inline-flex",
-    "rounded-full",
+    "pc-segmented",
     "bg-pc-fg/10",
     "shadow-pc-well",
     "forced-colors:border",
@@ -99,4 +99,15 @@ it("marks the current link segment, through an anchor or the consumer's own link
     "aria-[current=page]:shadow-pc-raised",
   );
   expect(month).toHaveClass("forced-colors:aria-[current=page]:bg-[Highlight]");
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <SegmentedControl aria-label="View">
+      <Segment>List</Segment>
+    </SegmentedControl>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("group"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("button"))).toEqual([]);
 });
