@@ -252,15 +252,16 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   controlled (`open`, `onOpenChange`).
 - **Toast**: `toast({ title, description, severity, duration, action, dismissProps })` shows one and returns its id;
   `toast.dismiss(id)` closes it, `toast.dismiss()` closes all. `action` takes Button props plus a `label`, and
-  `dismissProps` go to the Dismiss button. Mount one `ToastProvider`; it lists toasts bottom-right in a region named
-  by `label` ("Notifications"), in the theme where it is mounted, and renders no toasts on the server. `dismissLabel`
-  ("Dismiss") names each Dismiss button, and `severityLabels`, such as `{ danger: "Error" }`, says a toast's severity
-  to screen readers, which otherwise only its disc shows. `danger` toasts go to an `alert` live region and the rest to
-  a `status` one, so the two groups stack apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while
-  the pointer or focus is on the toasts, and enters with a short animation that reduced motion turns off. Closing one
-  from the keyboard moves focus to the next toast, or back to where it was before the toasts. While a Dialog or Drawer
-  is open the region moves into the topmost one, so toasts stay visible and usable, and take its theme; a transform or
-  filter on that Dialog or Drawer keeps them inside its box.
+  `dismissProps` go to the Dismiss button. Mount one `ToastProvider`; it lists toasts in the bottom end corner (the
+  right, or the left in right-to-left text), in a region named by `label` ("Notifications"), in the theme where it is
+  mounted, and renders no toasts on the server. `dismissLabel` ("Dismiss") names each Dismiss button, and
+  `severityLabels`, such as `{ danger: "Error" }`, says a toast's severity to screen readers, which otherwise only its
+  disc shows. `danger` toasts go to an `alert` live region and the rest to a `status` one, so the two groups stack
+  apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while the pointer or focus is on the toasts,
+  and enters with a short animation that reduced motion turns off. Closing one from the keyboard moves focus to the
+  next toast, or back to where it was before the toasts. While a Dialog or Drawer is open the region moves into the
+  topmost one, so toasts stay visible and usable, and take its theme; a transform or filter on that Dialog or Drawer
+  keeps them inside its box.
 - **SegmentedControl**: a pill of choices in a `role="group"` named by `aria-label` or `aria-labelledby`. Each
   **Segment** is a button, or a link with `href` or through `render` (as on NavItem). `selected` sets `aria-pressed` on
   a button (`"false"` on the rest) and `aria-current="page"` on a link, and the raised look follows; you keep which one

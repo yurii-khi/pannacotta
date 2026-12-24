@@ -43,6 +43,7 @@ it("keeps an empty polite and an empty assertive live region ready in a named re
   setup();
 
   const region = screen.getByRole("region", { name: "Notifications" });
+  expect(region).toHaveClass("fixed", "end-0", "bottom-0");
   expect(within(region).getByRole("status")).not.toHaveTextContent(/./);
   expect(within(region).getByRole("alert")).not.toHaveTextContent(/./);
 });

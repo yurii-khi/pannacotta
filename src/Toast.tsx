@@ -251,7 +251,7 @@ export function ToastProvider({
         <section
           ref={regionRef}
           aria-label={label}
-          className="pointer-events-none fixed right-0 bottom-0 z-50 flex max-h-screen w-full flex-col gap-2 overflow-y-auto p-4 sm:w-auto"
+          className="pointer-events-none fixed end-0 bottom-0 z-50 flex max-h-screen w-full flex-col gap-2 overflow-y-auto p-4 sm:w-auto"
         />
       </div>
       {container && createPortal([group(true), group(false)], container)}
