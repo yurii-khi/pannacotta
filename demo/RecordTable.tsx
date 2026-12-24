@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { flushSync } from "react-dom";
 import {
   Badge,
   Button,
@@ -16,13 +15,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowCheckbox,
   TableSelectionBar,
   TableSkeletonRows,
   TableSortButton,
   TableStateRow,
 } from "../src";
 import { Icon } from "./FeedbackSection";
-import { focusFirstRow, focusStop, gridTarget, setStop, useGridStop } from "./gridKeys";
 import type { ArchiveRecord } from "./records";
 
 const more =
@@ -45,17 +44,6 @@ const columns: { key: SortKey; label: string; width?: string }[] = [
   { key: "date", label: "Date", width: "w-30" },
   { key: "pages", label: "Pages", width: "w-20" },
 ];
-
-const keysHandled = new Set([
-  "ArrowUp",
-  "ArrowDown",
-  "ArrowLeft",
-  "ArrowRight",
-  "Home",
-  "End",
-  "PageUp",
-  "PageDown",
-]);
 
 const pinnedFocus =
   "after:pointer-events-none after:absolute after:inset-0 after:-top-px after:-start-px after:hidden after:border-2 after:border-s-0 after:border-pc-primary [tr:focus-visible>&]:after:block forced-colors:after:border-current";
@@ -103,7 +91,6 @@ function Details({
           label={`Details of ${record.reference}`}
           icon={<Icon d={more} />}
           size="sm"
-          tabIndex={-1}
           data-details=""
         />
       }
@@ -134,8 +121,6 @@ function Details({
   );
 }
 
-type Extension = { anchor: string; base: Set<string> };
-
 export type RecordTableProps = {
   records: ArchiveRecord[];
   busy: boolean;
@@ -157,74 +142,45 @@ export function RecordTable({
   });
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
-  const [selection, setSelection] = useState<Set<string>>(new Set());
+  const [selection, setSelection] = useState<string[]>([]);
   const [notice, setNotice] = useState<{ text: string; before: Set<string> } | null>(null);
   const table = useRef<HTMLTableElement>(null);
-  const extension = useRef<Extension | null>(null);
-  const lastToggled = useRef<string | null>(null);
-  useGridStop(table, busy);
 
   const sorted = useMemo(() => sortRecords(records, sort.key, sort.descending), [records, sort]);
   const pageCount = Math.max(1, Math.ceil(records.length / pageSize));
   const start = page * pageSize;
   const shown = busy ? [] : sorted.slice(start, start + pageSize);
   const shownIds = shown.map(({ reference }) => reference);
-  const everyShown = shown.length > 0 && shownIds.every((id) => selection.has(id));
+  const everyShown = shown.length > 0 && shownIds.every((id) => selection.includes(id));
 
-  const select = (next: Set<string>) => {
+  const select = (next: string[]) => {
     setSelection(next);
     setNotice(null);
   };
 
-  const toggle = (id: string) => {
-    extension.current = null;
-    lastToggled.current = id;
-    const next = new Set(selection);
-    if (!next.delete(id)) next.add(id);
-    select(next);
-  };
-
-  const extendTo = (id: string, from: string) => {
-    extension.current ??= { anchor: from, base: selection };
-    const { anchor, base } = extension.current;
-    const ends = [shownIds.indexOf(anchor), shownIds.indexOf(id)];
-    const span = shownIds.slice(Math.max(0, Math.min(...ends)), Math.max(...ends) + 1);
-    select(new Set([...base, ...span]));
-  };
-
-  const extendFromLast = (id: string) => {
-    extension.current = null;
-    extendTo(id, lastToggled.current ?? id);
-  };
-
   const selectPage = (on: boolean) => {
-    const next = new Set(selection);
-    for (const id of shownIds) {
-      if (on) next.add(id);
-      else next.delete(id);
-    }
-    extension.current = null;
-    select(next);
+    const others = selection.filter((id) => !shownIds.includes(id));
+    select(on ? [...others, ...shownIds] : others);
   };
+
+  const focusGrid = () => table.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
 
   const clear = () => {
-    focusStop(table.current);
-    select(new Set());
+    focusGrid();
+    select([]);
   };
 
   const turnTo = (next: number) => {
     setPage(next);
-    extension.current = null;
-    lastToggled.current = null;
     if (table.current?.parentElement) table.current.parentElement.scrollTop = 0;
   };
 
   const request = () => {
-    const chosen = records.filter(({ reference }) => selection.has(reference));
+    const chosen = records.filter(({ reference }) => selection.includes(reference));
     const open = chosen.filter(({ restricted }) => !restricted);
     const barred = chosen.length - open.length;
-    focusStop(table.current);
-    setSelection(new Set());
+    focusGrid();
+    setSelection([]);
     onRequestedChange(new Set([...requested, ...open.map(({ reference }) => reference)]));
     setNotice({
       text: [`${plural(open.length)} requested`, barred > 0 && `${barred} restricted, left out`]
@@ -241,95 +197,65 @@ export function RecordTable({
   };
 
   const onGridKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
-    const grid = event.currentTarget;
     const target = event.target as HTMLElement;
-    if (event.defaultPrevented || event.altKey || !grid.contains(target)) return;
-    const id = target.closest("tr")?.dataset.record;
-    const onRow = target.matches("tr");
-
-    if (event.ctrlKey || event.metaKey) {
-      if (event.key.toLowerCase() !== "a") return;
-      event.preventDefault();
-      selectPage(true);
+    if (event.altKey || event.ctrlKey || event.metaKey || !event.currentTarget.contains(target))
       return;
-    }
-    if (event.key === "Escape" && selection.size > 0) {
-      event.preventDefault();
-      select(new Set());
-      return;
-    }
-    if (onRow && id && event.key === " ") {
-      event.preventDefault();
-      if (event.shiftKey) extendFromLast(id);
-      else toggle(id);
-      return;
-    }
-    if (onRow && event.key === "Enter") {
+    if (event.key === "Enter" && target.matches("tbody tr")) {
       event.preventDefault();
       target.querySelector<HTMLElement>("[data-details]")?.click();
-      return;
-    }
-    if (!keysHandled.has(event.key)) return;
-    event.preventDefault();
-
-    if (event.key === "PageDown" || event.key === "PageUp") {
+    } else if (event.key === "PageDown" || event.key === "PageUp") {
+      event.preventDefault();
       const next = page + (event.key === "PageDown" ? 1 : -1);
-      if (next < 0 || next >= pageCount) return;
-      flushSync(() => turnTo(next));
-      focusFirstRow(grid);
-      return;
+      if (next >= 0 && next < pageCount) turnTo(next);
     }
-
-    const destination = gridTarget(event);
-    const destinationId = destination?.closest("tr")?.dataset.record;
-    const vertical = event.key === "ArrowDown" || event.key === "ArrowUp";
-    if (event.shiftKey && vertical && id && destinationId) extendTo(destinationId, id);
-    else extension.current = null;
-    destination?.focus();
   };
 
   return (
     <>
-      <TableSelectionBar className="gap-y-1 justify-self-end max-md:col-span-full max-md:w-full">
-        {selection.size > 0 && (
+      <TableSelectionBar
+        className="gap-y-1 justify-self-end max-md:col-span-full max-md:w-full"
+        actions={
           <>
-            <bdi className="me-1">{plural(selection.size)} selected</bdi>
-            <Button size="sm" variant="primary" onClick={request}>
-              Request
-            </Button>
-            {everyShown && selection.size < records.length && (
+            {selection.length > 0 && (
+              <>
+                <Button size="sm" variant="primary" onClick={request}>
+                  Request
+                </Button>
+                {everyShown && selection.length < records.length && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      focusGrid();
+                      select(records.map(({ reference }) => reference));
+                    }}
+                  >
+                    Select all {records.length}
+                  </Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={clear}>
+                  Clear
+                </Button>
+              </>
+            )}
+            {notice && (
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={() => {
-                  focusStop(table.current);
-                  select(new Set(records.map(({ reference }) => reference)));
+                  focusGrid();
+                  onRequestedChange(notice.before);
+                  setNotice(null);
                 }}
               >
-                Select all {records.length}
+                Undo
               </Button>
             )}
-            <Button size="sm" variant="ghost" onClick={clear}>
-              Clear
-            </Button>
           </>
-        )}
-        {notice && (
-          <>
-            <bdi className="me-1">{notice.text}</bdi>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                focusStop(table.current);
-                onRequestedChange(notice.before);
-                setNotice(null);
-              }}
-            >
-              Undo
-            </Button>
-          </>
-        )}
+        }
+      >
+        {selection.length > 0 && <bdi className="me-1">{plural(selection.length)} selected</bdi>}
+        {notice && <bdi className="me-1">{notice.text}</bdi>}
       </TableSelectionBar>
 
       <div className="[container-type:size] col-span-full min-h-48 self-stretch [--pc-table-max-height:100cqh]">
@@ -337,25 +263,21 @@ export function RecordTable({
           ref={table}
           role="grid"
           aria-labelledby={labelledBy}
-          aria-multiselectable
+          selected={selection}
+          onSelectedChange={select}
           aria-busy={busy || undefined}
           aria-rowcount={busy ? -1 : records.length + 1}
           density="compact"
           className="min-w-[42rem] [--pc-table-cell-py:0.25rem]"
           onKeyDown={onGridKeyDown}
-          onFocus={(event) => {
-            if (event.currentTarget.contains(event.target))
-              setStop(event.currentTarget, event.target);
-          }}
         >
           <TableHeader>
             <TableRow aria-rowindex={1}>
               <TableHead className="w-0">
                 <Checkbox
                   aria-label="Select all records on this page"
-                  tabIndex={-1}
                   checked={everyShown}
-                  indeterminate={!everyShown && shownIds.some((id) => selection.has(id))}
+                  indeterminate={!everyShown && shownIds.some((id) => selection.includes(id))}
                   onChange={(event) => selectPage(event.target.checked)}
                 />
               </TableHead>
@@ -370,7 +292,6 @@ export function RecordTable({
                     aria-sort={current ? (sort.descending ? "descending" : "ascending") : undefined}
                   >
                     <TableSortButton
-                      tabIndex={-1}
                       aria-description={`Sort ${next}`}
                       onClick={() => {
                         setSort({ key, descending: next === "descending" });
@@ -399,23 +320,12 @@ export function RecordTable({
               return (
                 <TableRow
                   key={id}
-                  tabIndex={-1}
-                  data-record={id}
-                  selected={selection.has(id)}
+                  value={id}
                   aria-rowindex={start + index + 2}
                   aria-labelledby={`${cell("reference")} ${cell("title")}`}
                 >
                   <TableCell>
-                    <Checkbox
-                      aria-label={`Select ${id}`}
-                      tabIndex={-1}
-                      checked={selection.has(id)}
-                      onChange={({ nativeEvent }) => {
-                        if (nativeEvent instanceof MouseEvent && nativeEvent.shiftKey)
-                          extendFromLast(id);
-                        else toggle(id);
-                      }}
-                    />
+                    <TableRowCheckbox aria-label={`Select ${id}`} />
                   </TableCell>
                   <TableCell id={cell("reference")} className="whitespace-nowrap tabular-nums">
                     <bdi>{id}</bdi>

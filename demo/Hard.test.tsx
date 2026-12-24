@@ -180,10 +180,16 @@ it("requests the open records of a selection, leaves out restricted ones, and un
 
   await user.keyboard("{Control>}a{/Control}");
   await user.click(screen.getByRole("button", { name: "Select all 148" }));
-  expect(screen.getByText("148 records selected")).toBeInTheDocument();
+  expect(
+    screen.getByText("148 records selected", { selector: "[role=status] *" }),
+  ).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Request" }));
 
-  expect(screen.getByText("134 records requested, 14 restricted, left out")).toBeInTheDocument();
+  expect(
+    screen.getByText("134 records requested, 14 restricted, left out", {
+      selector: "[role=status] *",
+    }),
+  ).toBeInTheDocument();
   expect(row(/^SH\/1\/2\/1\/001/)).toHaveFocus();
   expect(within(row(/^SH\/1\/2\/1\/001/)).getByText("Requested")).toBeInTheDocument();
   expect(within(row(/^SH\/1\/2\/1\/005/)).getByText("Restricted")).toBeInTheDocument();
