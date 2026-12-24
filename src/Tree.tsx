@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Badge } from "./Badge";
 import { hasContent, selectedMark } from "./buttonParts";
 import { cx } from "./cx";
-import { isRtl } from "./direction";
+import { inlineArrows } from "./direction";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 
@@ -211,9 +211,7 @@ export function TreeItem({
         }
         const items = [...tree.querySelectorAll<HTMLElement>(visible)];
         const index = items.indexOf(item);
-        const [closeKey, openKey] = isRtl(item)
-          ? ["ArrowRight", "ArrowLeft"]
-          : ["ArrowLeft", "ArrowRight"];
+        const [closeKey, openKey] = inlineArrows(item);
         let target: HTMLElement | null | undefined;
         if (event.key === "ArrowDown") target = items[index + 1];
         else if (event.key === "ArrowUp") target = items[index - 1];
@@ -254,7 +252,7 @@ export function TreeItem({
           aria-hidden="true"
           className={cx(
             "flex size-4 shrink-0 items-center justify-center transition-transform motion-reduce:transition-none",
-            open && "rotate-90 rtl:-rotate-90",
+            open && "rotate-90 [&:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*)]:-rotate-90",
           )}
         >
           {branch && (
@@ -263,7 +261,7 @@ export function TreeItem({
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"
-              className="size-3 rtl:-scale-x-100"
+              className="size-3 [&:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*)]:-scale-x-100"
             >
               <path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

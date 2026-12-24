@@ -2,7 +2,7 @@ import { useMergeRefs } from "@floating-ui/react";
 import { useLayoutEffect, useRef } from "react";
 import type { ComponentPropsWithRef } from "react";
 import { cx } from "./cx";
-import { isRtl } from "./direction";
+import { inlineArrows } from "./direction";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 
@@ -16,12 +16,6 @@ const editable =
   'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=image], [type=hidden])';
 
 const focusable = `:is(button, a[href], input, select, textarea, [tabindex]):not([aria-hidden="true"], [data-floating-ui-focus-guard], [hidden], :scope [hidden] *, :scope [data-pc-field] *, :scope [role=tablist] *, input[type=hidden], ${editable})`;
-
-const keys = {
-  horizontal: { previous: "ArrowLeft", next: "ArrowRight" },
-  rtl: { previous: "ArrowRight", next: "ArrowLeft" },
-  vertical: { previous: "ArrowUp", next: "ArrowDown" },
-};
 
 export function Toolbar({
   orientation = "horizontal",
@@ -79,11 +73,11 @@ export function Toolbar({
         const list = items();
         const index = list.indexOf(event.target as HTMLElement);
         if (index < 0) return;
-        const flipped = orientation === "horizontal" && isRtl(event.currentTarget);
-        const arrows = keys[flipped ? "rtl" : orientation];
+        const [previousKey, nextKey] =
+          orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : inlineArrows(event.currentTarget);
         const next = {
-          [arrows.previous]: (index - 1 + list.length) % list.length,
-          [arrows.next]: (index + 1) % list.length,
+          [previousKey]: (index - 1 + list.length) % list.length,
+          [nextKey]: (index + 1) % list.length,
           Home: 0,
           End: list.length - 1,
         }[event.key];

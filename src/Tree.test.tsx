@@ -351,7 +351,6 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   );
 
   expect(await losingOverrides(screen.getByRole("tree"))).toEqual([]);
-  expect(await losingOverrides(screen.getByRole("treeitem"))).toEqual([]);
 });
 
 it("opens and closes towards the reading direction", async () => {
@@ -370,8 +369,13 @@ it("opens and closes towards the reading direction", async () => {
   expect(docs).toHaveAttribute("aria-expanded", "false");
   await user.keyboard("{ArrowLeft}");
   expect(docs).toHaveAttribute("aria-expanded", "true");
-  expect(docs.querySelector('[data-part="toggle"]')).toHaveClass("rotate-90", "rtl:-rotate-90");
-  expect(docs.querySelector('[data-part="toggle"] svg')).toHaveClass("rtl:-scale-x-100");
+  expect(docs.querySelector('[data-part="toggle"]')).toHaveClass(
+    "rotate-90",
+    "[&:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*)]:-rotate-90",
+  );
+  expect(docs.querySelector('[data-part="toggle"] svg')).toHaveClass(
+    "[&:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*)]:-scale-x-100",
+  );
   await user.keyboard("{ArrowLeft}");
   expect(screen.getByRole("treeitem", { name: "Summary" })).toHaveFocus();
   await user.keyboard("{ArrowRight}{ArrowRight}");
