@@ -23,7 +23,7 @@ export function Table({
           {...props}
           data-pc-density={density}
           data-pc-striped={striped || undefined}
-          className={cx("w-full border-separate border-spacing-0 text-pc-body", className)}
+          className={cx("pc-table border-separate border-spacing-0", className)}
         />
       </div>
     </div>
@@ -80,7 +80,7 @@ export function TableHead({ align = "start", sticky, className, ...props }: Tabl
       scope="col"
       {...props}
       className={cx(
-        "sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface px-3 py-(--pc-table-head-py) text-pc-label font-medium text-pc-fg-muted [&>label]:align-top",
+        "pc-table-head top-0 z-10 border-b border-pc-fg/10 bg-pc-surface font-medium text-pc-fg-muted [&>label]:align-top",
         aligns[align],
         sticky && stickyEnd,
         className,
@@ -96,7 +96,7 @@ export function TableCell({ align = "start", sticky, className, ...props }: Tabl
     <td
       {...props}
       className={cx(
-        "border-t border-pc-fg/10 px-3 py-(--pc-table-cell-py) [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
+        "pc-table-cell border-t border-pc-fg/10 [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
         aligns[align],
         sticky && `${stickyEnd} bg-(--pc-row-fill,var(--color-pc-surface))`,
         className,
@@ -107,10 +107,7 @@ export function TableCell({ align = "start", sticky, className, ...props }: Tabl
 
 export function TableCaption({ className, ...props }: ComponentPropsWithRef<"caption">) {
   return (
-    <caption
-      {...props}
-      className={cx("px-3 py-2 text-start text-pc-label text-pc-fg-muted", className)}
-    />
+    <caption {...props} className={cx("pc-table-caption text-start text-pc-fg-muted", className)} />
   );
 }
 
@@ -124,7 +121,7 @@ export function TableSortButton({
       type="button"
       {...props}
       className={cx(
-        "inline-flex items-center gap-1 rounded-pc-sm align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse",
+        "pc-table-sort items-center align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse",
         className,
       )}
     >
@@ -149,7 +146,7 @@ export function TableSelectionBar({ className, ...props }: ComponentPropsWithRef
       {...props}
       role="status"
       className={cx(
-        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-pc-lg text-pc-body text-pc-fg not-empty:border not-empty:border-pc-fg/10 not-empty:bg-pc-inset not-empty:px-3 not-empty:py-1.5 not-empty:shadow-pc-well",
+        "pc-table-selection-bar flex-wrap items-center text-pc-fg not-empty:border not-empty:border-pc-fg/10 not-empty:bg-pc-inset not-empty:shadow-pc-well",
         className,
       )}
     />
@@ -164,7 +161,7 @@ export function TableState({ error, className, ...props }: TableStateProps) {
       {...props}
       role={error ? "alert" : "status"}
       className={cx(
-        "px-3 py-6 text-center text-pc-body",
+        "pc-table-state text-center",
         error ? "text-pc-danger" : "text-pc-fg-muted",
         className,
       )}

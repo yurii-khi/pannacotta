@@ -465,3 +465,49 @@
   padding-block: calc(var(--spacing) * 2);
   @apply text-pc-body;
 }
+
+@utility pc-table {
+  display: table;
+  width: 100%;
+  @apply text-pc-body;
+}
+
+@utility pc-table-head {
+  position: sticky;
+  padding: var(--pc-table-head-py) calc(var(--spacing) * 3);
+  @apply text-pc-label;
+}
+
+@utility pc-table-cell {
+  display: table-cell;
+  padding: var(--pc-table-cell-py) calc(var(--spacing) * 3);
+}
+
+@utility pc-table-caption {
+  display: table-caption;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  @apply text-pc-label;
+}
+
+@utility pc-table-sort {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1);
+  border-radius: var(--radius-pc-sm);
+}
+
+@utility pc-table-state {
+  display: block;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 3);
+  @apply text-pc-body;
+}
+
+@utility pc-table-selection-bar {
+  display: flex;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  border-radius: var(--radius-pc-lg);
+  @apply text-pc-body;
+
+  &:where(:not(:empty)) {
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  }
+}
