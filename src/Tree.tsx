@@ -56,6 +56,7 @@ type TreeState = {
   isOpen: (value: string) => boolean;
   setOpen: (value: string, open: boolean) => void;
   focused: (item: HTMLElement) => void;
+  blurred: () => void;
 };
 
 const TreeContext = createContext<TreeState | null>(null);
@@ -82,14 +83,24 @@ export function Tree({
   const open = expanded ?? ownExpanded;
   const list = useRef<HTMLUListElement>(null);
   const active = useRef<HTMLElement | null>(null);
+  const hasFocus = useRef(false);
+  const order = useRef<HTMLElement[]>([]);
   const listRef = useMergeRefs([list, ref]);
 
   const rove = () => {
     const node = list.current;
     if (!node) return;
     const items = [...node.querySelectorAll<HTMLElement>(visible)];
-    const starts = [active.current, node.querySelector<HTMLElement>('[aria-selected="true"]')];
-    const hadFocus = document.activeElement === active.current;
+    const hadFocus = hasFocus.current;
+    const earlier = order.current.slice(0, order.current.indexOf(active.current as HTMLElement));
+    const before = items.indexOf(earlier.findLast((item) => items.includes(item)) as HTMLElement);
+    const removed = hadFocus && active.current?.isConnected === false;
+    const neighbour = removed ? (items[before + 1] ?? items[before]) : null;
+    order.current = items;
+    const starts = [
+      neighbour ?? active.current,
+      node.querySelector<HTMLElement>('[aria-selected="true"]'),
+    ];
     let stop: HTMLElement | null = null;
     for (const start of starts) {
       for (let item = start; item && !stop; item = parentItem(item)) {
@@ -134,7 +145,11 @@ export function Tree({
     },
     focused: (item) => {
       active.current = item;
+      hasFocus.current = true;
       rove();
+    },
+    blurred: () => {
+      hasFocus.current = false;
     },
   };
 
@@ -154,6 +169,7 @@ export function TreeItem({
   className,
   onClick,
   onFocus,
+  onBlur,
   onKeyDown,
   ...props
 }: TreeItemProps) {
@@ -181,6 +197,10 @@ export function TreeItem({
       onFocus={(event) => {
         onFocus?.(event);
         if (event.target === event.currentTarget) state.focused(event.currentTarget);
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        if (event.target === event.currentTarget) state.blurred();
       }}
       onClick={(event) => {
         onClick?.(event);
