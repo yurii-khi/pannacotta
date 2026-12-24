@@ -329,3 +329,16 @@
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
   border-radius: var(--radius-pc-lg);
 }
+
+@utility pc-badge {
+  display: inline-flex;
+  min-width: calc(var(--spacing) * 5);
+  padding-inline: calc(var(--spacing) * 1.5);
+  border-radius: calc(infinity* 1px);
+  @apply text-pc-label;
+}
+
+@utility pc-badge-tone {
+  display: inline-flex;
+  padding-inline: calc(var(--spacing) * 2);
+}

@@ -20,10 +20,10 @@ export function Badge({ tone, className, ...props }: BadgeProps) {
     <span
       {...props}
       className={cx(
-        "inline-flex min-w-5 shrink-0 items-center justify-center rounded-full text-pc-label whitespace-nowrap tabular-nums forced-color-adjust-auto forced-colors:border",
+        "pc-badge shrink-0 items-center justify-center whitespace-nowrap tabular-nums forced-color-adjust-auto forced-colors:border",
         tone
-          ? `px-2 font-medium shadow-pc-filled ${tones[tone]}`
-          : "bg-pc-inset px-1.5 text-pc-fg-muted shadow-pc-raised",
+          ? `pc-badge-tone font-medium shadow-pc-filled ${tones[tone]}`
+          : "bg-pc-inset text-pc-fg-muted shadow-pc-raised",
         className,
       )}
     />
