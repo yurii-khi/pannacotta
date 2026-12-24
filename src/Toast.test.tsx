@@ -354,6 +354,24 @@ describe("while a modal is open", () => {
     expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
   });
 
+  it("leaves a modal before it closes, so its toasts don't enter again, but not for a popover in it", () => {
+    const onBeforeToggle = vi.fn();
+    render(
+      <ToastProvider>
+        <Dialog open onOpenChange={() => {}} onBeforeToggle={onBeforeToggle} aria-label="Confirm">
+          <div popover="auto">Options</div>
+        </Dialog>
+      </ToastProvider>,
+    );
+    const closing = () => Object.assign(new Event("beforetoggle"), { newState: "closed" });
+
+    fireEvent(screen.getByText("Options"), closing());
+    expect(modal("Confirm")).toContainElement(region());
+    fireEvent(modal("Confirm"), closing());
+    expect(onBeforeToggle).toHaveBeenCalled();
+    expect(region().closest("dialog")).toBeNull();
+  });
+
   it("resumes one that lost focus without a word when its modal went away", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { rerender } = render(<Page confirm />);

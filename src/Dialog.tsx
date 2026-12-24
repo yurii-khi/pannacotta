@@ -38,6 +38,7 @@ function Modal({
   children,
   className,
   ref,
+  onBeforeToggle,
   onClose,
   ...props
 }: ModalProps & { description?: ReactNode }) {
@@ -67,6 +68,11 @@ function Modal({
       ref={dialogRef}
       aria-labelledby={props["aria-labelledby"] ?? titleId}
       aria-describedby={joinIds(descriptionId, props["aria-describedby"])}
+      onBeforeToggle={(event) => {
+        onBeforeToggle?.(event);
+        if (event.target === event.currentTarget && event.newState === "closed")
+          closeModal(event.currentTarget);
+      }}
       onClose={(event) => {
         if (event.target !== event.currentTarget) return;
         onClose?.(event);
