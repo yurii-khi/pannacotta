@@ -168,16 +168,25 @@ export function TableSortButton({
   );
 }
 
-export function TableSelectionBar({ className, ...props }: ComponentPropsWithRef<"div">) {
+export type TableSelectionBarProps = ComponentPropsWithRef<"div"> & { actions?: ReactNode };
+
+export function TableSelectionBar({
+  actions,
+  className,
+  children,
+  ...props
+}: TableSelectionBarProps) {
   return (
     <div
       {...props}
-      role="status"
       className={cx(
-        "pc-table-selection-bar flex-wrap items-center text-pc-fg not-empty:border not-empty:border-pc-fg/10 not-empty:bg-pc-inset not-empty:shadow-pc-well",
+        "pc-table-selection-bar flex-wrap items-center text-pc-fg has-[>:not(:empty)]:border has-[>:not(:empty)]:border-pc-fg/10 has-[>:not(:empty)]:bg-pc-inset has-[>:not(:empty)]:shadow-pc-well",
         className,
       )}
-    />
+    >
+      <div role="status">{children}</div>
+      {actions}
+    </div>
   );
 }
 

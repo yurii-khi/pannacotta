@@ -544,7 +544,7 @@
   border-radius: var(--radius-pc-lg);
   @apply text-pc-body;
 
-  &:where(:not(:empty)) {
+  &:where(:has(> :not(:empty))) {
     padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
   }
 }

@@ -448,45 +448,36 @@ it("top-aligns a cell's checkbox and a header's sort button so neither grows the
   }
 });
 
-it("announces the selection in a status bar that collapses while empty", async () => {
+it("announces the selection, without its actions, from a bar that collapses while empty", async () => {
   const ref = createRef<HTMLDivElement>();
-  const { rerender } = render(
-    <TableSelectionBar ref={ref} data-track="bar" role="presentation" className="mb-2" />,
-  );
-  const bar = screen.getByRole("status");
+  const { rerender } = render(<TableSelectionBar ref={ref} data-track="bar" className="mb-2" />);
+  const bar = ref.current as HTMLDivElement;
+  const status = screen.getByRole("status");
 
-  expect(ref.current).toBe(bar);
-  expect(bar).toBeEmptyDOMElement();
+  expect(status.parentElement).toBe(bar);
   expect(bar).toHaveAttribute("data-track", "bar");
   expect(bar).toHaveClass(
     "mb-2",
     "pc-table-selection-bar",
-    "not-empty:bg-pc-inset",
-    "not-empty:border",
-    "not-empty:border-pc-fg/10",
-    "not-empty:shadow-pc-well",
+    "has-[>:not(:empty)]:bg-pc-inset",
+    "has-[>:not(:empty)]:border",
+    "has-[>:not(:empty)]:border-pc-fg/10",
+    "has-[>:not(:empty)]:shadow-pc-well",
   );
-  expect(
-    bar.className.split(" ").filter((name) => !name.startsWith("not-empty:")),
-  ).not.toContainEqual(expect.stringMatching(/^(p[xy]?|border|bg)-/));
-  const css = await rules(bar.className.split(" "));
-  expect(css).toContain("&:where(:not(:empty)) { padding: calc(var(--spacing) * 1.5) calc(");
-  expect(css).toContain(
-    ".not-empty\\:bg-pc-inset:not(:empty) { background-color: var(--color-pc-inset); }",
-  );
-  expect(css).toContain(
-    ".not-empty\\:border:not(:empty) { border-style: var(--tw-border-style); border-width: 1px; }",
+  expect(bar.matches(":has(>:not(:empty))")).toBe(false);
+  expect(await rules(["pc-table-selection-bar"])).toContain(
+    "&:where(:has(> :not(:empty))) { padding: calc(var(--spacing) * 1.5) calc(",
   );
 
   rerender(
-    <TableSelectionBar ref={ref}>
+    <TableSelectionBar ref={ref} actions={<button type="button">Select all 24 orders</button>}>
       All 10 orders on this page are selected.
-      <button type="button">Select all 24 orders</button>
     </TableSelectionBar>,
   );
-  expect(screen.getByRole("status")).toBe(bar);
-  expect(bar).toHaveTextContent("All 10 orders on this page are selected.");
-  expect(within(bar).getByRole("button", { name: "Select all 24 orders" })).toBeInTheDocument();
+  expect(screen.getByRole("status")).toBe(status);
+  expect(status).toHaveTextContent(/^All 10 orders on this page are selected\.$/);
+  expect(bar).toContainElement(screen.getByRole("button", { name: "Select all 24 orders" }));
+  expect(bar.matches(":has(>:not(:empty))")).toBe(true);
 });
 
 it("gives links and buttons in a selected row system colours when the system forces colours", async () => {
@@ -624,7 +615,7 @@ it("draws skeleton rows hidden from assistive tech, pulsing only when motion is 
 it("gives way to a consumer's size, spacing, radius and text classes", async () => {
   render(
     <>
-      <TableSelectionBar>All selected</TableSelectionBar>
+      <TableSelectionBar data-testid="bar">All selected</TableSelectionBar>
       <TableState error>Failed</TableState>
       <Table>
         <TableCaption>Orders</TableCaption>
@@ -644,7 +635,7 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
     </>,
   );
 
-  expect(await losingOverrides(screen.getByRole("status"))).toEqual([]);
+  expect(await losingOverrides(screen.getByTestId("bar"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("alert"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("table"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("caption"))).toEqual([]);

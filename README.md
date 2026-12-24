@@ -230,9 +230,10 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
 - **Selection column**: a Checkbox in a TableHead and one in each row's first TableCell, each with its own
   `aria-label`; the header one takes `indeterminate` while only some rows are checked. Pass `selected` to the rows it
   checks. A checkbox or sort button in a cell adds no height to the row.
-- **TableSelectionBar**: a `status` region beside the Table for the "select all" step: once a page is fully selected,
-  put its message and a "Select all" or "Clear selection" Button inside. Keep it mounted so the change is announced;
-  it collapses while empty, so move focus out of it, for example to the header checkbox, before clearing it.
+- **TableSelectionBar**: a bar beside the Table for the "select all" step: once a page is fully selected, put its
+  message inside, a `status` region, and a "Select all" or "Clear selection" Button in `actions`. Keep it mounted so
+  the change is announced; it collapses while empty, so move focus out of it, for example to the header checkbox,
+  before clearing it.
 - **TableState**: one line saying what the table holds: a `status` for an empty or loading table, an `alert` with
   `error`; keep it mounted and change its text so the change is announced. Put it beside the Table, or across the body in a **TableStateRow** (`colSpan`, the visible column count).
   **TableSkeletonRows** draws `rows` × `columns` placeholder rows, hidden from assistive tech, that pulse only when
