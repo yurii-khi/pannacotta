@@ -48,7 +48,7 @@ function PopoverPanel({
     if (controlledOpen === undefined) setUncontrolledOpen(next);
     onOpenChange?.(next);
   };
-  const { setReference, setFloating, floatingStyles, context, dark, nodeId, portalRoot } =
+  const { setReference, setFloating, floatingStyles, context, dark, dir, nodeId, portalRoot } =
     useFloatingPanel(open, setOpen, placement, 8);
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useClick(context),
@@ -71,6 +71,7 @@ function PopoverPanel({
             <div
               {...getFloatingProps()}
               ref={setFloating}
+              dir={dir}
               aria-label={label}
               aria-labelledby={labelledBy}
               style={floatingStyles}

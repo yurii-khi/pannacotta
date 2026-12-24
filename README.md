@@ -196,42 +196,44 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   content inside it the `pc-nested` utility for the concentric radius, the card's radius minus its padding.
 - **StatCard**: a Card that shows a quiet `label`, a large light `value`, an optional `trend` Badge in a signal `tone`
   (`info`, `success`, `warning`, `danger`; put the sign or direction in the text, as colour alone does not carry it)
-  aligned opposite the label so rows stay even, and an optional `footer`, such as a link. It is a group named by its
-  label.
+  aligned opposite the label so rows stay even, and an optional `footer`, such as a link. A `value` too wide for the card shrinks, down to the
+  title size, before it breaks. It is a group named by its label.
 - **Tree**: a tree view named by `aria-label` or `aria-labelledby`. Selection is `defaultSelected`, or `selected` with
   `onSelectedChange`, and expansion `defaultExpanded`, or `expanded` with `onExpandedChange` (the values of the open
   items). Each **TreeItem** has a `value`, a `label`, an optional `icon` and `count`, and child TreeItems; it is named
   by its label and count. The tree is one tab stop, on the last focused item, else the selected one, else the first; a
-  hidden one passes the stop to its nearest shown ancestor. Up and down move between the shown items, right opens an
+  hidden one passes the stop, and focus, to its nearest shown ancestor, and a removed one to the next item of its
+  branch, else the one before. Up and down move between the shown items, right opens an
   item or moves into it, left closes it or moves to its parent (swapped in right-to-left text), Home and End jump to
   the ends, and a typed letter jumps to the next item starting with it. Enter, Space or a click on the row selects;
   focus alone does not, and a click on the chevron only opens or closes. Closed children stay mounted but `hidden`.
 - **Table**: a `<table>` in a pane that scrolls both ways, so the header stays put while the rows scroll under it. Its
   ref and props go to the `<table>`; a **TableCaption** names it. Bound the pane's height with `--pc-table-max-height`
-  (`none`) on the Table's parent or above. `density="compact"` tightens the rows, whose vertical padding is
-  `--pc-table-cell-py` (0.625rem, compact 0.25rem; a class on the Table overrides both); the header keeps
-  `--pc-table-head-py` (0.625rem) in both densities, and `striped` shades every other body row. **TableHeader**,
-  **TableBody** and **TableFooter** are its row groups and **TableRow** its rows: a body row lights on hover, and
-  `selected` gives a row the raised look and `aria-selected`, which screen readers hear only with `role="grid"` on the
-  Table, so in a plain table let a Checkbox in the row say it; a row with `tabIndex` shows a focus ring inside its
-  edge. **TableHead** is a sticky column header (`scope="col"`), or with `scope="row"` a row header that looks like a
-  cell and follows its row's colour, and **TableCell** a cell; both take `align` (`start`, `center`, or `end`, which
-  also sets tabular figures for numbers). `sticky="end"` on a column's TableHead and TableCells pins it to the inline
-  end (the right, or the left in right-to-left text), on a surface that follows the row's hover, stripe and selection,
-  so a trailing actions column stays in view while the rest scrolls under it; the pinned cell covers the stretch of a
-  focused row's ring that runs under it. While the pane scrolls and holds nothing else to focus, the table is a tab
-  stop, so the arrow keys can scroll it. The parts carry no data logic, so they render plain arrays and the output of
-  a headless table library alike.
-- **TableSortButton**: the button inside a sortable column's TableHead. Set `aria-sort` (`ascending` or
-  `descending`) on the TableHead and the button shows the matching arrow, before the label when the column is
-  end-aligned; it handles no state, so two-state or three-state sorting is your `onClick`. The column keeps its label
+  (`none`) on the Table's parent or above, or pass `fill` to take a parent's height, as in a window that fills the
+  screen. `density="compact"` tightens the rows, whose vertical padding is `--pc-table-cell-py` (0.625rem, compact
+  0.25rem; a class on the Table overrides both); the header keeps `--pc-table-head-py` (0.625rem) in both densities,
+  and `striped` shades every other body row. **TableHeader**, **TableBody** and **TableFooter** are its row groups and
+  **TableRow** its rows: a body row lights on hover, and `selected` gives a row a tint of the primary colour and
+  `aria-selected`, which screen readers hear only with `role="grid"` on the Table, so in a plain table let a Checkbox
+  in the row say it; a row with `tabIndex` shows a focus ring inside its edge. **TableHead** is a sticky column header
+  (`scope="col"`), or with `scope="row"` a row header that looks like a cell and follows its row's colour, and
+  **TableCell** a cell; both take `align` (`start`, `center`, `end`, or `number`, which lines figures up on their last
+  digit, on the right in right-to-left text too). `sticky="end"` on a column's TableHead and TableCells pins it to the
+  inline end (the right, or the left in right-to-left text), on a surface that follows the row's hover, stripe and
+  selection, so a trailing actions column stays in view while the rest scrolls under it. While the pane scrolls and
+  holds nothing else to focus, the table is a tab stop, so the arrow keys can scroll it. The parts carry no data
+  logic, so they render plain arrays and the output of a headless table library alike.
+- **TableSortButton**: the button inside a sortable column's TableHead. Set `aria-sort` (`ascending` or `descending`)
+  on the TableHead and the button shows the matching arrow, before the label when the column is aligned to its end or
+  as numbers; it handles no state, so two-state or three-state sorting is your `onClick`. The column keeps its label
   as its name; put a hint for the next step, such as "Sort ascending", in `aria-description`.
 - **Selection column**: a Checkbox in a TableHead and one in each row's first TableCell, each with its own
   `aria-label`; the header one takes `indeterminate` while only some rows are checked. Pass `selected` to the rows it
   checks. A checkbox or sort button in a cell adds no height to the row.
-- **TableSelectionBar**: a `status` region beside the Table for the "select all" step: once a page is fully selected,
-  put its message and a "Select all" or "Clear selection" Button inside. Keep it mounted so the change is announced;
-  it collapses while empty, so move focus out of it, for example to the header checkbox, before clearing it.
+- **TableSelectionBar**: a bar beside the Table for the "select all" step: once a page is fully selected, put its
+  message inside, a `status` region, and a "Select all" or "Clear selection" Button in `actions`. Keep it mounted so
+  the change is announced; it collapses while empty, so move focus out of it, for example to the header checkbox,
+  before clearing it.
 - **TableState**: one line saying what the table holds: a `status` for an empty or loading table, an `alert` with
   `error`; keep it mounted and change its text so the change is announced. Put it beside the Table, or across the body in a **TableStateRow** (`colSpan`, the visible column count).
   **TableSkeletonRows** draws `rows` × `columns` placeholder rows, hidden from assistive tech, that pulse only when
@@ -261,24 +263,25 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   disc shows. `danger` toasts go to an `alert` live region and the rest to a `status` one, so the two groups stack
   apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while the pointer or focus is on the toasts,
   and enters with a short animation that reduced motion turns off. Closing one from the keyboard moves focus to the
-  next toast, or back to where it was before the toasts. While a Dialog or Drawer is open the region moves into the
-  topmost one, so toasts stay visible and usable, and take its theme; a transform or filter on that Dialog or Drawer
-  keeps them inside its box.
+  next toast, or back to where it was before the toasts; closing one with the mouse gives it straight back. While a
+  Dialog or Drawer is open the region moves into the topmost one, so toasts stay visible and usable, and take its
+  theme; a transform or filter on that Dialog or Drawer keeps them inside its box.
 - **SegmentedControl**: a pill of choices in a `role="group"` named by `aria-label` or `aria-labelledby`. Each
   **Segment** is a button, or a link with `href` or through `render` (as on NavItem). `selected` sets `aria-pressed` on
   a button (`"false"` on the rest) and `aria-current="page"` on a link, and the raised look follows; you keep which one
-  is selected. Each segment is its own tab stop. Link segments that differ only in search params meet the same router
+  is selected. Each segment is its own tab stop. It wraps where its container is too narrow for one line. Link segments that differ only in search params meet the same router
   matching as TabNav: tune the router's rule until it marks only the current one.
 - **Dialog**: a modal on the native `<dialog>`, shown while `open` is true; `title` names it from a heading, or it
-  needs an `aria-label` or `aria-labelledby`, and `description` describes it. It moves focus inside on opening, keeps
-  the rest of the page inert behind a dimmed backdrop, and returns focus to where it was on closing. Escape, a click
-  on the backdrop (from Chrome 134, Firefox 141 and Safari 27.3; in Firefox and in Chrome before 154 a tap on the
-  backdrop also reaches what lies under it) and the close button (shown when you pass its `closeLabel`) close it and
-  call `onOpenChange(false)`; set `open` to false in return, since it closes either way. Setting `open` to false
-  closes it without the call. Closing it closes any dialog open inside it. Its ref and other props go to the
-  `<dialog>`. While its content scrolls and holds nothing to focus, it is a tab stop itself. Tooltips and Popovers
-  inside it render inside the dialog, so they stay usable, and Escape closes an open one before the dialog. The toasts
-  move into it while it is open.
+  needs an `aria-label` or `aria-labelledby`, and `description` describes it. `footer` holds your buttons at the end
+  of a strip that stays in view while the content scrolls; a submit button there names its form with `form`. It moves
+  focus inside on opening (past the close button, to the first field if one is in view), keeps the rest of the page
+  inert behind a dimmed backdrop, and returns focus to where it was on closing. Escape, a click on the backdrop (from
+  Chrome 134, Firefox 141 and Safari 27.3; in Firefox and in Chrome before 154 a tap on the backdrop also reaches what
+  lies under it) and the close button (shown when you pass its `closeLabel`) close it and call `onOpenChange(false)`;
+  set `open` to false in return, since it closes either way. Setting `open` to false closes it without the call.
+  Closing it closes any dialog open inside it. Its ref and other props go to the `<dialog>`. While its content scrolls
+  and holds nothing to focus, it is a tab stop itself. Tooltips and Popovers inside it render inside the dialog, so
+  they stay usable, and Escape closes an open one before the dialog. The toasts move into it while it is open.
 - **Drawer**: the same modal as a full-height panel at the `start` (default) or `end` edge, for a menu or sidebar on a
   small screen. It takes the same props, without `description`, and needs a `closeLabel`, so its close button is there
   wherever the backdrop does not close it.
@@ -324,9 +327,9 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   everything inside them.
 
 Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
-dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger: handlers, refs and
-`aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value wins. The two
-nest either way; `panelClassName` styles the floating panel.
+dark theme from their trigger's `.dark` ancestor and its reading direction. Their `ref` and other props go to the
+trigger: handlers, refs and `aria-describedby` compose with the trigger's own, and for other attributes the trigger's
+own value wins. The two nest either way; `panelClassName` styles the floating panel.
 
 Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, Toolbar surfaces, the IconRail's pill,
 tone discs, window dots and glass panels keep a one-pixel edge in the system colours, glass turns opaque, and a selected

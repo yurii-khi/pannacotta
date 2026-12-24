@@ -1,5 +1,5 @@
 import { useMergeRefs } from "@floating-ui/react";
-import { useId, useLayoutEffect, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
@@ -23,6 +23,7 @@ type ModalProps = Omit<
     open: boolean;
     onOpenChange: (open: boolean) => void;
     closeLabel?: string | undefined;
+    footer?: ReactNode;
     children: ReactNode;
   };
 
@@ -30,22 +31,34 @@ export type DialogProps = ModalProps & { description?: ReactNode };
 
 export type DrawerProps = ModalProps & { closeLabel: string; side?: "start" | "end" | undefined };
 
+const field = 'input:not([type="hidden"]), select, textarea';
+
+function focusFirst(body: HTMLElement, selector?: string) {
+  const first = firstTabStop(body, selector);
+  const fold = body.getBoundingClientRect().bottom;
+  if (first && first.getBoundingClientRect().top <= fold) first.focus();
+}
+
 function Modal({
+  fieldFirst = false,
   open,
   onOpenChange,
   title,
   description,
   closeLabel,
+  footer,
   children,
   className,
   ref,
   onBeforeToggle,
   onClose,
   ...props
-}: ModalProps & { description?: ReactNode }) {
+}: DialogProps & { fieldFirst?: boolean }) {
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const dialogRef = useMergeRefs([ref, setDialog]);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const { scroller, tabIndex } = useScroller();
+  const hasFooter = hasContent(footer);
   const id = useId();
   const titleId = hasContent(title) ? `${id}-title` : undefined;
   const descriptionId = hasContent(description) ? `${id}-description` : undefined;
@@ -60,11 +73,12 @@ function Modal({
     openModal(dialog, () => {
       const body = scroller.current;
       const start = document.activeElement;
-      if (body && (start === body || (body.contains(start) && isSkippedByTab(start))))
-        firstTabStop(body)?.focus();
+      if (!body) return;
+      if (start === body || (body.contains(start) && isSkippedByTab(start))) focusFirst(body);
+      if (fieldFirst && document.activeElement === closeButton.current) focusFirst(body, field);
     });
     return () => leaveModal(dialog);
-  }, [open, dialog, scroller]);
+  }, [open, dialog, scroller, fieldFirst]);
 
   useLayoutEffect(() => () => void (dialog && closeQuietly(dialog)), [dialog]);
 
@@ -97,7 +111,10 @@ function Modal({
         <div
           ref={scroller}
           tabIndex={tabIndex}
-          className="grid min-h-0 flex-1 content-start gap-3 overflow-auto rounded-[inherit] p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary"
+          className={cx(
+            "grid min-h-0 flex-1 content-start gap-3 overflow-auto p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary",
+            hasFooter ? "rounded-t-[inherit]" : "rounded-[inherit]",
+          )}
         >
           {(titleId || closeLabel) && (
             <div className="flex items-start gap-3">
@@ -108,6 +125,7 @@ function Modal({
               )}
               {closeLabel && (
                 <IconButton
+                  ref={closeButton}
                   label={closeLabel}
                   icon={<Close />}
                   size="sm"
@@ -124,13 +142,16 @@ function Modal({
           )}
           {children}
         </div>
+        {hasFooter && (
+          <div className="flex shrink-0 flex-wrap justify-end gap-2 p-4 pt-3">{footer}</div>
+        )}
       </PortalRoot>
     </dialog>
   );
 }
 
 export function Dialog({ className, ...props }: DialogProps) {
-  return <Modal {...props} className={cx("pc-dialog", className)} />;
+  return <Modal fieldFirst {...props} className={cx("pc-dialog", className)} />;
 }
 
 export function Drawer({ side = "start", className, ...props }: DrawerProps) {

@@ -187,3 +187,11 @@ it("dims and stops lighting up while aria-disabled, but not while loading", () =
     /(^|\s)enabled:not-aria-busy:(hover|active):/,
   );
 });
+
+it("moves a secondary button's hover towards the text colour, so it shows on any surface", () => {
+  render(<Button>Cancel</Button>);
+  const hover =
+    "enabled:not-aria-busy:not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--color-pc-raised)_95%,var(--color-pc-fg))]";
+
+  expect(screen.getByRole("button")).toHaveClass("bg-pc-raised", hover);
+});

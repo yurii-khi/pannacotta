@@ -648,3 +648,71 @@ it("has its live regions on the page before a toast raised on load arrives", () 
   render(app, { container, hydrate: true });
   expect(status).toHaveTextContent("Welcome back");
 });
+
+it("gives focus back to where a mouse click on a toast took it from", async () => {
+  const user = setup();
+  show({ title: "First", duration: Infinity, action: { label: "Undo" } });
+  show({ title: "Second", duration: 1000 });
+  const page = screen.getByRole("button", { name: "Page" });
+  page.focus();
+
+  await user.click(screen.getByRole("button", { name: "Undo" }));
+  expect(page).toHaveFocus();
+  fireEvent.pointerLeave(screen.getByRole("region"));
+  elapse(1000);
+  expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+});
+
+it("forgets where focus came from once it leaves the toasts", async () => {
+  const user = setup();
+  show({ title: "Draft saved", duration: Infinity });
+  const page = screen.getByRole("button", { name: "Page" });
+  await user.tab();
+  await user.tab();
+  await user.tab({ shift: true });
+  page.blur();
+
+  await user.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(page).not.toHaveFocus();
+});
+
+it("gives focus back past a popover it opened, from the keyboard and the mouse", async () => {
+  const user = setup();
+  const page = screen.getByRole("button", { name: "Page" });
+  const why = (
+    <Popover label="Reason" trigger={<button type="button">Why?</button>}>
+      <button type="button">Got it</button>
+    </Popover>
+  );
+  const openAndClose = async () => {
+    page.focus();
+    await user.tab();
+    await user.keyboard("{Enter}");
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Got it" })).toHaveFocus());
+    await user.keyboard("{Escape}");
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Why?" })).toHaveFocus());
+  };
+
+  show({ title: "Upload failed", description: why, duration: Infinity });
+  await openAndClose();
+  await user.tab();
+  await user.keyboard("{Enter}");
+  expect(page).toHaveFocus();
+
+  show({ title: "Upload failed", description: why, duration: Infinity });
+  await openAndClose();
+  await user.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(page).toHaveFocus();
+});
+
+it("gives focus back in a browser whose buttons take none from a click", async () => {
+  const user = setup();
+  show({ title: "Draft saved", duration: Infinity });
+  const page = screen.getByRole("button", { name: "Page" });
+  const dismiss = screen.getByRole("button", { name: "Dismiss" });
+  page.focus();
+  dismiss.addEventListener("click", () => dismiss.blur(), { capture: true });
+
+  await user.click(dismiss);
+  expect(page).toHaveFocus();
+});

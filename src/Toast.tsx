@@ -106,7 +106,7 @@ function ToastItem({
   dismissLabel: string;
   severityLabel: string | undefined;
   paused: boolean;
-  onDismiss: (item: HTMLElement) => void;
+  onDismiss: (item: HTMLElement, byKeyboard: boolean) => void;
 }) {
   const remaining = useRef(Math.min(duration, longestTimeout));
   const item = useRef<HTMLLIElement>(null);
@@ -122,7 +122,7 @@ function ToastItem({
   }, [id, duration, paused]);
 
   const dismiss = (event: MouseEvent<HTMLButtonElement>) => {
-    if (item.current && event.detail === 0) onDismiss(item.current);
+    if (item.current) onDismiss(item.current, event.detail === 0);
     toast.dismiss(id);
   };
 
@@ -217,6 +217,14 @@ export function ToastProvider({
     section.addEventListener("pointerenter", () => setHovered(true), { signal });
     section.addEventListener("pointerleave", () => setHovered(false), { signal });
     section.addEventListener(
+      "pointerdown",
+      () => {
+        const from = document.activeElement as HTMLElement | null;
+        if (!section.contains(from)) returnTo.current = from;
+      },
+      { signal },
+    );
+    section.addEventListener(
       "focusin",
       (event) => {
         const from = event.relatedTarget as HTMLElement | null;
@@ -227,7 +235,9 @@ export function ToastProvider({
     );
     section.addEventListener(
       "focusout",
-      (event) => setFocused(section.contains(event.relatedTarget as Node | null)),
+      (event) => {
+        setFocused(section.contains(event.relatedTarget as Node | null));
+      },
       { signal },
     );
     return () => controller.abort();
@@ -238,8 +248,13 @@ export function ToastProvider({
     if (current.length === 0) setHovered(false);
   }, [current]);
 
-  const handOff = (item: HTMLElement) => {
-    if (!item.contains(document.activeElement)) return;
+  const handOff = (item: HTMLElement, byKeyboard: boolean) => {
+    const focused = document.activeElement;
+    if (!byKeyboard && (focused === document.body || item.contains(focused))) {
+      returnTo.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (!item.contains(focused)) return;
     const buttons = [
       ...(region.current?.querySelectorAll<HTMLElement>("[data-toast-dismiss]") ?? []),
     ];

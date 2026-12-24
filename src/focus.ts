@@ -12,9 +12,10 @@ export function canFocus(element: HTMLElement) {
   );
 }
 
-export function firstTabStop(root: HTMLElement) {
+export function firstTabStop(root: HTMLElement, selector = "*") {
   const stops = `:is(${native}, [tabindex]:not(table)):not([tabindex^="-"])`;
-  for (const stop of root.querySelectorAll<HTMLElement>(stops)) if (canFocus(stop)) return stop;
+  for (const stop of root.querySelectorAll<HTMLElement>(stops))
+    if (stop.matches(selector) && canFocus(stop)) return stop;
   return null;
 }
 

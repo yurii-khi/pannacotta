@@ -461,27 +461,117 @@ it("closes the dialogs inside it, which would keep the page inert unseen", () =>
   expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
 });
 
-it("focuses its first control when the browser would focus its scrolling body", () => {
-  vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
-    this: HTMLDialogElement,
-  ) {
-    this.setAttribute("open", "");
-    const body = this.firstElementChild as HTMLElement;
-    body.tabIndex = -1;
-    body.focus();
-  });
-  render(
-    <Dialog open onOpenChange={() => {}} title="Address">
-      <input aria-label="Street" />
-      <input aria-label="City" />
-    </Dialog>,
-  );
+describe("where focus starts", () => {
+  function browserFocuses(pick: (dialog: HTMLDialogElement) => HTMLElement) {
+    vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
+      this: HTMLDialogElement,
+    ) {
+      this.setAttribute("open", "");
+      pick(this).focus();
+    });
+  }
+  const closeButton = (dialog: HTMLElement) => dialog.querySelector("button") as HTMLElement;
 
-  expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  it("is its first control when the browser would focus its scrolling body", () => {
+    browserFocuses((dialog) => {
+      const body = dialog.firstElementChild as HTMLElement;
+      body.tabIndex = -1;
+      return body;
+    });
+    render(
+      <Dialog open onOpenChange={() => {}} title="Address">
+        <input aria-label="Street" />
+        <input aria-label="City" />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  });
+
+  it("is a dialog's first field, not its close button", () => {
+    browserFocuses(closeButton);
+    render(
+      <Dialog open onOpenChange={() => {}} title="Address" closeLabel="Close">
+        <a href="#help">Help</a>
+        <input aria-label="Street" />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  });
+
+  it("is that field when the browser would focus a scrolling body, past hidden ones", () => {
+    browserFocuses((dialog) => {
+      const body = dialog.firstElementChild as HTMLElement;
+      body.tabIndex = -1;
+      return body;
+    });
+    render(
+      <Dialog open onOpenChange={() => {}} title="Address" closeLabel="Close">
+        <input type="file" aria-label="Photo" hidden />
+        <input aria-label="Street" />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  });
+
+  it("stays at the top when the first field is below the fold", () => {
+    browserFocuses(closeButton);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return new DOMRect(0, this.matches("input") ? 900 : 0, 100, 400);
+    });
+    render(
+      <Dialog open onOpenChange={() => {}} title="Terms" closeLabel="Close">
+        <p>Long text</p>
+        <input type="checkbox" aria-label="I agree" />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  });
+
+  it("stays on the close button without a field, and in a drawer", () => {
+    browserFocuses(closeButton);
+    const { unmount } = render(
+      <Dialog open onOpenChange={() => {}} title="Terms" closeLabel="Close">
+        <button type="button">Accept</button>
+      </Dialog>,
+    );
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+    unmount();
+
+    browserFocuses(closeButton);
+    render(
+      <Drawer open onOpenChange={() => {}} title="Menu" closeLabel="Close">
+        <input aria-label="Search" />
+      </Drawer>,
+    );
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  });
 });
 
 it("dims the page behind it with the scrim token", async () => {
   expect(await rules(["backdrop:bg-pc-scrim"])).toMatch(
     /::backdrop \{ background-color: var\(--color-pc-scrim\); \}/,
   );
+});
+
+it("keeps a footer in view below the content that scrolls", () => {
+  const view = (footer?: string) => (
+    <Dialog open onOpenChange={() => {}} title="Address" footer={footer}>
+      Body
+    </Dialog>
+  );
+  const { rerender } = render(view("Save"));
+  const body = screen.getByText("Body");
+
+  expect(body).toHaveClass("overflow-auto", "rounded-t-[inherit]");
+  expect(body.nextElementSibling).toHaveTextContent("Save");
+  expect(body.nextElementSibling).toHaveClass("flex-wrap", "justify-end");
+  rerender(view());
+  expect(body.nextElementSibling).toBeNull();
+  expect(body).toHaveClass("rounded-[inherit]");
 });

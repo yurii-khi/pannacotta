@@ -262,7 +262,9 @@ it("renders on the server, leaving pending toasts to the browser", () => {
     /<th scope="col" aria-sort="ascending" class="[^"]*text-end tabular-nums[^"]*"><button type="button"/,
   );
   expect(html).toContain('<tr aria-selected="true"');
-  expect(html).toMatch(/<div role="status" class="[^"]*not-empty:bg-pc-inset[^"]*"><\/div>/);
+  expect(html).toMatch(
+    /<div class="[^"]*pc-table-selection-bar[^"]*"><div role="status"><\/div><\/div>/,
+  );
   expect(html).toMatch(/<a[^>]*aria-label="Home"[^>]*aria-current="page"/);
   expect(html).toMatch(/role="group" aria-labelledby="[^"]+"/);
   expect(html).toMatch(/role="treeitem" aria-labelledby="[^"]+" aria-selected="true"/);

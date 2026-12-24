@@ -57,6 +57,7 @@ type TreeState = {
   isOpen: (value: string) => boolean;
   setOpen: (value: string, open: boolean) => void;
   focused: (item: HTMLElement) => void;
+  blurred: () => void;
 };
 
 const TreeContext = createContext<TreeState | null>(null);
@@ -83,14 +84,30 @@ export function Tree({
   const open = expanded ?? ownExpanded;
   const list = useRef<HTMLUListElement>(null);
   const active = useRef<HTMLElement | null>(null);
+  const hasFocus = useRef(false);
+  const order = useRef<HTMLElement[]>([]);
+  const branch = useRef<HTMLElement | null>(null);
   const listRef = useMergeRefs([list, ref]);
 
   const rove = () => {
     const node = list.current;
     if (!node) return;
     const items = reachable(node, visible);
-    const starts = [active.current, node.querySelector<HTMLElement>('[aria-selected="true"]')];
-    const hadFocus = document.activeElement === active.current;
+    const focus = document.activeElement;
+    const hadFocus =
+      active.current !== null &&
+      (focus === active.current || (hasFocus.current && focus === document.body));
+    const earlier = order.current.slice(0, order.current.indexOf(active.current as HTMLElement));
+    const before = items.indexOf(earlier.findLast((item) => items.includes(item)) as HTMLElement);
+    const removed = hadFocus && active.current?.isConnected === false;
+    const after = items[before + 1];
+    const sibling = after && parentItem(after) === branch.current;
+    const neighbour = removed ? (sibling ? after : (items[before] ?? after)) : null;
+    order.current = items;
+    const starts = [
+      neighbour ?? active.current,
+      node.querySelector<HTMLElement>('[aria-selected="true"]'),
+    ];
     let stop: HTMLElement | null = null;
     for (const start of starts) {
       for (let item = start; item && !stop; item = parentItem(item)) {
@@ -98,6 +115,7 @@ export function Tree({
       }
     }
     stop ??= items[0] ?? null;
+    branch.current = stop && parentItem(stop);
     for (const item of node.querySelectorAll<HTMLElement>('[role="treeitem"]')) {
       item.tabIndex = item === stop ? 0 : -1;
     }
@@ -124,7 +142,11 @@ export function Tree({
     },
     focused: (item) => {
       active.current = item;
+      hasFocus.current = true;
       rove();
+    },
+    blurred: () => {
+      hasFocus.current = false;
     },
   };
 
@@ -144,6 +166,7 @@ export function TreeItem({
   className,
   onClick,
   onFocus,
+  onBlur,
   onKeyDown,
   ...props
 }: TreeItemProps) {
@@ -171,6 +194,10 @@ export function TreeItem({
       onFocus={(event) => {
         onFocus?.(event);
         if (event.target === event.currentTarget) state.focused(event.currentTarget);
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        if (event.target === event.currentTarget) state.blurred();
       }}
       onClick={(event) => {
         onClick?.(event);
@@ -209,7 +236,7 @@ export function TreeItem({
         else if (event.key === "End") target = items.at(-1);
         else if (event.key === openKey) {
           if (!branch) return;
-          if (open) target = items[index + 1];
+          if (open) target = item.querySelector<HTMLElement>(visible);
           else state.setOpen(value, true);
         } else if (event.key === closeKey) {
           if (open) state.setOpen(value, false);

@@ -190,14 +190,9 @@ function OrderTable() {
           </div>
         </Popover>
       </div>
-      <TableSelectionBar>
-        {table.getIsAllPageRowsSelected() && (
-          <>
-            <span>
-              {everyRow
-                ? `All ${orders.length} orders are selected.`
-                : `All ${page.length} orders on this page are selected.`}
-            </span>
+      <TableSelectionBar
+        actions={
+          table.getIsAllPageRowsSelected() && (
             <Button
               variant="ghost"
               size="sm"
@@ -213,8 +208,13 @@ function OrderTable() {
             >
               {everyRow ? "Clear selection" : `Select all ${orders.length} orders`}
             </Button>
-          </>
-        )}
+          )
+        }
+      >
+        {table.getIsAllPageRowsSelected() &&
+          (everyRow
+            ? `All ${orders.length} orders are selected.`
+            : `All ${page.length} orders on this page are selected.`)}
       </TableSelectionBar>
       <Table density="compact" striped className="min-w-[36rem]">
         <TableHeader>
