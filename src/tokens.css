@@ -477,7 +477,7 @@
   max-width: 100%;
   gap: calc(var(--spacing) * 0.5);
   padding: calc(var(--spacing) * 0.5);
-  border-radius: calc(infinity* 1px);
+  border-radius: calc(var(--spacing) * 0.5 + 0.5em + 0.5lh);
   @apply text-pc-body;
 }
 
