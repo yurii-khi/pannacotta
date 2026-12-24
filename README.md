@@ -135,9 +135,10 @@ import {
 toast({ title: "Draft saved", severity: "success" });
 ```
 
-- **Button**: variants `primary`, `secondary` (default), `ghost`, `danger`; sizes `sm`, `md` (default), `lg`; a
-  pill shape. `iconStart` and `iconEnd` take any icon. `loading` shows a spinner in the icon's place (or over a
-  text-only label), so the width never jumps, and keeps the button focusable while it blocks its click.
+- **Button**: variants `primary`, `secondary` (default), `ghost`, `danger`; sizes `sm`, `md` (default), `lg`; a pill
+  shape. `iconStart` and `iconEnd` take any icon. `loading` shows a spinner in the icon's place (or over a text-only
+  label), so the width never jumps, and keeps the button focusable while it blocks its click. `aria-disabled` gives
+  the disabled look and keeps focus, but your `onClick` still runs, so ignore it there.
 - **IconButton**: a round, icon-only button whose `label` is required and becomes its accessible name. Same variants
   and sizes; `ghost` by default.
 - **Checkbox**: a native checkbox with a drawn box; its children are the label, or it needs an `aria-label` or

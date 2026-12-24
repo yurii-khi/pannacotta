@@ -128,15 +128,17 @@ it("dims disabled page controls, lights only live ones and edges them when colou
 
   expect(classes).toEqual(
     expect.arrayContaining([
-      "aria-disabled:opacity-50",
-      "aria-disabled:cursor-not-allowed",
+      "aria-disabled:not-aria-busy:opacity-50",
+      "aria-disabled:not-aria-busy:cursor-not-allowed",
       "not-aria-disabled:hover:bg-pc-inset",
       "shadow-pc-raised",
       "forced-colors:border",
     ]),
   );
   const css = await rules(classes);
-  expect(css).toContain('.aria-disabled\\:opacity-50[aria-disabled="true"] { opacity: 50%; }');
+  expect(css).toMatch(
+    /\.aria-disabled\\:not-aria-busy\\:opacity-50\[aria-disabled="true"\][^{]*\{ opacity: 50%; \}/,
+  );
   expect(css).toMatch(/@media \(forced-colors: active\) \{ \.forced-colors\\:border \{/);
 });
 

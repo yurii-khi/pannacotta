@@ -153,3 +153,23 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("button", { name: "md" }))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("button", { name: "lg" }))).toEqual([]);
 });
+
+it("dims and stops lighting up while aria-disabled, but not while loading", () => {
+  render(
+    <>
+      <Button variant="primary" aria-disabled>
+        Publish
+      </Button>
+      <Button variant="ghost">Save</Button>
+    </>,
+  );
+
+  expect(screen.getByRole("button", { name: "Publish" })).toHaveClass(
+    "aria-disabled:not-aria-busy:opacity-50",
+    "aria-disabled:not-aria-busy:cursor-not-allowed",
+    "enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-primary/90",
+  );
+  expect(screen.getByRole("button", { name: "Save" }).className).not.toMatch(
+    /(^|\s)enabled:not-aria-busy:(hover|active):/,
+  );
+});
