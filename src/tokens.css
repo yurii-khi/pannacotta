@@ -454,3 +454,14 @@
   border-radius: calc(infinity* 1px);
   @apply text-pc-body;
 }
+
+@utility pc-tab-list {
+  display: flex;
+  gap: calc(var(--spacing) * 4);
+}
+
+@utility pc-tab {
+  position: relative;
+  padding-block: calc(var(--spacing) * 2);
+  @apply text-pc-body;
+}

@@ -9,6 +9,7 @@ import { Tab, TabLink, TabList, TabNav, TabPanel, Tabs } from "./Tabs";
 import type { TabsProps } from "./Tabs";
 import { TextField } from "./TextField";
 import { Toolbar } from "./Toolbar";
+import { losingOverrides } from "../test/overrides";
 
 function Report(props: Partial<TabsProps>) {
   return (
@@ -538,4 +539,23 @@ it("underlines the current link, keyed to its mark, and renders through the cons
   expect(build(monday.className.split(" ")).replace(/\s+/g, " ")).toContain(
     '.aria-\\[current\\=page\\]\\:after\\:border-b-2[aria-current="page"]::after {',
   );
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <>
+      <Tabs defaultValue="a">
+        <TabList aria-label="Account">
+          <Tab value="a">Overview</Tab>
+        </TabList>
+      </Tabs>
+      <TabNav aria-label="Status">
+        <TabLink href="?open">Open</TabLink>
+      </TabNav>
+    </>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("tablist"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("tab"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("link"))).toEqual([]);
 });
