@@ -262,6 +262,7 @@
 }
 
 @utility pc-progress {
+  display: block;
   height: 0.5rem;
   border-radius: calc(infinity* 1px);
 }
@@ -522,4 +523,9 @@
 @utility pc-tree {
   display: grid;
   gap: calc(var(--spacing) * 0.5);
+}
+
+@utility pc-progress-segmented {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
 }

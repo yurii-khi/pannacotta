@@ -40,7 +40,7 @@ export function ProgressBar({
       aria-valuemax={top}
       className={cx(
         "pc-progress forced-color-adjust-auto",
-        segmented ? "flex gap-1" : `overflow-hidden ${track}`,
+        segmented ? "pc-progress-segmented" : `overflow-hidden ${track}`,
         className,
       )}
     >

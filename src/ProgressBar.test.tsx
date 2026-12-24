@@ -3,6 +3,7 @@ import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import { compile } from "tailwindcss";
 import { ProgressBar } from "./ProgressBar";
+import { losingOverrides } from "../test/overrides";
 
 const theme = readFileSync("node_modules/tailwindcss/theme.css", "utf8");
 const tokens = readFileSync("src/tokens.css", "utf8");
@@ -99,7 +100,7 @@ it("draws one segment per step of max, filling each once the value reaches its e
   const cells = [...strength.children];
 
   expect(strength).toHaveAttribute("aria-valuenow", "3.7");
-  expect(strength).toHaveClass("flex", "gap-1");
+  expect(strength).toHaveClass("pc-progress-segmented");
   expect(strength).not.toHaveClass("bg-pc-fg/10");
   expect(cells).toHaveLength(5);
   expect(cells.map((cell) => cell.classList.contains("bg-pc-primary"))).toEqual([
@@ -129,7 +130,7 @@ it("keeps filled and empty apart under forced colours, and stills its fill for r
     "forced-colors:bg-[Canvas]",
   );
   expect(await rules(["pc-progress", "h-1", "rounded-pc-sm"])).toMatch(
-    /\.pc-progress \{ height: 0\.5rem; border-radius: calc\(infinity ?\* 1px\); \}.*\.h-1 \{.*\.rounded-pc-sm \{/,
+    /\.pc-progress \{ display: block; height: 0\.5rem; border-radius: calc\(infinity ?\* 1px\); \}.*\.h-1 \{.*\.rounded-pc-sm \{/,
   );
   expect(fill(bar)).toHaveClass(
     "block",
@@ -154,4 +155,16 @@ it("keeps the system colours, with its label, inside a selected row when colours
 
   expect(screen.getByText("Upload").parentElement).toHaveClass("forced-color-adjust-auto");
   expect(screen.getByRole("progressbar", { name: "Sync" })).toHaveClass("forced-color-adjust-auto");
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <>
+      <ProgressBar aria-label="Upload" value={40} />
+      <ProgressBar aria-label="Steps" segmented value={2} max={4} />
+    </>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("progressbar", { name: "Upload" }))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("progressbar", { name: "Steps" }))).toEqual([]);
 });
