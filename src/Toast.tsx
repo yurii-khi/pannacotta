@@ -1,4 +1,3 @@
-import { useMergeRefs } from "@floating-ui/react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -155,6 +154,17 @@ function ToastItem({
   );
 }
 
+function LiveRegion({ role, children }: { role: "alert" | "status"; children: ReactNode }) {
+  const [region, setRegion] = useState<HTMLElement | null>(null);
+
+  return (
+    <div ref={setRegion} role={role} aria-atomic="false">
+      {region &&
+        createPortal(<ol className="flex flex-col items-end gap-2">{children}</ol>, region)}
+    </div>
+  );
+}
+
 export function ToastProvider({
   children,
   label = "Notifications",
@@ -168,8 +178,6 @@ export function ToastProvider({
   );
   const home = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLElement>(null);
-  const [container, setContainer] = useState<HTMLElement | null>(null);
-  const regionRef = useMergeRefs([region, setContainer]);
   const returnTo = useRef<HTMLElement | null>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -227,36 +235,33 @@ export function ToastProvider({
     (buttons[index + 1] ?? buttons[index - 1] ?? returnTo.current)?.focus();
   };
 
-  const group = (assertive: boolean) => (
-    <div key={String(assertive)} role={assertive ? "alert" : "status"} aria-atomic="false">
-      <ol className="flex flex-col items-end gap-2">
-        {current
-          .filter((entry) => (entry.severity === "danger") === assertive)
-          .map((entry) => (
-            <ToastItem
-              key={entry.id}
-              {...entry}
-              dismissLabel={dismissLabel}
-              severityLabel={severityLabels?.[entry.severity ?? "info"]}
-              paused={hovered || focused}
-              onDismiss={handOff}
-            />
-          ))}
-      </ol>
-    </div>
-  );
+  const items = (assertive: boolean) =>
+    current
+      .filter((entry) => (entry.severity === "danger") === assertive)
+      .map((entry) => (
+        <ToastItem
+          key={entry.id}
+          {...entry}
+          dismissLabel={dismissLabel}
+          severityLabel={severityLabels?.[entry.severity ?? "info"]}
+          paused={hovered || focused}
+          onDismiss={handOff}
+        />
+      ));
 
   return (
     <>
       {children}
       <div ref={home} className="contents">
         <section
-          ref={regionRef}
+          ref={region}
           aria-label={label}
           className="pointer-events-none fixed end-0 bottom-0 z-50 flex max-h-screen w-full flex-col gap-2 overflow-y-auto p-4 sm:w-auto"
-        />
+        >
+          <LiveRegion role="alert">{items(true)}</LiveRegion>
+          <LiveRegion role="status">{items(false)}</LiveRegion>
+        </section>
       </div>
-      {container && createPortal([group(true), group(false)], container)}
     </>
   );
 }

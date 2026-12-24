@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog, Drawer } from "./Dialog";
@@ -515,4 +516,25 @@ it("says a toast's severity to screen readers when the provider has a label for 
 
   expect(within(toastNamed("Upload failed")).getByText("Error")).toHaveClass("sr-only");
   expect(toastNamed("Draft saved")).toHaveTextContent(/^Draft saved$/);
+});
+
+it("has its live regions on the page before a toast raised on load arrives", () => {
+  function Welcome() {
+    useEffect(() => {
+      toast({ title: "Welcome back" });
+    }, []);
+    return null;
+  }
+  const app = (
+    <ToastProvider>
+      <Welcome />
+    </ToastProvider>
+  );
+  const container = document.body.appendChild(document.createElement("div"));
+  container.innerHTML = renderToString(app);
+  const status = within(container).getByRole("status");
+  expect(within(container).getByRole("alert")).not.toHaveTextContent(/./);
+
+  render(app, { container, hydrate: true });
+  expect(status).toHaveTextContent("Welcome back");
 });
