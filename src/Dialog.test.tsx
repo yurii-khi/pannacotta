@@ -289,3 +289,9 @@ it("focuses its first control when the browser would focus its scrolling body", 
 
   expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
 });
+
+it("dims the page behind it with the scrim token", async () => {
+  expect(await rules(["backdrop:bg-pc-scrim"])).toMatch(
+    /::backdrop \{ background-color: var\(--color-pc-scrim\); \}/,
+  );
+});
