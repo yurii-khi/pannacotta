@@ -65,7 +65,7 @@ export function ProgressBar({
 
   if (!labelId) return bar;
   return (
-    <div className="grid gap-1 text-pc-body text-pc-fg forced-color-adjust-auto">
+    <div className="grid gap-1 text-pc-body text-pc-fg forced-colors:text-inherit">
       <span id={labelId}>{label}</span>
       {bar}
     </div>

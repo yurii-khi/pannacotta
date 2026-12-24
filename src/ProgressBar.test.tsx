@@ -145,7 +145,7 @@ it("keeps filled and empty apart under forced colours, and stills its fill for r
   );
 });
 
-it("keeps the system colours, with its label, inside a selected row when colours are forced", () => {
+it("keeps the system colours in a selected row when colours are forced, and its label the text colour there", () => {
   render(
     <>
       <ProgressBar label="Upload" value={50} />
@@ -153,7 +153,8 @@ it("keeps the system colours, with its label, inside a selected row when colours
     </>,
   );
 
-  expect(screen.getByText("Upload").parentElement).toHaveClass("forced-color-adjust-auto");
+  expect(screen.getByText("Upload").parentElement).toHaveClass("forced-colors:text-inherit");
+  expect(screen.getByText("Upload").parentElement).not.toHaveClass("forced-color-adjust-auto");
   expect(screen.getByRole("progressbar", { name: "Sync" })).toHaveClass("forced-color-adjust-auto");
 });
 
