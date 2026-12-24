@@ -158,14 +158,15 @@ describe("shadows", () => {
 });
 
 describe("spacing that depends on content", () => {
-  it("wraps a segmented control only in a narrow container", async () => {
+  it("wraps a segmented control only in a narrow container, and collapses an empty table state", async () => {
     const { build } = await compile(`${css}
 @tailwind utilities;`);
-    const output = build(["pc-segmented"]).replace(/\s+/g, " ");
+    const output = build(["pc-segmented", "pc-table-state"]).replace(/\s+/g, " ");
 
     expect(output).toMatch(
       /\.pc-segmented \{ display: inline-flex; flex-wrap: wrap; flex-shrink: 0; width: max-content; max-width: 100%;/,
     );
+    expect(output).toMatch(/\.pc-table-state \{ [^&]*&:where\(:not\(:empty\)\) \{ padding:/);
   });
 });
 

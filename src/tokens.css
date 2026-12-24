@@ -531,8 +531,11 @@
 }
 
 @utility pc-table-state {
-  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 3);
   @apply text-pc-body;
+
+  &:where(:not(:empty)) {
+    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 3);
+  }
 }
 
 @utility pc-table-selection-bar {
