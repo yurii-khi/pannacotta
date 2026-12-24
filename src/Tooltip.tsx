@@ -78,11 +78,7 @@ function TooltipPanel({
             id={id}
             role="tooltip"
             style={floatingStyles}
-            className={cx(
-              "z-50 max-w-64 rounded-pc-md pc-glass px-2 py-1 text-pc-label text-pc-fg",
-              dark && "dark",
-              panelClassName,
-            )}
+            className={cx("z-50 pc-tooltip pc-glass text-pc-fg", dark && "dark", panelClassName)}
           >
             {content}
           </div>

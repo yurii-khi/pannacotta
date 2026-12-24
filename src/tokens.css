@@ -438,3 +438,11 @@
   border-radius: var(--radius-pc-lg);
   @apply text-pc-body;
 }
+
+@utility pc-tooltip {
+  display: block;
+  max-width: calc(var(--spacing) * 64);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border-radius: var(--radius-pc-md);
+  @apply text-pc-label;
+}
