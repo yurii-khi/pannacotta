@@ -3,6 +3,7 @@ import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { compile } from "tailwindcss";
 import { Avatar } from "./Avatar";
+import { losingOverrides } from "../test/overrides";
 
 const theme = readFileSync("node_modules/tailwindcss/theme.css", "utf8");
 const tokens = readFileSync("src/tokens.css", "utf8");
@@ -35,7 +36,7 @@ it("is an image named by its label, passing its ref and props to the root", () =
   expect(avatar).not.toHaveAttribute("aria-hidden");
   expect(avatar).toHaveAttribute("data-track", "avatar");
   expect(avatar.className.endsWith("size-12")).toBe(true);
-  expect(avatar).toHaveClass("rounded-full", "overflow-hidden", "forced-colors:border");
+  expect(avatar).toHaveClass("pc-avatar", "overflow-hidden", "forced-colors:border");
   expect(avatar).toHaveClass("forced-color-adjust-auto");
   expect(avatar).toHaveTextContent("AL");
   expect(photo).toHaveAttribute("src", "/ada.png");
@@ -89,6 +90,12 @@ it("is small with label-sized initials by default, giving way to a consumer's si
 
   expect(document.querySelector("span")).toHaveClass("pc-avatar");
   expect(await rules(["pc-avatar", "size-6", "text-pc-title"])).toMatch(
-    /\.pc-avatar \{ width: 2rem; height: 2rem; font-size: var\(--text-pc-label\);.*\}.*\.size-6 \{.*\.text-pc-title \{/,
+    /\.pc-avatar \{ width: 2rem; height: 2rem; border-radius: calc\(infinity ?\* 1px\); font-size: var\(--text-pc-label\);.*\}.*\.size-6 \{.*\.text-pc-title \{/,
   );
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(<Avatar label="Ada" initials="AL" />);
+
+  expect(await losingOverrides(screen.getByRole("img"))).toEqual([]);
 });

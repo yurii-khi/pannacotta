@@ -26,7 +26,7 @@ export function Avatar({ initials, src, label, className, ...props }: AvatarProp
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
       className={cx(
-        "relative inline-grid pc-avatar shrink-0 place-items-center overflow-hidden rounded-full bg-pc-inset font-medium text-pc-fg-muted shadow-pc-raised forced-color-adjust-auto select-none forced-colors:border",
+        "relative inline-grid pc-avatar shrink-0 place-items-center overflow-hidden bg-pc-inset font-medium text-pc-fg-muted shadow-pc-raised forced-color-adjust-auto select-none forced-colors:border",
         className,
       )}
     >
