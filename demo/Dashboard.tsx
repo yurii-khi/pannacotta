@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import {
   Badge,
@@ -32,6 +32,7 @@ import {
 } from "../src";
 import type { BadgeTone } from "../src";
 import { Icon } from "./FeedbackSection";
+import { useMedia } from "./useMedia";
 
 const icons = {
   menu: "M4 7h16M4 12h16M4 17h16",
@@ -77,22 +78,6 @@ const periods = [
 ] as const;
 
 const amount = new Intl.NumberFormat("en", { style: "currency", currency: "EUR" });
-
-function useMedia(query: string, fallback: boolean) {
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      const list = window.matchMedia?.(query);
-      list?.addEventListener("change", onChange);
-      return () => list?.removeEventListener("change", onChange);
-    },
-    [query],
-  );
-  return useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia?.(query).matches ?? fallback,
-    () => fallback,
-  );
-}
 
 function Navigation({
   project,
