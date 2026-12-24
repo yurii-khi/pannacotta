@@ -204,6 +204,8 @@ export function ToastProvider({
     return () => {
       unfollow();
       move(section, origin);
+      setHost(undefined);
+      setHovered(false);
     };
   }, []);
 

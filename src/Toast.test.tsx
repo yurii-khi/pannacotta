@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, use, useEffect, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -424,6 +424,55 @@ describe("while a modal is open", () => {
     elapse(1000);
     active.mockRestore();
     expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+  });
+
+  it("sits in the inner one of two opened at once", () => {
+    render(
+      <ToastProvider>
+        <Dialog open onOpenChange={() => {}} aria-label="Edit">
+          <Dialog open onOpenChange={() => {}} aria-label="Discard?">
+            Body
+          </Dialog>
+        </Dialog>
+      </ToastProvider>,
+    );
+
+    expect(modal("Discard?")).toContainElement(region());
+  });
+
+  it("forgets the modal, and the pointer, while the app is suspended", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    let resolve = () => {};
+    const loaded = new Promise<void>((done) => (resolve = done));
+    const Rows = () => {
+      use(loaded);
+      return null;
+    };
+    const view = (confirm: boolean, loading: boolean) => (
+      <Suspense fallback="Loading">
+        <Page confirm={confirm} />
+        {loading && <Rows />}
+      </Suspense>
+    );
+    const { rerender } = render(view(true, false));
+    show({ title: "Draft saved", duration: 1000 });
+    show({
+      title: "Upload failed",
+      duration: Infinity,
+      description: (
+        <Popover label="Why" trigger={<button type="button">Why?</button>}>
+          Too large
+        </Popover>
+      ),
+    });
+    await user.hover(toastNamed("Draft saved"));
+
+    await act(async () => rerender(view(false, true)));
+    await act(async () => resolve());
+    elapse(1000);
+    expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Why?" }));
+    expect((await screen.findByText("Too large")).closest("dialog")).toBeNull();
   });
 
   it("leaves nothing in the modal when the provider unmounts", () => {
