@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { NavItem, NavSection } from "./Nav";
+import { losingOverrides } from "../test/overrides";
 
 it("groups items in a list named by its quiet label", () => {
   render(
@@ -217,4 +218,15 @@ it("looks current whenever the link says so, even when a router marks it without
 
   expect(routed).toHaveAttribute("aria-current", "page");
   expect(routed.className).toBe(screen.getByRole("link", { name: "Inbox again" }).className);
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <NavSection label="Mail">
+      <NavItem href="/inbox">Inbox</NavItem>
+    </NavSection>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("link"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("group"))).toEqual([]);
 });

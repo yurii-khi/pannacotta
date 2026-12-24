@@ -403,3 +403,17 @@
   padding: calc(var(--spacing) * 1.5);
   border-radius: calc(infinity* 1px);
 }
+
+@utility pc-nav-item {
+  display: flex;
+  width: 100%;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  border-radius: var(--radius-pc-md);
+  @apply text-pc-body;
+}
+
+@utility pc-nav-section {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
