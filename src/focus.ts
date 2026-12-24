@@ -24,7 +24,8 @@ export const isSkippedByTab = (element: Element | null) =>
 
 export function reachable(root: HTMLElement, selector: string) {
   const items = [...root.querySelectorAll<HTMLElement>(selector)];
-  return items.filter(canFocus(root) ? canFocus : (item) => !item.matches(":disabled"));
+  const shown = items.filter(canFocus);
+  return shown.length > 0 ? shown : items.filter((item) => !item.matches(":disabled"));
 }
 
 export function useRove(

@@ -170,8 +170,7 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
 - **Tabs**: `Tabs` holds the selection (`defaultValue`, or `value` with `onValueChange`); `TabList` needs an
   `aria-label` or `aria-labelledby`; each `Tab` and `TabPanel` pairs by `value`. The selected tab is the list's one
   tab stop (the first enabled tab when none is usable); the left and right arrows move between tabs, following the
-  reading direction, wrapping and skipping disabled tabs and those that are, or sit inside, `hidden` (CSS-only hiding
-  is not seen); Home and End jump to the ends. A tab is selected as the arrows reach it, or with `activation="manual"` on
+  reading direction, wrapping and skipping disabled tabs and hidden ones; Home and End jump to the ends. A tab is selected as the arrows reach it, or with `activation="manual"` on
   Enter or Space. Inactive panels stay mounted but `hidden`, so their state survives; each panel is focusable.
 - **TabNav**: page links that look like tabs, in a `<nav>` named by `aria-label` or `aria-labelledby`. Each
   **TabLink** is a link with `href` or through `render` (as on NavItem); `selected` sets `aria-current="page"`, and the
@@ -319,8 +318,7 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   page. A long title ends in an ellipsis. Its radius is `--pc-card-radius`, as for Card.
 - **Toolbar**: groups buttons as one tab stop, named by `aria-label` or `aria-labelledby`. `surface` sets it in a
   raised pill tray (`pc-toolbar`). The arrow keys move between items (left and right, following the reading direction,
-  or up and down when `orientation="vertical"`), wrapping and skipping disabled items and those that are, or sit
-  inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the ends, and tabbing back in returns to the
+  or up and down when `orientation="vertical"`), wrapping and skipping disabled items and hidden ones; Home and End jump to the ends, and tabbing back in returns to the
   last item used. Tooltip and Popover triggers work as items. Text, number, date and similar inputs, selects, text
   areas and editable content keep their own tab stop and keys, as do TextField, SearchField and a TabList with
   everything inside them.

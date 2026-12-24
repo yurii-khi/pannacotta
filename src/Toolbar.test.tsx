@@ -353,14 +353,50 @@ it("skips hidden items when choosing the tab stop", async () => {
   expect(button("Save")).toHaveFocus();
 });
 
-it("passes over an item its styles hide, and leaves a dialog among them its own tab stops", async () => {
-  const user = userEvent.setup();
+function checkVisibilityByStyle() {
   Object.assign(HTMLElement.prototype, {
     checkVisibility(this: HTMLElement) {
-      return getComputedStyle(this).display !== "none";
+      const { display, visibility } = getComputedStyle(this);
+      return display !== "none" && visibility !== "hidden";
     },
   });
   onTestFinished(() => void Reflect.deleteProperty(HTMLElement.prototype, "checkVisibility"));
+}
+
+it("moves its tab stop when a change of size hides the item, and keeps one while all are hidden", () => {
+  checkVisibilityByStyle();
+  let resized = () => {};
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: () => void) {
+        resized = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  onTestFinished(() => void vi.unstubAllGlobals());
+  render(
+    <Toolbar aria-label="Row">
+      <button type="button">Edit</button>
+      <button type="button">Delete</button>
+    </Toolbar>,
+  );
+  const [edit, remove] = screen.getAllByRole("button") as [HTMLElement, HTMLElement];
+
+  edit.style.visibility = "hidden";
+  resized();
+  expect([edit.tabIndex, remove.tabIndex]).toEqual([-1, 0]);
+
+  remove.style.visibility = "hidden";
+  resized();
+  expect([edit.tabIndex, remove.tabIndex]).toEqual([-1, 0]);
+});
+
+it("passes over an item its styles hide, and leaves a dialog among them its own tab stops", async () => {
+  const user = userEvent.setup();
+  checkVisibilityByStyle();
   render(
     <Toolbar aria-label="Formatting">
       <button type="button" style={{ display: "none" }}>
