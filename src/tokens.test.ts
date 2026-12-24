@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { compile } from "tailwindcss";
 
 const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
@@ -221,4 +221,17 @@ describe("forced colours", () => {
       "@media (forced-colors: active) { border: 1px solid CanvasText; background-color: Canvas; backdrop-filter: none; }",
     );
   });
+});
+
+it("has a rule for every pc class the components put on", async () => {
+  const { build } = await compile(`${css}\n@tailwind utilities;`);
+  const sources = readdirSync("src").filter((file) => /^(?!.*\.test).*\.tsx$/.test(file));
+  const classes = new Set(
+    sources.flatMap((file) =>
+      readFileSync(`src/${file}`, "utf8").match(/(?<=["\s])pc-[a-z-]+(?=["\s])/g),
+    ),
+  );
+  const missing = [...classes].filter((name) => name && !build([name]).includes(`.${name}`));
+
+  expect(missing).toEqual([]);
 });

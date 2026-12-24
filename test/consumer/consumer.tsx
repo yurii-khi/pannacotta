@@ -57,7 +57,7 @@ import {
   WindowDots,
   WindowFrame,
 } from "pannacotta";
-import type { ComponentPropsWithRef } from "react";
+import type { ComponentProps, ComponentPropsWithRef } from "react";
 
 type Search = { page: number; size: number | "all" };
 
@@ -81,6 +81,10 @@ function RouterLink({
 const columns = ["name", "total", "actions"] as const;
 const numeric = (column: string) => (column === "total" ? "end" : undefined);
 const pinned = (column: string) => (column === "actions" ? "end" : undefined);
+
+function SaveButton(props: Omit<ComponentProps<typeof Button>, "variant">) {
+  return <Button {...props} variant="primary" />;
+}
 
 export function Consumer({ selectedId }: { selectedId?: string }) {
   return (
@@ -366,6 +370,35 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
         <TableFooter />
       </Table>
       <Button onClick={() => toast({ title: "Saved" })}>Save</Button>
+      <SaveButton
+        disabled={!selectedId}
+        onClick={(event) => event.currentTarget.form?.requestSubmit()}
+      >
+        Save
+      </SaveButton>
+      <Button
+        href="/orders.csv"
+        download
+        size={selectedId ? undefined : "sm"}
+        onClick={(event) => event.currentTarget.href}
+        data-track="export"
+      >
+        Export
+      </Button>
+      <Button
+        className={selectedId ? undefined : "w-40"}
+        render={(link) => <RouterLink to="/orders" search={{ page: 1, size: 10 }} {...link} />}
+      >
+        Orders
+      </Button>
+      {/* @ts-expect-error a Button is a link by href or by render, not both */}
+      <Button href="/inbox" render={({ children, ...link }) => <a {...link}>{children}</a>}>
+        Inbox
+      </Button>
+      {/* @ts-expect-error a link cannot be disabled */}
+      <Button href="/inbox" disabled>
+        Inbox
+      </Button>
       <WindowFrame
         title={selectedId ? undefined : "Weekly report"}
         controls={

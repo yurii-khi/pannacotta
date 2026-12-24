@@ -1,46 +1,47 @@
-import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
+import type { ComponentPropsWithRef, MouseEvent, ReactElement, ReactNode } from "react";
 import { buttonBase, buttonSizes, buttonVariants, hasContent, IconSlot } from "./buttonParts";
-import type { ButtonSize, ButtonVariant } from "./buttonParts";
+import type { ButtonSize, ButtonVariant, RenderLinkTarget } from "./buttonParts";
 import { cx } from "./cx";
 import { Spinner } from "./Spinner";
 
-export type ButtonProps = ComponentPropsWithRef<"button"> & {
+type ButtonOptions = {
+  children?: ReactNode;
   variant?: ButtonVariant | undefined;
   size?: ButtonSize | undefined;
   iconStart?: ReactNode;
   iconEnd?: ReactNode;
-  loading?: boolean | undefined;
 };
+
+export type ButtonProps = Omit<ComponentPropsWithRef<"button">, "children"> &
+  ButtonOptions & { loading?: boolean | undefined };
+
+export type ButtonLinkProps = (
+  | (Omit<ComponentPropsWithRef<"a">, "children" | "type"> & { href: string; render?: undefined })
+  | RenderLinkTarget
+) &
+  ButtonOptions & { loading?: undefined };
 
 function blockClick(event: MouseEvent<HTMLButtonElement>) {
   event.preventDefault();
 }
 
-export function Button({
+export const Button: ((props: ButtonLinkProps) => ReactElement) &
+  ((props: ButtonProps) => ReactElement) = ({
   variant = "secondary",
   size = "md",
   iconStart,
   iconEnd,
   loading = false,
-  type = "button",
   className,
-  onClick,
   children,
   ...props
-}: ButtonProps) {
+}: (ButtonProps & { href?: undefined; render?: undefined }) | ButtonLinkProps) => {
   const withStart = hasContent(iconStart);
   const withEnd = hasContent(iconEnd);
   const spinnerOverLabel = loading && !withStart && !withEnd;
-
-  return (
-    <button
-      {...props}
-      type={type}
-      aria-busy={loading || props["aria-busy"]}
-      aria-disabled={loading || props["aria-disabled"]}
-      onClick={loading ? blockClick : onClick}
-      className={cx(buttonBase, buttonVariants[variant], buttonSizes[size], className)}
-    >
+  const look = cx(buttonBase, buttonVariants[variant], buttonSizes[size], className);
+  const content = (
+    <>
       {withStart && <IconSlot>{loading ? <Spinner /> : iconStart}</IconSlot>}
       {hasContent(children) && (
         <span data-part="label" className="relative">
@@ -53,6 +54,30 @@ export function Button({
         </span>
       )}
       {withEnd && <IconSlot>{loading && !withStart ? <Spinner /> : iconEnd}</IconSlot>}
+    </>
+  );
+
+  if (props.render) {
+    const { render, ...link } = props;
+    return render({ ...link, className: look, children: content });
+  }
+  if (props.href !== undefined)
+    return (
+      <a {...props} className={look}>
+        {content}
+      </a>
+    );
+  const { type = "button", onClick, ...button } = props;
+  return (
+    <button
+      {...button}
+      type={type}
+      aria-busy={loading || props["aria-busy"]}
+      aria-disabled={loading || props["aria-disabled"]}
+      onClick={loading ? blockClick : onClick}
+      className={look}
+    >
+      {content}
     </button>
   );
-}
+};

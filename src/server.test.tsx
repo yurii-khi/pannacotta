@@ -74,6 +74,7 @@ it("renders on the server, leaving pending toasts to the browser", () => {
         <SearchField aria-label="Search rows" defaultValue="lamps" />
       </Toolbar>
       <TextField label="Email" error="Enter a full address." />
+      <Button href="/export">Export</Button>
       <IconRail aria-label="Apps">
         <IconRailItem href="/home" label="Home" icon={null} selected />
       </IconRail>
@@ -275,6 +276,7 @@ it("renders on the server, leaving pending toasts to the browser", () => {
     /<div[^>]*role="group" aria-labelledby="([^"]+)"[^>]*>.*?<div id="\1"[^>]*>Visitors</,
   );
   expect(html).toMatch(/<input[^>]*aria-invalid="true"[^>]*aria-describedby="[^"]+-error"/);
+  expect(html).toMatch(/<a href="\/export" class="[^"]*pc-button[^"]*"><span data-part="label"/);
   expect(html).toContain('aria-label="Notifications"');
   expect(html).not.toContain("Queued before hydration");
 });
