@@ -318,6 +318,13 @@ describe("while a modal is open", () => {
     expect(region()).toBeInTheDocument();
   });
 
+  it("stays in one opened again before the browser reported the close", () => {
+    render(<Page confirm />);
+
+    fireEvent(modal("Confirm"), new Event("close"));
+    expect(modal("Confirm")).toContainElement(region());
+  });
+
   it("leaves nothing in the modal when the provider unmounts", () => {
     const view = (provided: boolean) => (
       <>

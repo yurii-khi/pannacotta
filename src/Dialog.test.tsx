@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRef, useState } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Dialog, Drawer } from "./Dialog";
@@ -65,7 +65,7 @@ it("tells the consumer when it closes itself, from Escape, its close button or t
   const onOpenChange = vi.fn();
   render(<Confirm initial onOpenChange={onOpenChange} />);
 
-  fireEvent(dialog(), new Event("close"));
+  act(() => dialog().close());
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
 
   await user.click(screen.getByRole("button", { name: "Log out" }));
@@ -128,7 +128,7 @@ it("passes its ref and props to the dialog, running the consumer's handlers firs
     "backdrop:bg-pc-scrim",
   );
   expect(dialog().className.endsWith("w-96")).toBe(true);
-  fireEvent(dialog(), new Event("close"));
+  act(() => dialog().close());
   expect(onClose).toHaveBeenCalledOnce();
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
@@ -232,6 +232,18 @@ it("stays open when a dialog inside it closes", () => {
   screen.getByRole<HTMLDialogElement>("dialog", { name: "Discard?" }).close();
   expect(onOpenChange).not.toHaveBeenCalled();
   expect(onClose).not.toHaveBeenCalled();
+});
+
+it("stays open when it was opened again before the browser reported the close", () => {
+  const onOpenChange = vi.fn();
+  render(
+    <Dialog open onOpenChange={onOpenChange} aria-label="Filters">
+      Body
+    </Dialog>,
+  );
+
+  fireEvent(dialog(), new Event("close"));
+  expect(onOpenChange).not.toHaveBeenCalled();
 });
 
 it("focuses its first control when the browser would focus its scrolling body", () => {

@@ -69,8 +69,9 @@ function Modal({
       aria-describedby={joinIds(descriptionId, props["aria-describedby"])}
       onClose={(event) => {
         if (event.target !== event.currentTarget) return;
-        leaveModal(event.currentTarget);
         onClose?.(event);
+        if (event.currentTarget.open) return;
+        leaveModal(event.currentTarget);
         if (open) onOpenChange(false);
       }}
       className={cx(
