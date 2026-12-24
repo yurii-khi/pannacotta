@@ -163,11 +163,11 @@ toast({ title: "Draft saved", severity: "success" });
 tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so native date and number parts stay
   readable in the dark theme.
 - **Tabs**: `Tabs` holds the selection (`defaultValue`, or `value` with `onValueChange`); `TabList` needs an
-  `aria-label` or `aria-labelledby`; each `Tab` and `TabPanel` pairs by `value`. The selected tab is the list's one tab
-  stop (the first enabled tab when none is usable); the left and right arrows move between tabs, wrapping and skipping
-  disabled tabs and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the
-  ends. A tab is selected as it takes focus, or with `activation="manual"` on Enter or Space. Inactive panels stay
-  mounted but `hidden`, so their state survives; each panel is focusable.
+  `aria-label` or `aria-labelledby`; each `Tab` and `TabPanel` pairs by `value`. The selected tab is the list's one
+  tab stop (the first enabled tab when none is usable); the left and right arrows move between tabs, following the
+  reading direction, wrapping and skipping disabled tabs and those that are, or sit inside, `hidden` (CSS-only hiding
+  is not seen); Home and End jump to the ends. A tab is selected as it takes focus, or with `activation="manual"` on
+  Enter or Space. Inactive panels stay mounted but `hidden`, so their state survives; each panel is focusable.
 - **TabNav**: page links that look like tabs, in a `<nav>` named by `aria-label` or `aria-labelledby`. Each
   **TabLink** is a link with `href` or through `render` (as on NavItem); `selected` sets `aria-current="page"`, and the
   underline follows that attribute, as on NavItem. They are ordinary links: no tab roles, no arrow keys, one tab stop each.
@@ -199,9 +199,9 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   items). Each **TreeItem** has a `value`, a `label`, an optional `icon` and `count`, and child TreeItems; it is named
   by its label and count. The tree is one tab stop, on the last focused item, else the selected one, else the first; a
   hidden one passes the stop to its nearest shown ancestor. Up and down move between the shown items, right opens an
-  item or moves into it, left closes it or moves to its parent, Home and End jump to the ends, and a typed letter jumps
-  to the next item starting with it. Enter, Space or a click on the row selects; focus alone does not, and a click on
-  the chevron only opens or closes. Closed children stay mounted but `hidden`.
+  item or moves into it, left closes it or moves to its parent (swapped in right-to-left text), Home and End jump to
+  the ends, and a typed letter jumps to the next item starting with it. Enter, Space or a click on the row selects;
+  focus alone does not, and a click on the chevron only opens or closes. Closed children stay mounted but `hidden`.
 - **Table**: a `<table>` in a pane that scrolls both ways, so the header stays put while the rows scroll under it. Its
   ref and props go to the `<table>`; a **TableCaption** names it. Bound the pane's height with
   `--pc-table-max-height` (`none`) on the Table's parent or above. `density="compact"` tightens the rows, whose
@@ -253,8 +253,9 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   ("Dismiss") names each Dismiss button. `danger` toasts go to an `alert` live region and the rest to a `status` one,
   so the two groups stack apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while the pointer or
   focus is on the toasts, and enters with a short animation that reduced motion turns off. Closing one from the
-  keyboard moves focus to the next toast, or back to where it was before the toasts. While a Dialog or Drawer
-  is open the region moves into the topmost one, so toasts stay visible, announced and usable, and take its theme.
+  keyboard moves focus to the next toast, or back to where it was before the toasts. While a Dialog or Drawer is open
+  the region moves into the topmost one, so toasts stay visible and usable, and take its theme; a transform or filter
+  on that Dialog or Drawer keeps them inside its box.
 - **SegmentedControl**: a pill of choices in a `role="group"` named by `aria-label` or `aria-labelledby`. Each
   **Segment** is a button, or a link with `href` or through `render` (as on NavItem). `selected` sets `aria-pressed` on
   a button (`"false"` on the rest) and `aria-current="page"` on a link, and the raised look follows; you keep which one
@@ -306,11 +307,12 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   `aria-label` or `aria-labelledby`; the title is not a heading, so pass one, such as `<h1>`, when the frame heads a
   page. A long title ends in an ellipsis. Its radius is `--pc-card-radius`, as for Card.
 - **Toolbar**: groups buttons as one tab stop, named by `aria-label` or `aria-labelledby`. `surface` sets it in a
-  raised pill tray (`pc-toolbar`). The arrow keys move between items (left and right, or up and down when
-  `orientation="vertical"`), wrapping and skipping disabled items and those that are, or sit inside, `hidden` (CSS-only
-  hiding is not seen); Home and End jump to the ends, and tabbing back in returns to the last item used. Tooltip and
-  Popover triggers work as items. Text, number, date and similar inputs, selects, text areas and editable content keep
-  their own tab stop and keys, as do TextField, SearchField and a TabList with everything inside them.
+  raised pill tray (`pc-toolbar`). The arrow keys move between items (left and right, following the reading direction,
+  or up and down when `orientation="vertical"`), wrapping and skipping disabled items and those that are, or sit
+  inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the ends, and tabbing back in returns to the
+  last item used. Tooltip and Popover triggers work as items. Text, number, date and similar inputs, selects, text
+  areas and editable content keep their own tab stop and keys, as do TextField, SearchField and a TabList with
+  everything inside them.
 
 Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
 dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger: handlers, refs and
@@ -324,12 +326,11 @@ ProgressBar inside it following the system colours again. The selected Tab or Ta
 `Highlight`, and an invalid field a thicker start edge. A button window dot always shows its glyph.
 
 Apart from Tooltip and Popover, which pass `className` to their trigger, every component appends your `className`
-after its own classes on its element and merges nothing, so it composes with plain `clsx`. Which of two conflicting
-utilities wins is decided by CSS order, not by their order in the attribute: set colours and sizes through the props,
-or force a class with Tailwind's `!` suffix. Skeleton, Spinner, Avatar and ProgressBar keep their default size and
-shape in the `pc-skeleton`, `pc-spinner`, `pc-avatar` and `pc-progress` utilities, Dialog and Drawer in
-`pc-dialog` and `pc-drawer`, WindowFrame and WindowDots in `pc-window`, `pc-window-dots` and
-`pc-window-dot`, and a surfaced Toolbar in `pc-toolbar`, which your size, height, spacing and radius classes override.
+after its own classes on its element and merges nothing, so it composes with plain `clsx`. Default sizes, padding,
+gaps, radii and text sizes sit in `pc-*` utilities from `tokens.css`, such as `pc-badge`, so your own classes for
+those win on the element that takes your `className`; for a Card, set its variables instead. For other conflicts, such
+as colours, the winner is decided by CSS order, not by the order in the attribute: use the props, or force a class
+with Tailwind's `!` suffix.
 
 ### Pill geometry
 
@@ -352,10 +353,9 @@ Browsers without CSS typed arithmetic (before Chrome 140, Safari 26 and Firefox 
 ## Tokens
 
 The tokens are a Tailwind `@theme` block, so each one is both a CSS variable and a utility class; the same file also
-carries the `pc-glass`, `pc-button`, `pc-nested`, `pc-skeleton`, `pc-spinner`, `pc-avatar`, `pc-progress`,
-`pc-dialog`, `pc-drawer`, `pc-window`, `pc-window-dots`, `pc-window-dot` and `pc-toolbar` utilities. Everything except the neutral scale lives under a `pc-`
-prefix, so importing the tokens leaves your app's classes alone. The one exception is `dark:`, which then follows the
-`.dark` class.
+carries the `pc-glass` and `pc-nested` utilities and the ones that hold the components' default shapes. Everything
+except the neutral scale lives under a `pc-` prefix, so importing the tokens leaves your app's classes alone. The one
+exception is `dark:`, which then follows the `.dark` class.
 
 - **Neutral scale** `warm-50` … `warm-950`: one warm grey that carries the interface.
 - **Surfaces** `pc-canvas`, `pc-surface`, `pc-inset`, `pc-raised`, and `pc-glass` (translucent).
@@ -376,8 +376,8 @@ brighter along the top edge and faintly along the right (`shadow-pc-lip` keeps o
 the angle. The `pc-glass` utility adds the backdrop blur and shadow, and falls back to an opaque surface under
 `prefers-reduced-transparency` or where `backdrop-filter` is unsupported.
 
-Dark mode follows a `.dark` class on any ancestor, usually `<html>`: the `pc-` colours and the shadows switch under it,
-the neutral scale stays fixed. Setting `color-scheme` is left to your app.
+Dark mode follows a `.dark` class on any ancestor, usually `<html>`: the `pc-` colours except `pc-scrim`, and the
+shadows, switch under it, the neutral scale stays fixed. Setting `color-scheme` is left to your app.
 
 ## Develop
 
