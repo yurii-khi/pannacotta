@@ -147,7 +147,7 @@ export function TableSortButton({
       type="button"
       {...props}
       className={cx(
-        "pc-table-sort items-center align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse [.text-right>&]:flex-row-reverse [.text-right>&]:[direction:ltr]",
+        "pc-table-sort items-center align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse [.text-right>&:not(:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*))]:flex-row-reverse",
         className,
       )}
     >

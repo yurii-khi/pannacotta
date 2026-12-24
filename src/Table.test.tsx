@@ -703,10 +703,6 @@ it("lines a number column up on its last digit in either reading direction", () 
     expect(cell).toHaveClass("text-right", "tabular-nums");
     expect(cell).not.toHaveAttribute("align");
   }
-  expect(screen.getByRole("button", { name: "Total" })).toHaveClass(
-    "[.text-right>&]:flex-row-reverse",
-    "[.text-right>&]:[direction:ltr]",
-  );
 });
 
 it("takes its parent's height and scrolls inside it when asked to fill", () => {
@@ -720,3 +716,34 @@ it("takes its parent's height and scrolls inside it when asked to fill", () => {
   rerender(<Table aria-label="Jobs" />);
   expect(pane.parentElement).not.toHaveClass("h-full");
 });
+
+it.each([
+  ["ltr", undefined, true],
+  ["rtl", undefined, false],
+  ["rtl", "ltr", true],
+])(
+  "puts a number column's sort arrow left of its label in a %s page, table %s",
+  (page, table, reversed) => {
+    render(
+      <div dir={page}>
+        <table dir={table}>
+          <thead>
+            <tr>
+              <TableHead align="number">
+                <TableSortButton>Total</TableSortButton>
+              </TableHead>
+            </tr>
+          </thead>
+        </table>
+      </div>,
+    );
+    const button = screen.getByRole("button", { name: "Total" });
+    const reverse = [...button.classList].find((name) => name.startsWith("[.text-right"));
+    const selector = reverse
+      ?.slice(1, reverse.lastIndexOf("]:"))
+      .replaceAll("_", " ")
+      .replace("&", "*");
+
+    expect(button.matches(selector ?? "")).toBe(reversed);
+  },
+);
