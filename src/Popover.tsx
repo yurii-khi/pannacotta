@@ -72,6 +72,7 @@ function PopoverPanel({
               {...getFloatingProps()}
               ref={setFloating}
               data-pc-theme={surroundings?.name}
+              dir={surroundings?.dir}
               aria-label={label}
               aria-labelledby={labelledBy}
               style={floatingStyles}

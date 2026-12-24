@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
+import { Dialog } from "./Dialog";
 import { Popover } from "./Popover";
 import { TextField } from "./TextField";
 import { Toolbar } from "./Toolbar";
@@ -350,6 +351,72 @@ it("skips hidden items when choosing the tab stop", async () => {
   await user.tab();
 
   expect(button("Save")).toHaveFocus();
+});
+
+function checkVisibilityByStyle() {
+  Object.assign(HTMLElement.prototype, {
+    checkVisibility(this: HTMLElement) {
+      const { display, visibility } = getComputedStyle(this);
+      return display !== "none" && visibility !== "hidden";
+    },
+  });
+  onTestFinished(() => void Reflect.deleteProperty(HTMLElement.prototype, "checkVisibility"));
+}
+
+it("moves its tab stop when a change of size hides the item, and keeps one while all are hidden", () => {
+  checkVisibilityByStyle();
+  let resized = () => {};
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: () => void) {
+        resized = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  onTestFinished(() => void vi.unstubAllGlobals());
+  render(
+    <Toolbar aria-label="Row">
+      <button type="button">Edit</button>
+      <button type="button">Delete</button>
+    </Toolbar>,
+  );
+  const [edit, remove] = screen.getAllByRole("button") as [HTMLElement, HTMLElement];
+
+  edit.style.visibility = "hidden";
+  resized();
+  expect([edit.tabIndex, remove.tabIndex]).toEqual([-1, 0]);
+
+  remove.style.visibility = "hidden";
+  resized();
+  expect([edit.tabIndex, remove.tabIndex]).toEqual([-1, 0]);
+});
+
+it("passes over an item its styles hide, and leaves a dialog among them its own tab stops", async () => {
+  const user = userEvent.setup();
+  checkVisibilityByStyle();
+  render(
+    <Toolbar aria-label="Formatting">
+      <button type="button" style={{ display: "none" }}>
+        Undo
+      </button>
+      <button type="button">Bold</button>
+      <Dialog open onOpenChange={() => {}} aria-label="Link">
+        <button type="button">Insert</button>
+      </Dialog>
+      <button type="button">Italic</button>
+    </Toolbar>,
+  );
+
+  await user.tab();
+  expect(screen.getByRole("button", { name: "Bold" })).toHaveFocus();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("button", { name: "Italic" })).toHaveFocus();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("button", { name: "Bold" })).toHaveFocus();
+  expect(screen.getByRole("button", { name: "Insert" })).not.toHaveAttribute("tabindex");
 });
 
 it("wraps items in a raised pill tray when surface is set, yielding to a consumer's classes", async () => {

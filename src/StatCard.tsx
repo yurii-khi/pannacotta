@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { Badge } from "./Badge";
 import { hasContent } from "./buttonParts";
@@ -18,6 +18,41 @@ export type StatCardProps = Omit<CardProps, "children"> &
     footer?: ReactNode;
   };
 
+function useFittingText(content: ReactNode) {
+  const text = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const node = text.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const line = document.createRange();
+    if (!("getBoundingClientRect" in line)) return;
+    line.selectNodeContents(node);
+    const room = () => node.getBoundingClientRect().width / line.getBoundingClientRect().width;
+    const fit = () => {
+      let scale = 1;
+      const setScale = (next: number) => {
+        scale = next;
+        node.style.fontSize = `max(min(var(--text-pc-title), var(--text-pc-display)), var(--text-pc-display) * ${scale.toFixed(3)})`;
+      };
+      node.style.fontSize = "";
+      node.style.overflowWrap = "normal";
+      for (let pass = 0; pass < 3 && room() < 1; pass++) setScale(scale * room());
+      if (scale < 1) setScale(scale * 0.98);
+      if (room() < 1) node.style.overflowWrap = "";
+    };
+    fit();
+    const size = new ResizeObserver(fit);
+    size.observe(node);
+    document.fonts?.addEventListener("loadingdone", fit);
+    return () => {
+      size.disconnect();
+      document.fonts?.removeEventListener("loadingdone", fit);
+    };
+  }, [content]);
+
+  return text;
+}
+
 export function StatCard({
   label,
   value,
@@ -28,6 +63,7 @@ export function StatCard({
   ...props
 }: StatCardProps) {
   const labelId = useId();
+  const figure = useFittingText(value);
   const hasTrend = tone !== undefined && hasContent(trend);
 
   return (
@@ -46,7 +82,12 @@ export function StatCard({
       >
         {label}
       </div>
-      <div className="col-span-full text-pc-display tabular-nums">{value}</div>
+      <div
+        ref={figure}
+        className="col-span-full min-h-(--text-pc-display) text-pc-display wrap-break-word tabular-nums"
+      >
+        {value}
+      </div>
       {hasTrend && (
         <Badge tone={tone} className="col-start-2 row-start-1 self-start justify-self-end">
           {trend}

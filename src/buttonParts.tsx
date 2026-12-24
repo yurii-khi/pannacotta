@@ -10,7 +10,7 @@ export const buttonVariants: Record<ButtonVariant, string> = {
   primary:
     "bg-pc-primary text-pc-on-primary shadow-pc-filled enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-primary/90",
   secondary:
-    "bg-pc-raised text-pc-fg shadow-pc-raised enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-inset",
+    "bg-pc-raised text-pc-fg shadow-pc-raised enabled:not-aria-busy:not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--color-pc-raised)_95%,var(--color-pc-fg))]",
   ghost:
     "text-pc-fg enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-inset enabled:not-aria-busy:not-aria-disabled:active:bg-pc-inset",
   danger:

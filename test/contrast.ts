@@ -112,7 +112,13 @@ export function describeContrast(name: string, theme: Map<string, string>) {
       }
     });
 
-    it("keeps fg and fg-muted readable on a picked row and in a faint track", () => {
+    it.each(["fg", "fg-muted", "danger"])("%s on a selected table row", (text) => {
+      const [red, green, blue] = t("primary");
+      const fill = isSet("picked") ? t("picked") : over([red, green, blue, 0.12], t("surface"));
+      expect(contrast(t(text), fill)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it("keeps fg and fg-muted readable on a picked item and in a faint track", () => {
       for (const text of ["fg", "fg-muted"]) {
         expect(contrast(t(text), picked())).toBeGreaterThanOrEqual(4.5);
         expect(contrast(t(text), over(faint(), t("surface")))).toBeGreaterThanOrEqual(4.5);

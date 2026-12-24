@@ -23,10 +23,12 @@ export type Trigger = ReactElement<TriggerProps>;
 
 function themeAround(reference: Element) {
   const mode = reference.closest(".dark, .light");
-  const scheme = getComputedStyle(reference).getPropertyValue("--pc-scheme").trim();
+  const style = getComputedStyle(reference);
+  const scheme = style.getPropertyValue("--pc-scheme").trim();
   return {
     mode: mode ? scheme || (mode.matches(".dark") ? "dark" : "light") : undefined,
     name: reference.closest("[data-pc-theme]")?.getAttribute("data-pc-theme") ?? undefined,
+    dir: style.direction,
   };
 }
 

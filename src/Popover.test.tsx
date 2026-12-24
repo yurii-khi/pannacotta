@@ -239,3 +239,21 @@ it("leaves its panel unmarked outside a theme", async () => {
   expect(dialog).not.toHaveClass("dark", "light");
   expect(dialog).not.toHaveAttribute("data-pc-theme");
 });
+
+it("reads in its trigger's direction, and a tooltip likewise", async () => {
+  const user = userEvent.setup();
+  render(
+    <div style={{ direction: "rtl" }}>
+      <Popover label="Filters" defaultOpen trigger={<button type="button">Filter</button>}>
+        Body
+      </Popover>
+      <Tooltip content="Add a row" delay={0}>
+        <button type="button">Add</button>
+      </Tooltip>
+    </div>,
+  );
+
+  expect(await screen.findByRole("dialog", { name: "Filters" })).toHaveAttribute("dir", "rtl");
+  await user.hover(screen.getByRole("button", { name: "Add" }));
+  expect(await screen.findByRole("tooltip")).toHaveAttribute("dir", "rtl");
+});

@@ -75,6 +75,7 @@ function TooltipPanel({
           <div
             {...getFloatingProps()}
             ref={setFloating}
+            dir={surroundings?.dir}
             id={id}
             role="tooltip"
             data-pc-theme={surroundings?.name}
