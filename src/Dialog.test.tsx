@@ -408,8 +408,10 @@ it("gives focus back when it leaves the page while open, unless focus has moved 
   edit.focus();
   rerender(view(true));
   screen.getByRole("textbox").focus();
+  const focus = vi.spyOn(edit, "focus");
   rerender(view(false));
   expect(edit).toHaveFocus();
+  expect(focus).toHaveBeenCalledWith({ preventScroll: true });
 
   rerender(view(true));
   next.focus();

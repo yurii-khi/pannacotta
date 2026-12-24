@@ -81,8 +81,8 @@ function Modal({
 
   useEffect(
     () => () => {
-      const removedOpen = dialog?.open && !dialog.isConnected;
-      if (removedOpen && document.activeElement === document.body) opener.current?.focus();
+      if (dialog?.open && document.activeElement === document.body)
+        opener.current?.focus({ preventScroll: true });
     },
     [dialog],
   );
