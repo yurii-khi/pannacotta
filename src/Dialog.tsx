@@ -31,7 +31,12 @@ export type DialogProps = ModalProps & { description?: ReactNode };
 export type DrawerProps = ModalProps & { closeLabel: string; side?: "start" | "end" | undefined };
 
 function focusFirst(body: HTMLElement, selector: string) {
-  body.querySelector<HTMLElement>(selector)?.focus();
+  const fold = body.getBoundingClientRect().bottom;
+  for (const control of body.querySelectorAll<HTMLElement>(selector)) {
+    if (control.getBoundingClientRect().top > fold) return;
+    control.focus();
+    if (document.activeElement === control) return;
+  }
 }
 
 function Modal({
@@ -64,9 +69,9 @@ function Modal({
       opener.current = document.activeElement as HTMLElement | null;
       dialog?.showModal();
       const body = scroller.current;
-      const focused = document.activeElement;
-      if (body && focused === body) focusFirst(body, focusable);
-      if (body && fieldFirst && focused === closeButton.current) focusFirst(body, field);
+      if (body && document.activeElement === body) focusFirst(body, focusable);
+      if (body && fieldFirst && document.activeElement === closeButton.current)
+        focusFirst(body, field);
     }
     if (!open && dialog?.open) dialog.close();
     if (!open || !dialog) return;

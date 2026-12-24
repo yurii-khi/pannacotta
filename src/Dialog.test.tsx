@@ -280,6 +280,9 @@ describe("where focus starts", () => {
       pick(this).focus();
     });
   }
+  const cannotFocus = (hidden: HTMLElement | null) => {
+    if (hidden) hidden.focus = () => {};
+  };
   const closeButton = (dialog: HTMLElement) => dialog.querySelector("button") as HTMLElement;
 
   it("is its first control when the browser would focus its scrolling body", () => {
@@ -308,6 +311,39 @@ describe("where focus starts", () => {
     );
 
     expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  });
+
+  it("is that field when the browser would focus a scrolling body, past hidden ones", () => {
+    browserFocuses((dialog) => {
+      const body = dialog.firstElementChild as HTMLElement;
+      body.tabIndex = -1;
+      return body;
+    });
+    render(
+      <Dialog open onOpenChange={() => {}} title="Address" closeLabel="Close">
+        <input type="file" aria-label="Photo" ref={cannotFocus} />
+        <input aria-label="Street" />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  });
+
+  it("stays at the top when the first field is below the fold", () => {
+    browserFocuses(closeButton);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return new DOMRect(0, this.matches("input") ? 900 : 0, 100, 400);
+    });
+    render(
+      <Dialog open onOpenChange={() => {}} title="Terms" closeLabel="Close">
+        <p>Long text</p>
+        <input type="checkbox" aria-label="I agree" />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
   });
 
   it("stays on the close button without a field, and in a drawer", () => {

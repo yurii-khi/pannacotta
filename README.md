@@ -274,7 +274,7 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
 - **Dialog**: a modal on the native `<dialog>`, shown while `open` is true; `title` names it from a heading, or it
   needs an `aria-label` or `aria-labelledby`, and `description` describes it. `footer` holds your buttons at the end
   of a strip that stays in view while the content scrolls; a submit button there names its form with `form`. It moves
-  focus inside on opening (past the close button, to the first field if there is one), keeps the rest of the page
+  focus inside on opening (past the close button, to the first field if one is in view), keeps the rest of the page
   inert behind a dimmed backdrop, and returns focus to where it was on closing. Escape, a click on the backdrop (from
   Chrome 134, Firefox 141 and Safari 27.3; in Firefox and in Chrome before 154 a tap on the backdrop also reaches what
   lies under it) and the close button (shown when you pass its `closeLabel`) close it and call `onOpenChange(false)`;
