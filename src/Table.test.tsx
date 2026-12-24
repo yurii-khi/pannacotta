@@ -648,3 +648,18 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("button"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("cell"))).toEqual([]);
 });
+
+it("highlights a row header with its selected row when colours are forced", () => {
+  render(
+    <table>
+      <tbody>
+        <TableRow selected>
+          <TableHead scope="row">Ada</TableHead>
+        </TableRow>
+      </tbody>
+    </table>,
+  );
+
+  expect(screen.getByRole("row").className).toContain("forced-colors:[&>.sticky]:[background:");
+  expect(screen.getByRole("rowheader")).toHaveClass("sticky");
+});
