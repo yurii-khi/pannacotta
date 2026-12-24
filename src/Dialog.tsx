@@ -1,12 +1,13 @@
 import { useMergeRefs } from "@floating-ui/react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
+import { firstTabStop, isSkippedByTab } from "./focus";
 import { joinIds, PortalRoot } from "./floating";
 import { IconButton } from "./IconButton";
-import { closeModal, enterModal, leaveModal } from "./modals";
-import { field, focusable, useScroller } from "./scroller";
+import { closeModal, closeQuietly, isQuiet, leaveModal, openModal } from "./modals";
+import { useScroller } from "./scroller";
 import { Close } from "./tone";
 
 type Heading =
@@ -30,13 +31,12 @@ export type DialogProps = ModalProps & { description?: ReactNode };
 
 export type DrawerProps = ModalProps & { closeLabel: string; side?: "start" | "end" | undefined };
 
-function focusFirst(body: HTMLElement, selector: string) {
+const field = 'input:not([type="hidden"]), select, textarea';
+
+function focusFirst(body: HTMLElement, selector?: string) {
+  const first = firstTabStop(body, selector);
   const fold = body.getBoundingClientRect().bottom;
-  for (const control of body.querySelectorAll<HTMLElement>(selector)) {
-    if (control.getBoundingClientRect().top > fold) return;
-    control.focus();
-    if (document.activeElement === control) return;
-  }
+  if (first && first.getBoundingClientRect().top <= fold) first.focus();
 }
 
 function Modal({
@@ -56,7 +56,6 @@ function Modal({
 }: DialogProps & { fieldFirst?: boolean }) {
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const dialogRef = useMergeRefs([ref, setDialog]);
-  const opener = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const { scroller, tabIndex } = useScroller();
   const hasFooter = hasContent(footer);
@@ -65,27 +64,23 @@ function Modal({
   const descriptionId = hasContent(description) ? `${id}-description` : undefined;
 
   useLayoutEffect(() => {
-    if (open && !dialog?.open) {
-      opener.current = document.activeElement as HTMLElement | null;
-      dialog?.showModal();
-      const body = scroller.current;
-      if (body && document.activeElement === body) focusFirst(body, focusable);
-      if (body && fieldFirst && document.activeElement === closeButton.current)
-        focusFirst(body, field);
+    if (!dialog) return;
+    if (!open) {
+      closeModal(dialog);
+      if (dialog.open) dialog.close();
+      return;
     }
-    if (!open && dialog?.open) dialog.close();
-    if (!open || !dialog) return;
-    enterModal(dialog);
+    openModal(dialog, () => {
+      const body = scroller.current;
+      const start = document.activeElement;
+      if (!body) return;
+      if (start === body || (body.contains(start) && isSkippedByTab(start))) focusFirst(body);
+      if (fieldFirst && document.activeElement === closeButton.current) focusFirst(body, field);
+    });
     return () => leaveModal(dialog);
   }, [open, dialog, scroller, fieldFirst]);
 
-  useEffect(
-    () => () => {
-      if (dialog?.open && document.activeElement === document.body)
-        opener.current?.focus({ preventScroll: true });
-    },
-    [dialog],
-  );
+  useLayoutEffect(() => () => void (dialog && closeQuietly(dialog)), [dialog]);
 
   return (
     <dialog
@@ -95,14 +90,15 @@ function Modal({
       aria-labelledby={props["aria-labelledby"] ?? titleId}
       aria-describedby={joinIds(descriptionId, props["aria-describedby"])}
       onBeforeToggle={(event) => {
+        if (isQuiet(event.target as Element)) return;
         onBeforeToggle?.(event);
         if (event.target === event.currentTarget && event.newState === "closed")
           closeModal(event.currentTarget);
       }}
       onClose={(event) => {
-        if (event.target !== event.currentTarget) return;
-        onClose?.(event);
+        if (event.target !== event.currentTarget || isQuiet(event.currentTarget)) return;
         if (event.currentTarget.open) return;
+        onClose?.(event);
         closeModal(event.currentTarget);
         if (open) onOpenChange(false);
       }}
