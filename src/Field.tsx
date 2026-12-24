@@ -43,7 +43,7 @@ export function Field({
   return (
     <div
       className={cx(
-        "grid content-start gap-1 text-pc-body text-pc-fg has-[>[data-pc-field]>[data-part=input]:disabled]:opacity-50",
+        "pc-field content-start text-pc-fg has-[>[data-pc-field]>[data-part=input]:disabled]:opacity-50",
         className,
       )}
     >
