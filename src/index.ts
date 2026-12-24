@@ -78,6 +78,7 @@ export type {
   TableProps,
   TableRowProps,
   TableSkeletonRowsProps,
+  TableSelectionBarProps,
   TableStateProps,
   TableStateRowProps,
 } from "./Table";

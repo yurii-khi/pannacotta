@@ -4,11 +4,12 @@ import { useScroller } from "./scroller";
 import { Skeleton } from "./Skeleton";
 
 export type TableDensity = "comfortable" | "compact";
-export type TableAlign = "start" | "center" | "end";
+export type TableAlign = "start" | "center" | "end" | "number";
 
 export type TableProps = ComponentPropsWithRef<"table"> & {
   density?: TableDensity | undefined;
   striped?: boolean | undefined;
+  fill?: boolean | undefined;
 };
 
 function measurePinned(pane: HTMLElement) {
@@ -19,16 +20,25 @@ function measurePinned(pane: HTMLElement) {
 export function Table({
   density = "comfortable",
   striped = false,
+  fill = false,
   className,
   ...props
 }: TableProps) {
   const { scroller, tabIndex } = useScroller(measurePinned);
 
   return (
-    <div className="relative isolate rounded-pc-xl bg-pc-surface text-pc-fg after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:shadow-pc-pane has-[>div>table:focus-visible]:after:outline-2 has-[>div>table:focus-visible]:after:-outline-offset-2 has-[>div>table:focus-visible]:after:outline-pc-primary forced-colors:border">
+    <div
+      className={cx(
+        "relative isolate rounded-pc-xl bg-pc-surface text-pc-fg after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:shadow-pc-pane has-[>div>table:focus-visible]:after:outline-2 has-[>div>table:focus-visible]:after:-outline-offset-2 has-[>div>table:focus-visible]:after:outline-pc-primary forced-colors:border",
+        fill && "flex h-full min-h-0 flex-col",
+      )}
+    >
       <div
         ref={scroller}
-        className="max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)"
+        className={cx(
+          "max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)",
+          fill && "min-h-0 flex-1",
+        )}
       >
         <table
           tabIndex={tabIndex}
@@ -66,7 +76,7 @@ export function TableRow({ selected, className, ...props }: TableRowProps) {
       className={cx(
         "bg-(--pc-row-fill) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary",
         selected
-          ? "bg-pc-raised text-pc-fg shadow-pc-raised forced-color-adjust-none [--pc-row-fill:var(--color-pc-raised)] forced-colors:bg-transparent forced-colors:text-[HighlightText] forced-colors:shadow-[inset_0_0_0_9999px_Highlight] forced-colors:focus-visible:outline-[HighlightText] forced-colors:[&_:focus-visible]:outline-[HighlightText] forced-colors:[&_:is(a,button)]:bg-[ButtonFace]! forced-colors:[&_a]:text-[LinkText]! forced-colors:[&_button]:text-[ButtonText]! forced-colors:[&>.sticky]:[background:linear-gradient(Highlight,Highlight)_Canvas]"
+          ? "text-pc-fg forced-color-adjust-none [--pc-row-fill:color-mix(in_oklab,var(--color-pc-primary)_12%,var(--color-pc-surface))] forced-colors:bg-transparent forced-colors:text-[HighlightText] forced-colors:shadow-[inset_0_0_0_9999px_Highlight] forced-colors:focus-visible:outline-[HighlightText] forced-colors:[&_:focus-visible]:outline-[HighlightText] forced-colors:[&_:is(a,button)]:bg-[ButtonFace]! forced-colors:[&_a]:text-[LinkText]! forced-colors:[&_button]:text-[ButtonText]! forced-colors:[&>.sticky]:[background:linear-gradient(Highlight,Highlight)_Canvas]"
           : "forced-colors:focus-visible:outline-[CanvasText] [tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]",
         className,
       )}
@@ -78,9 +88,12 @@ const aligns: Record<TableAlign, string> = {
   start: "text-start",
   center: "text-center",
   end: "text-end tabular-nums",
+  number: "text-right tabular-nums",
 };
 
 const stickyEnd = "sticky end-0 border-s border-pc-fg/10";
+const rowRing =
+  "after:pointer-events-none after:absolute after:inset-0 after:-start-px after:-top-px after:hidden after:border-2 after:border-s-0 after:border-pc-primary [tr:focus-visible>&]:after:block [tbody>tr:first-child>&]:after:top-0 forced-colors:after:border-[CanvasText] forced-colors:[tr[aria-selected=true]>&]:after:border-[HighlightText]";
 
 type CellOptions = { align?: TableAlign | undefined; sticky?: "end" | undefined };
 
@@ -88,7 +101,7 @@ function cellLook({ align = "start", sticky }: CellOptions) {
   return cx(
     "pc-table-cell border-t border-pc-fg/10 [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
     aligns[align],
-    sticky && `${stickyEnd} bg-(--pc-row-fill,var(--color-pc-surface))`,
+    sticky && `${stickyEnd} ${rowRing} bg-(--pc-row-fill,var(--color-pc-surface))`,
   );
 }
 
@@ -136,7 +149,7 @@ export function TableSortButton({
       type="button"
       {...props}
       className={cx(
-        "pc-table-sort items-center align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse",
+        "pc-table-sort items-center align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse [.text-right>&:not(:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*))]:flex-row-reverse",
         className,
       )}
     >
@@ -155,16 +168,25 @@ export function TableSortButton({
   );
 }
 
-export function TableSelectionBar({ className, ...props }: ComponentPropsWithRef<"div">) {
+export type TableSelectionBarProps = ComponentPropsWithRef<"div"> & { actions?: ReactNode };
+
+export function TableSelectionBar({
+  actions,
+  className,
+  children,
+  ...props
+}: TableSelectionBarProps) {
   return (
     <div
       {...props}
-      role="status"
       className={cx(
-        "pc-table-selection-bar flex-wrap items-center text-pc-fg not-empty:border not-empty:border-pc-fg/10 not-empty:bg-pc-inset not-empty:shadow-pc-well",
+        "pc-table-selection-bar flex-wrap items-center text-pc-fg has-[>:not(:empty)]:border has-[>:not(:empty)]:border-pc-fg/10 has-[>:not(:empty)]:bg-pc-inset has-[>:not(:empty)]:shadow-pc-well",
         className,
       )}
-    />
+    >
+      <div role="status">{children}</div>
+      {actions}
+    </div>
   );
 }
 
