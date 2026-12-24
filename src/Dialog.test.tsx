@@ -352,3 +352,37 @@ it("keeps a footer in view below the content that scrolls", () => {
   expect(body.nextElementSibling).toBeNull();
   expect(body).toHaveClass("rounded-[inherit]");
 });
+
+it("gives focus back when it leaves the page while open, unless focus has moved on", () => {
+  const view = (dialog: boolean) => (
+    <>
+      <button type="button">Edit</button>
+      <button type="button">Next</button>
+      {dialog && (
+        <Dialog open onOpenChange={() => {}} title="Address">
+          <input aria-label="Street" />
+        </Dialog>
+      )}
+    </>
+  );
+  const { rerender } = render(view(false));
+  const edit = screen.getByRole("button", { name: "Edit" });
+  const next = screen.getByRole("button", { name: "Next" });
+
+  edit.focus();
+  rerender(view(true));
+  screen.getByRole("textbox").focus();
+  rerender(view(false));
+  expect(edit).toHaveFocus();
+
+  rerender(view(true));
+  next.focus();
+  rerender(view(false));
+  expect(next).toHaveFocus();
+
+  rerender(view(true));
+  act(() => dialog().close());
+  next.blur();
+  rerender(view(false));
+  expect(document.body).toHaveFocus();
+});

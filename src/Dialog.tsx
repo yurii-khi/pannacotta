@@ -1,5 +1,5 @@
 import { useMergeRefs } from "@floating-ui/react";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
@@ -51,6 +51,7 @@ function Modal({
 }: DialogProps & { fieldFirst?: boolean }) {
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const dialogRef = useMergeRefs([ref, setDialog]);
+  const opener = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const { scroller, tabIndex } = useScroller();
   const hasFooter = hasContent(footer);
@@ -60,6 +61,7 @@ function Modal({
 
   useLayoutEffect(() => {
     if (open && !dialog?.open) {
+      opener.current = document.activeElement as HTMLElement | null;
       dialog?.showModal();
       const body = scroller.current;
       const focused = document.activeElement;
@@ -71,6 +73,14 @@ function Modal({
     enterModal(dialog);
     return () => leaveModal(dialog);
   }, [open, dialog, scroller, fieldFirst]);
+
+  useEffect(
+    () => () => {
+      const removedOpen = dialog?.open && !dialog.isConnected;
+      if (removedOpen && document.activeElement === document.body) opener.current?.focus();
+    },
+    [dialog],
+  );
 
   return (
     <dialog
