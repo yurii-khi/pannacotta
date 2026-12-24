@@ -218,6 +218,22 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("dialog", { name: "Menu" }))).toEqual([]);
 });
 
+it("stays open when a dialog inside it closes", () => {
+  const onOpenChange = vi.fn();
+  const onClose = vi.fn();
+  render(
+    <Dialog open onOpenChange={onOpenChange} onClose={onClose} aria-label="Edit">
+      <Dialog open onOpenChange={() => {}} aria-label="Discard?">
+        Body
+      </Dialog>
+    </Dialog>,
+  );
+
+  screen.getByRole<HTMLDialogElement>("dialog", { name: "Discard?" }).close();
+  expect(onOpenChange).not.toHaveBeenCalled();
+  expect(onClose).not.toHaveBeenCalled();
+});
+
 it("focuses its first control when the browser would focus its scrolling body", () => {
   vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
     this: HTMLDialogElement,

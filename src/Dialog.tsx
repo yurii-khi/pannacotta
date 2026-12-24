@@ -68,6 +68,7 @@ function Modal({
       aria-labelledby={props["aria-labelledby"] ?? titleId}
       aria-describedby={joinIds(descriptionId, props["aria-describedby"])}
       onClose={(event) => {
+        if (event.target !== event.currentTarget) return;
         leaveModal(event.currentTarget);
         onClose?.(event);
         if (open) onOpenChange(false);
