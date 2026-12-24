@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Tree, TreeItem } from "./Tree";
 import type { TreeProps } from "./Tree";
+import { losingOverrides } from "../test/overrides";
 
 function Files({ music = true, ...props }: Partial<TreeProps> & { music?: boolean }) {
   return (
@@ -340,4 +341,15 @@ it("throws outside a Tree", () => {
   expect(() => render(<TreeItem value="music" label="Music" />)).toThrow(
     "TreeItem must be rendered inside Tree",
   );
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <Tree aria-label="Files">
+      <TreeItem value="a" label="Notes" />
+    </Tree>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("tree"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("treeitem"))).toEqual([]);
 });

@@ -139,7 +139,7 @@ export function Tree({
 
   return (
     <TreeContext value={state}>
-      <ul {...props} ref={listRef} role="tree" className={cx("grid gap-0.5", className)} />
+      <ul {...props} ref={listRef} role="tree" className={cx("pc-tree", className)} />
     </TreeContext>
   );
 }

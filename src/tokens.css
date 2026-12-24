@@ -517,3 +517,8 @@
   display: flex;
   gap: calc(var(--spacing) * 1);
 }
+
+@utility pc-tree {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+}
