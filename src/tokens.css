@@ -370,3 +370,9 @@
   height: calc(var(--spacing) * 4);
   border-radius: var(--radius-pc-sm);
 }
+
+@utility pc-input {
+  display: block;
+  min-width: 0;
+  padding-block: calc(var(--spacing) * 1.5);
+}

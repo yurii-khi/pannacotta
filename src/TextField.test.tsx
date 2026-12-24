@@ -2,6 +2,7 @@ import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TextField } from "./TextField";
+import { losingOverrides } from "../test/overrides";
 
 it("is a text box named by its label and described by its description", async () => {
   const user = userEvent.setup();
@@ -170,4 +171,10 @@ it("keeps its rows at their own height beside a taller neighbour and shrinks ins
 
   expect(box).toHaveClass("min-w-0");
   expect(box?.parentElement).toHaveClass("content-start");
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(<TextField label="Email" />);
+
+  expect(await losingOverrides(screen.getByRole("textbox"))).toEqual([]);
 });
