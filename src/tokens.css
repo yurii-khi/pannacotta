@@ -430,3 +430,11 @@
   padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 1);
   border-radius: var(--radius-pc-sm);
 }
+
+@utility pc-popover {
+  display: block;
+  min-width: calc(var(--spacing) * 48);
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-pc-lg);
+  @apply text-pc-body;
+}

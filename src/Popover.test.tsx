@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Popover } from "./Popover";
 import { Tooltip } from "./Tooltip";
+import { losingOverrides } from "../test/overrides";
 
 function Filters(props: { onTriggerClick?: () => void }) {
   return (
@@ -201,4 +202,14 @@ it("lets Escape close a tooltip inside it before closing itself", async () => {
 
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <Popover label="Filters" defaultOpen trigger={<button type="button">Filter</button>}>
+      Body
+    </Popover>,
+  );
+
+  expect(await losingOverrides(await screen.findByRole("dialog"))).toEqual([]);
 });
