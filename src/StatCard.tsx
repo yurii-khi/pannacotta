@@ -35,7 +35,7 @@ export function StatCard({
       {...props}
       role="group"
       aria-labelledby={labelId}
-      className={cx("grid grid-cols-[minmax(0,1fr)_auto] content-start gap-3", className)}
+      className={cx("pc-stat-card grid-cols-[minmax(0,1fr)_auto] content-start", className)}
     >
       <div
         id={labelId}
