@@ -38,10 +38,8 @@ export function Alert({
       role={tone === "danger" ? "alert" : "status"}
       {...props}
       className={cx(
-        "flex items-start gap-2 text-pc-body text-pc-fg",
-        band &&
-          shown &&
-          `rounded-pc-lg px-3 py-2 shadow-pc-raised forced-colors:border ${bands[tone]}`,
+        "pc-alert items-start text-pc-fg",
+        band && shown && `pc-alert-band shadow-pc-raised forced-colors:border ${bands[tone]}`,
         className,
       )}
     >
