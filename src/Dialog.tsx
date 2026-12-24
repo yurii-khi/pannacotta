@@ -5,7 +5,7 @@ import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
 import { joinIds, PortalRoot } from "./floating";
 import { IconButton } from "./IconButton";
-import { enterModal, leaveModal } from "./modals";
+import { closeModal, enterModal, leaveModal } from "./modals";
 import { focusable, useScroller } from "./scroller";
 import { Close } from "./tone";
 
@@ -71,7 +71,7 @@ function Modal({
         if (event.target !== event.currentTarget) return;
         onClose?.(event);
         if (event.currentTarget.open) return;
-        leaveModal(event.currentTarget);
+        closeModal(event.currentTarget);
         if (open) onOpenChange(false);
       }}
       className={cx(

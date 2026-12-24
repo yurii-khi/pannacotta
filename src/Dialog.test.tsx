@@ -246,6 +246,24 @@ it("stays open when it was opened again before the browser reported the close", 
   expect(onOpenChange).not.toHaveBeenCalled();
 });
 
+it("closes the dialogs inside it, which would keep the page inert unseen", () => {
+  const onOpenChange = vi.fn();
+  const view = (inner: boolean) => (
+    <Dialog open onOpenChange={() => {}} aria-label="Edit">
+      <Dialog open={inner} onOpenChange={onOpenChange} aria-label="Discard?">
+        Body
+      </Dialog>
+    </Dialog>
+  );
+  const { rerender } = render(view(false));
+  rerender(view(true));
+  const inner = screen.getByRole<HTMLDialogElement>("dialog", { name: "Discard?" });
+
+  act(() => dialog().close());
+  expect(inner.open).toBe(false);
+  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+});
+
 it("focuses its first control when the browser would focus its scrolling body", () => {
   vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
     this: HTMLDialogElement,

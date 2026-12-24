@@ -325,6 +325,24 @@ describe("while a modal is open", () => {
     expect(modal("Confirm")).toContainElement(region());
   });
 
+  it("comes back to the page when a dialog closes with one open inside it", () => {
+    const view = (outer: boolean, inner: boolean) => (
+      <ToastProvider>
+        <Dialog open={outer} onOpenChange={() => {}} aria-label="Edit">
+          <Dialog open={inner} onOpenChange={() => {}} aria-label="Discard?">
+            Body
+          </Dialog>
+        </Dialog>
+      </ToastProvider>
+    );
+    const { rerender } = render(view(true, false));
+    rerender(view(true, true));
+    expect(modal("Discard?")).toContainElement(region());
+
+    rerender(view(false, true));
+    expect(region().closest("dialog")).toBeNull();
+  });
+
   it("leaves nothing in the modal when the provider unmounts", () => {
     const view = (provided: boolean) => (
       <>

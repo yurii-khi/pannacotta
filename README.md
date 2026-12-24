@@ -276,9 +276,10 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   on the backdrop (from Chrome 134, Firefox 141 and Safari 27.3; in Firefox and in Chrome before 154 a tap on the
   backdrop also reaches what lies under it) and the close button (shown when you pass its `closeLabel`) close it and
   call `onOpenChange(false)`; set `open` to false in return, since it closes either way. Setting `open` to false
-  closes it without the call. Its ref and other props go to the `<dialog>`. While its content scrolls and holds
-  nothing to focus, it is a tab stop itself. Tooltips and Popovers inside it render inside the dialog, so they stay
-  usable, and Escape closes an open one before the dialog. The toasts move into it while it is open.
+  closes it without the call. Closing it closes any dialog open inside it. Its ref and other props go to the
+  `<dialog>`. While its content scrolls and holds nothing to focus, it is a tab stop itself. Tooltips and Popovers
+  inside it render inside the dialog, so they stay usable, and Escape closes an open one before the dialog. The toasts
+  move into it while it is open.
 - **Drawer**: the same modal as a full-height panel at the `start` (default) or `end` edge, for a menu or sidebar on a
   small screen. It takes the same props, without `description`, and needs a `closeLabel`, so its close button is there
   wherever the backdrop does not close it.
