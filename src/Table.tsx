@@ -9,6 +9,7 @@ export type TableAlign = "start" | "center" | "end" | "number";
 export type TableProps = ComponentPropsWithRef<"table"> & {
   density?: TableDensity | undefined;
   striped?: boolean | undefined;
+  fill?: boolean | undefined;
 };
 
 function measurePinned(pane: HTMLElement) {
@@ -19,16 +20,25 @@ function measurePinned(pane: HTMLElement) {
 export function Table({
   density = "comfortable",
   striped = false,
+  fill = false,
   className,
   ...props
 }: TableProps) {
   const { scroller, tabIndex } = useScroller(measurePinned);
 
   return (
-    <div className="relative isolate rounded-pc-xl bg-pc-surface text-pc-fg after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:shadow-pc-pane has-[>div>table:focus-visible]:after:outline-2 has-[>div>table:focus-visible]:after:-outline-offset-2 has-[>div>table:focus-visible]:after:outline-pc-primary forced-colors:border">
+    <div
+      className={cx(
+        "relative isolate rounded-pc-xl bg-pc-surface text-pc-fg after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:shadow-pc-pane has-[>div>table:focus-visible]:after:outline-2 has-[>div>table:focus-visible]:after:-outline-offset-2 has-[>div>table:focus-visible]:after:outline-pc-primary forced-colors:border",
+        fill && "flex h-full min-h-0 flex-col",
+      )}
+    >
       <div
         ref={scroller}
-        className="max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)"
+        className={cx(
+          "max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)",
+          fill && "min-h-0 flex-1",
+        )}
       >
         <table
           tabIndex={tabIndex}

@@ -708,3 +708,15 @@ it("lines a number column up on its last digit in either reading direction", () 
     "[.text-right>&]:[direction:ltr]",
   );
 });
+
+it("takes its parent's height and scrolls inside it when asked to fill", () => {
+  const { rerender } = render(<Table fill aria-label="Jobs" />);
+  const table = screen.getByRole("table");
+  const pane = table.parentElement as HTMLElement;
+
+  expect(pane.parentElement).toHaveClass("flex", "h-full", "min-h-0", "flex-col");
+  expect(pane).toHaveClass("min-h-0", "flex-1");
+  expect(table).not.toHaveAttribute("fill");
+  rerender(<Table aria-label="Jobs" />);
+  expect(pane.parentElement).not.toHaveClass("h-full");
+});
