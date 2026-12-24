@@ -91,6 +91,13 @@ describe.each([
     expect(contrast(t(text), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(["fg", "fg-muted", "danger"])("%s on a selected table row", (text) => {
+    const [red, green, blue] = t("primary");
+    expect(contrast(t(text), over([red, green, blue, 0.12], t("surface")))).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  });
+
   it.each(signals.map((signal) => [`on-${signal}`, signal]))("%s on %s", (text, fill) => {
     expect(contrast(t(text), t(fill))).toBeGreaterThanOrEqual(4.5);
   });

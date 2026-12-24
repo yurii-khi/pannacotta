@@ -28,6 +28,9 @@ async function rules(classes: string[]) {
   return build(classes).replace(/\s+/g, " ");
 }
 
+const selectedFill =
+  "[--pc-row-fill:color-mix(in_oklab,var(--color-pc-primary)_12%,var(--color-pc-surface))]";
+
 function Invoices({ selected }: { selected?: string }) {
   return (
     <Table>
@@ -250,7 +253,8 @@ it("marks a selected row with the selected look, and lights only unselected body
   const header = row("Client");
 
   expect(selected).toHaveAttribute("aria-selected", "true");
-  expect(selected).toHaveClass("bg-pc-raised", "shadow-pc-raised", "forced-color-adjust-none");
+  expect(selected).toHaveClass("bg-(--pc-row-fill)", selectedFill, "forced-color-adjust-none");
+  expect(selected).not.toHaveClass("bg-pc-raised");
   expect(selected).not.toHaveClass("[tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]");
   expect(other).toHaveAttribute("aria-selected", "false");
   expect(other).toHaveClass("[tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]");
@@ -331,7 +335,7 @@ it("pins a trailing column to the inline end on a surface that follows the row's
   );
   expect(screen.getByRole("cell", { name: "Open later" })).not.toHaveClass("sticky");
   expect(screen.getByRole("cell", { name: "#3100" })).not.toHaveClass("sticky");
-  expect(selected).toHaveClass("bg-(--pc-row-fill)", "[--pc-row-fill:var(--color-pc-raised)]");
+  expect(selected).toHaveClass("bg-(--pc-row-fill)", selectedFill);
   expect(row("#3101")).toHaveClass("bg-(--pc-row-fill)");
   expect(css).toContain("background-color: var(--pc-row-fill,var(--color-pc-surface));");
   expect(css).toContain(".bg-\\(--pc-row-fill\\) { background-color: var(--pc-row-fill); }");
