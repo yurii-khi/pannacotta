@@ -338,10 +338,10 @@ ProgressBar inside it following the system colours again. The selected Tab or Ta
 
 Apart from Tooltip and Popover, which pass `className` to their trigger, every component appends your `className`
 after its own classes on its element and merges nothing, so it composes with plain `clsx`. Default sizes, padding,
-gaps, radii and text sizes sit in `pc-*` utilities from `tokens.css`, such as `pc-badge`, so your own classes for
-those win on the element that takes your `className`; for a Card, set its variables instead. For other conflicts, such
-as colours, the winner is decided by CSS order, not by the order in the attribute: use the props, or force a class
-with Tailwind's `!` suffix.
+margins, gaps, radii and text sizes sit in `pc-*` utilities from `tokens.css`, such as `pc-badge`, so your own classes
+for those win on the element that takes your `className`; for a Card or StatCard, set its variables instead. For other
+conflicts, such as colours, the winner is decided by CSS order, not by the order in the attribute: use the props, or
+force a class with Tailwind's `!` suffix.
 
 ### Pill geometry
 

@@ -173,7 +173,7 @@ export function Tab({
         enabled[next]?.focus();
       }}
       className={cx(
-        "pc-tab -mb-px text-pc-fg-muted transition-colors after:absolute after:inset-x-0 after:bottom-0 focus-visible:rounded-pc-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary enabled:hover:text-pc-fg disabled:cursor-not-allowed disabled:opacity-50 aria-selected:text-pc-fg aria-selected:after:border-b-2 aria-selected:after:border-current motion-reduce:transition-none forced-colors:aria-selected:after:border-b-4 forced-colors:aria-selected:after:border-[Highlight]",
+        "pc-tab text-pc-fg-muted transition-colors after:absolute after:inset-x-0 after:bottom-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary enabled:hover:text-pc-fg disabled:cursor-not-allowed disabled:opacity-50 aria-selected:text-pc-fg aria-selected:after:border-b-2 aria-selected:after:border-current motion-reduce:transition-none forced-colors:aria-selected:after:border-b-4 forced-colors:aria-selected:after:border-[Highlight]",
         className,
       )}
     />
@@ -192,7 +192,7 @@ export function TabPanel({ value, className, ...props }: TabPanelProps) {
       aria-labelledby={id(base, "tab", value)}
       hidden={value !== selected}
       className={cx(
-        "focus-visible:rounded-pc-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary",
+        "pc-tab-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary",
         className,
       )}
     />
@@ -217,7 +217,7 @@ export type TabLinkProps = (
 
 export function TabLink({ children, selected, className, ...props }: TabLinkProps) {
   const look = cx(
-    "pc-tab -mb-px text-pc-fg-muted transition-colors after:absolute after:inset-x-0 after:bottom-0 hover:text-pc-fg focus-visible:rounded-pc-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary aria-[current=page]:text-pc-fg aria-[current=page]:after:border-b-2 aria-[current=page]:after:border-current forced-colors:aria-[current=page]:after:border-b-4 forced-colors:aria-[current=page]:after:border-[Highlight] motion-reduce:transition-none",
+    "pc-tab text-pc-fg-muted transition-colors after:absolute after:inset-x-0 after:bottom-0 hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary aria-[current=page]:text-pc-fg aria-[current=page]:after:border-b-2 aria-[current=page]:after:border-current forced-colors:aria-[current=page]:after:border-b-4 forced-colors:aria-[current=page]:after:border-[Highlight] motion-reduce:transition-none",
     className,
   );
   const current = selected ? "page" : undefined;

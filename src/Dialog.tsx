@@ -129,11 +129,7 @@ export function Drawer({ side = "start", className, ...props }: DrawerProps) {
   return (
     <Modal
       {...props}
-      className={cx(
-        "pc-drawer",
-        side === "start" ? "rounded-s-none" : "ms-auto rounded-e-none",
-        className,
-      )}
+      className={cx("pc-drawer", side === "start" ? "pc-drawer-start" : "pc-drawer-end", className)}
     />
   );
 }

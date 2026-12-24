@@ -170,8 +170,7 @@ it("sits at the start edge by default, or at the end", () => {
     </Drawer>,
   );
 
-  expect(screen.getByRole("dialog", { name: "Menu" })).toHaveClass("pc-drawer", "rounded-s-none");
-  expect(dialog()).not.toHaveClass("ms-auto");
+  expect(screen.getByRole("dialog", { name: "Menu" })).toHaveClass("pc-drawer", "pc-drawer-start");
   expect(screen.getByRole("button", { name: "Close menu" })).toBeInTheDocument();
   expect(dialog().className.endsWith("w-72")).toBe(true);
   rerender(
@@ -179,8 +178,8 @@ it("sits at the start edge by default, or at the end", () => {
       Links
     </Drawer>,
   );
-  expect(dialog()).toHaveClass("ms-auto", "rounded-e-none");
-  expect(dialog()).not.toHaveClass("rounded-s-none");
+  expect(dialog()).toHaveClass("pc-drawer-end");
+  expect(dialog()).not.toHaveClass("pc-drawer-start");
 });
 
 it("centres a dialog and pins a drawer to the full height, both giving way to a consumer's size", async () => {
@@ -190,8 +189,12 @@ it("centres a dialog and pins a drawer to the full height, both giving way to a 
     /\.pc-dialog \{ margin: auto; width: min\(32rem, 100% - 2rem\); max-height: calc\(100% - 2rem\); border-radius: var\(--pc-card-radius\); font-size: [^}]*\}/,
   );
   expect(css).toMatch(
-    /\.pc-drawer \{ width: min\(20rem, 100% - 3rem\); height: 100%; max-height: none; border-radius: var\(--pc-card-radius\); font-size: [^}]*\}.*\.h-40 \{.*\.w-96 \{.*\.rounded-none \{/,
+    /\.pc-drawer \{ width: min\(20rem, 100% - 3rem\); height: 100%; max-height: none; font-size: [^}]*\}.*\.h-40 \{.*\.w-96 \{.*\.rounded-none \{/,
   );
+});
+
+it("moves an end drawer by its inset, so a consumer's margin keeps it at that edge", async () => {
+  expect(await rules(["pc-drawer-end"])).toMatch(/\.pc-drawer-end \{ inset-inline-start: auto;/);
 });
 
 it("lays an open dialog's body out to scroll, giving way to a consumer's display", async () => {
@@ -211,11 +214,15 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
       <Drawer open onOpenChange={() => {}} aria-label="Menu" closeLabel="Close">
         Links
       </Drawer>
+      <Drawer open onOpenChange={() => {}} aria-label="Cart" closeLabel="Close" side="end">
+        Empty
+      </Drawer>
     </>,
   );
 
   expect(await losingOverrides(screen.getByRole("dialog", { name: "Filters" }))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("dialog", { name: "Menu" }))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("dialog", { name: "Cart" }))).toEqual([]);
 });
 
 it("stays open when a dialog inside it closes", () => {

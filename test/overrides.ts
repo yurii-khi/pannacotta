@@ -6,27 +6,58 @@ const tokens = readFileSync("src/tokens.css", "utf8");
 
 const probes = [
   ...["rounded-none", "rounded-[3px]", "rounded-pc-xl", "rounded-full"],
-  ...["p-0", "p-[3px]", "px-0", "px-20", "py-0", "py-20", "ps-0", "pe-20", "pt-0", "pb-20"],
+  ...["rounded-s-none", "rounded-e-none", "rounded-t-[3px]", "rounded-b-[3px]"],
+  ...["m-0", "m-20", "mx-0", "my-0", "ms-0", "me-0", "mt-0", "mb-0", "-mb-20"],
+  ...[
+    "p-0",
+    "p-[3px]",
+    "px-0",
+    "px-20",
+    "py-0",
+    "py-20",
+    "ps-0",
+    "pe-20",
+    "pt-0",
+    "pb-20",
+    "pl-0",
+    "pr-20",
+  ],
   ...["gap-0", "gap-20", "gap-x-0", "gap-y-20"],
   ...["size-0", "size-20", "w-0", "w-20", "w-full", "h-0", "h-20"],
-  ...["min-w-0", "min-w-20", "max-w-0", "max-w-xs"],
+  ...["min-w-0", "min-w-20", "max-w-0", "max-w-xs", "min-h-0", "min-h-20", "max-h-0", "max-h-20"],
   ...["text-[3px]", "text-xs", "text-lg", "text-pc-label", "text-pc-title"],
 ];
 
 const sides: Record<string, string[]> = {
-  padding: ["top", "end", "bottom", "start"],
-  "padding-inline": ["start", "end"],
-  "padding-block": ["top", "bottom"],
-  "padding-inline-start": ["start"],
-  "padding-inline-end": ["end"],
-  "padding-top": ["top"],
-  "padding-bottom": ["bottom"],
+  "": ["top", "end", "bottom", "start"],
+  "-inline": ["start", "end"],
+  "-block": ["top", "bottom"],
+  "-inline-start": ["start"],
+  "-inline-end": ["end"],
+  "-left": ["start"],
+  "-right": ["end"],
+  "-top": ["top"],
+  "-bottom": ["bottom"],
+};
+
+const corners: Record<string, string[]> = {
+  "": ["top-start", "top-end", "bottom-end", "bottom-start"],
+  "-start-start": ["top-start"],
+  "-start-end": ["top-end"],
+  "-end-end": ["bottom-end"],
+  "-end-start": ["bottom-start"],
+  "-top-left": ["top-start"],
+  "-top-right": ["top-end"],
+  "-bottom-right": ["bottom-end"],
+  "-bottom-left": ["bottom-start"],
 };
 
 function targets(property: string) {
-  if (property in sides) return (sides[property] as string[]).map((side) => `padding-${side}`);
+  const [, box, side = ""] = /^(padding|margin)(-.+)?$/.exec(property) ?? [];
+  if (box) return (sides[side] ?? []).map((name) => `${box}-${name}`);
+  const [radius, corner = ""] = /^border(-.+)?-radius$/.exec(property) ?? [];
+  if (radius) return (corners[corner] ?? []).map((name) => `radius-${name}`);
   if (property === "gap") return ["row-gap", "column-gap"];
-  if (property === "border-radius") return [property];
   return /^((min|max)-)?(width|height)$|^(row|column)-gap$|^font-size$/.test(property)
     ? [property]
     : [];
@@ -46,7 +77,7 @@ function parse(css: string): Rule[] {
       const [property = ""] = text.trim().split(":");
       const selector = open.join(" ");
       const sets = targets(property);
-      if (sets.length && selector.startsWith(".") && !/@|::|[^\\]>|:focus/.test(selector)) {
+      if (sets.length && selector.startsWith(".") && !/@|::|[^\\]>/.test(selector)) {
         const raised = open.length > 1 && !/^\S+ &:where\(/.test(selector);
         const name = (/^\.((?:\\.|[^\s:\\])+)/.exec(selector)?.[1] ?? "").replaceAll("\\", "");
         const last = rules.at(-1);

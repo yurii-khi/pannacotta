@@ -548,6 +548,7 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
         <TabList aria-label="Account">
           <Tab value="a">Overview</Tab>
         </TabList>
+        <TabPanel value="a">Panel</TabPanel>
       </Tabs>
       <TabNav aria-label="Status">
         <TabLink href="?open">Open</TabLink>
@@ -557,6 +558,7 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
 
   expect(await losingOverrides(screen.getByRole("tablist"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("tab"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("tabpanel"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("link"))).toEqual([]);
 });
 
