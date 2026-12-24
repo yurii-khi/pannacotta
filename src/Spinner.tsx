@@ -16,10 +16,7 @@ export function Spinner({ label, className, ...props }: SpinnerProps) {
       role={label ? "img" : undefined}
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
-      className={cx(
-        "pc-spinner motion-safe:animate-spin forced-colors:text-[CanvasText]",
-        className,
-      )}
+      className={cx("pc-spinner motion-safe:animate-spin forced-colors:text-inherit", className)}
     >
       <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
       <path
