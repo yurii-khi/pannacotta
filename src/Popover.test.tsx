@@ -217,7 +217,7 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
 it("reads in its trigger's direction, and a tooltip likewise", async () => {
   const user = userEvent.setup();
   render(
-    <div dir="rtl">
+    <div style={{ direction: "rtl" }}>
       <Popover label="Filters" defaultOpen trigger={<button type="button">Filter</button>}>
         Body
       </Popover>

@@ -40,10 +40,9 @@ export function useFloatingPanel(
     whileElementsMounted: autoUpdate,
     middleware: [offset(gap), flip({ padding: 8 }), shift({ padding: 8 })],
   });
-  const dark = open && floating.elements.domReference?.closest(".dark") != null;
-  const dir = open
-    ? (floating.elements.domReference?.closest("[dir]")?.getAttribute("dir") ?? undefined)
-    : undefined;
+  const trigger = open ? floating.elements.domReference : undefined;
+  const dark = trigger?.closest(".dark") != null;
+  const dir = trigger ? getComputedStyle(trigger).direction : undefined;
   const { setReference, setFloating } = floating.refs;
   const portalRoot = useContext(PortalRoot);
   return { ...floating, setReference, setFloating, dark, dir, nodeId, portalRoot };
