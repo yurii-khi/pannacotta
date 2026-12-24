@@ -1,0 +1,77 @@
+import { act, render, screen } from "@testing-library/react";
+import { Dialog } from "./Dialog";
+import { Table, TableBody, TableCell, TableRow } from "./Table";
+
+let measure: () => void;
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: () => void) {
+        measure = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+function overflow(pane: Element, height: number) {
+  Object.defineProperty(pane, "clientHeight", { configurable: true, value: 100 });
+  Object.defineProperty(pane, "scrollHeight", { configurable: true, value: height });
+  act(() => measure());
+}
+
+function Orders({ action = false }: { action?: boolean }) {
+  return (
+    <Table aria-label="Orders">
+      <TableBody>
+        <TableRow>
+          <TableCell>{action ? <button type="button">Open</button> : "#3100"}</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+
+it("makes a table a tab stop only while its pane scrolls and holds nothing to focus", async () => {
+  const { rerender } = render(<Orders />);
+  const table = screen.getByRole("table", { name: "Orders" });
+  const pane = table.parentElement as HTMLElement;
+  expect(table).not.toHaveAttribute("tabindex");
+
+  overflow(pane, 300);
+  expect(table).toHaveAttribute("tabindex", "0");
+  expect(pane).toHaveClass("has-[>table:focus-visible]:outline-2");
+
+  rerender(<Orders action />);
+  await vi.waitFor(() => expect(table).not.toHaveAttribute("tabindex"));
+
+  rerender(<Orders />);
+  await vi.waitFor(() => expect(table).toHaveAttribute("tabindex", "0"));
+  overflow(pane, 100);
+  expect(table).not.toHaveAttribute("tabindex");
+});
+
+it("makes a dialog's body a tab stop while it scrolls and holds nothing to focus", () => {
+  render(
+    <Dialog open onOpenChange={() => {}} aria-label="Terms">
+      <p>Long text</p>
+    </Dialog>,
+  );
+  const body = screen.getByText("Long text").parentElement as HTMLElement;
+
+  overflow(body, 300);
+  expect(body).toHaveAttribute("tabindex", "0");
+  expect(body).toHaveClass("focus-visible:outline-2");
+});
+
+it("does without ResizeObserver, as in a server or a bare test page", () => {
+  vi.stubGlobal("ResizeObserver", undefined);
+  render(<Orders />);
+
+  expect(screen.getByRole("table")).not.toHaveAttribute("tabindex");
+});

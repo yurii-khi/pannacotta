@@ -6,6 +6,7 @@ import { cx } from "./cx";
 import { joinIds, PortalRoot } from "./floating";
 import { IconButton } from "./IconButton";
 import { enterModal, leaveModal } from "./modals";
+import { useScroller } from "./scroller";
 import { Close } from "./tone";
 
 type Heading =
@@ -42,6 +43,7 @@ function Modal({
 }: ModalProps & { description?: ReactNode }) {
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const dialogRef = useMergeRefs([ref, setDialog]);
+  const { scroller, tabIndex } = useScroller();
   const id = useId();
   const titleId = hasContent(title) ? `${id}-title` : undefined;
   const descriptionId = hasContent(description) ? `${id}-description` : undefined;
@@ -72,7 +74,11 @@ function Modal({
       )}
     >
       <PortalRoot value={dialog}>
-        <div className="grid h-full content-start gap-3 overflow-auto p-4">
+        <div
+          ref={scroller}
+          tabIndex={tabIndex}
+          className="grid h-full content-start gap-3 overflow-auto p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary"
+        >
           {(titleId || closeLabel) && (
             <div className="flex items-start gap-3">
               {titleId && (

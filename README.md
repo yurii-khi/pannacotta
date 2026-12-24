@@ -214,7 +214,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   also sets tabular figures for numbers). `sticky="end"` on a column's TableHead and TableCells pins it to the inline
   end (the right, or the left in right-to-left text), on a surface that follows the row's hover, stripe and selection,
   so a trailing actions column stays in view while the rest scrolls under it; the pinned cell covers the stretch of a
-  focused row's ring that runs under it. The parts carry no data logic, so they render plain arrays and the output of
+  focused row's ring that runs under it. While the pane scrolls and holds nothing else to focus, the table is a tab
+  stop, so the arrow keys can scroll it. The parts carry no data logic, so they render plain arrays and the output of
   a headless table library alike.
 - **TableSortButton**: the button inside a sortable column's TableHead. Set `aria-sort` (`ascending` or
   `descending`) on the TableHead and the button shows the matching arrow, before the label when the column is
@@ -261,15 +262,15 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   a button (`"false"` on the rest) and `aria-current="page"` on a link, and the raised look follows; you keep which one
   is selected. Each segment is its own tab stop. Link segments that differ only in search params meet the same router
   matching as TabNav: tune the router's rule until it marks only the current one.
-- **Dialog**: a modal on the native `<dialog>`, shown while `open` is true; `title` names it from a heading, or it needs
-  an `aria-label` or `aria-labelledby`, and `description` describes it. It moves focus inside on opening, keeps the
-  rest of the page inert behind a dimmed backdrop, and returns focus to where it was on closing. Escape, a click on the
-  backdrop (from Chrome 134, Firefox 141 and Safari 27.3; in Firefox and in Chrome before 154 a tap on the backdrop
-  also reaches what lies under it) and the close button (shown when you pass its `closeLabel`)
-  close it and call `onOpenChange(false)`; set `open` to false in return, since it closes either way. Setting `open`
-  to false closes it without the call. Its ref and other props go to the `<dialog>`. Tooltips and Popovers inside it
-  render inside the dialog, so they stay usable, and Escape closes an open one before the dialog. The toasts move into
-  it while it is open.
+- **Dialog**: a modal on the native `<dialog>`, shown while `open` is true; `title` names it from a heading, or it
+  needs an `aria-label` or `aria-labelledby`, and `description` describes it. It moves focus inside on opening, keeps
+  the rest of the page inert behind a dimmed backdrop, and returns focus to where it was on closing. Escape, a click
+  on the backdrop (from Chrome 134, Firefox 141 and Safari 27.3; in Firefox and in Chrome before 154 a tap on the
+  backdrop also reaches what lies under it) and the close button (shown when you pass its `closeLabel`) close it and
+  call `onOpenChange(false)`; set `open` to false in return, since it closes either way. Setting `open` to false
+  closes it without the call. Its ref and other props go to the `<dialog>`. While its content scrolls and holds
+  nothing to focus, it is a tab stop itself. Tooltips and Popovers inside it render inside the dialog, so they stay
+  usable, and Escape closes an open one before the dialog. The toasts move into it while it is open.
 - **Drawer**: the same modal as a full-height panel at the `start` (default) or `end` edge, for a menu or sidebar on a
   small screen. It takes the same props, without `description`, and needs a `closeLabel`, so its close button is there
   wherever the backdrop does not close it.

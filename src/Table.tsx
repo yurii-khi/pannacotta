@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cx } from "./cx";
+import { useScroller } from "./scroller";
 import { Skeleton } from "./Skeleton";
 
 export type TableDensity = "comfortable" | "compact";
@@ -16,14 +17,20 @@ export function Table({
   className,
   ...props
 }: TableProps) {
+  const { scroller, tabIndex } = useScroller();
+
   return (
     <div className="relative isolate rounded-pc-xl bg-pc-surface text-pc-fg after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:shadow-pc-pane forced-colors:border">
-      <div className="max-h-(--pc-table-max-height) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit]">
+      <div
+        ref={scroller}
+        className="max-h-(--pc-table-max-height) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] has-[>table:focus-visible]:outline-2 has-[>table:focus-visible]:-outline-offset-2 has-[>table:focus-visible]:outline-pc-primary"
+      >
         <table
+          tabIndex={tabIndex}
           {...props}
           data-pc-density={density}
           data-pc-striped={striped || undefined}
-          className={cx("pc-table border-separate border-spacing-0", className)}
+          className={cx("pc-table border-separate border-spacing-0 outline-none", className)}
         />
       </div>
     </div>
