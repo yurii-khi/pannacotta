@@ -54,7 +54,10 @@ it("makes a table a tab stop only while its pane scrolls and holds nothing to fo
 
   overflow(pane, 300);
   expect(table).toHaveAttribute("tabindex", "0");
-  expect(pane).toHaveClass("has-[>table:focus-visible]:outline-2");
+  expect(pane.parentElement).toHaveClass(
+    "after:z-20",
+    "has-[>div>table:focus-visible]:after:outline-2",
+  );
 
   rerender(<Orders action />);
   await vi.waitFor(() => expect(table).not.toHaveAttribute("tabindex"));
