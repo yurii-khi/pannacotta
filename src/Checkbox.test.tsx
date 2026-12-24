@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Checkbox } from "./Checkbox";
+import { losingOverrides } from "../test/overrides";
 
 it("is a checkbox named by its label that toggles on click and Space", async () => {
   const user = userEvent.setup();
@@ -90,4 +91,10 @@ it("draws its tick and dash in the system's text colour when the system forces c
       "@media (forced-colors: active) { .forced-colors\\:text-\\[CanvasText\\] { color: CanvasText; } }",
     );
   }
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(<Checkbox>Only mine</Checkbox>);
+
+  expect(await losingOverrides(screen.getByRole("checkbox"))).toEqual([]);
 });
