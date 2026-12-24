@@ -2,8 +2,8 @@ import type * as pc from "pannacotta";
 
 type Refusers<P> = P extends unknown
   ? {
-      [K in keyof P]-?: Partial<Pick<P, K>> extends Pick<P, K>
-        ? undefined extends { [Q in keyof P]-?: P[Q] }[K]
+      [K in keyof P]-?: object extends Pick<P, K>
+        ? undefined extends Required<P>[K]
           ? never
           : K
         : never;
