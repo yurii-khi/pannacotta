@@ -335,3 +335,20 @@ it("dims the page behind it with the scrim token", async () => {
     /::backdrop \{ background-color: var\(--color-pc-scrim\); \}/,
   );
 });
+
+it("keeps a footer in view below the content that scrolls", () => {
+  const view = (footer?: string) => (
+    <Dialog open onOpenChange={() => {}} title="Address" footer={footer}>
+      Body
+    </Dialog>
+  );
+  const { rerender } = render(view("Save"));
+  const body = screen.getByText("Body");
+
+  expect(body).toHaveClass("overflow-auto", "rounded-t-[inherit]");
+  expect(body.nextElementSibling).toHaveTextContent("Save");
+  expect(body.nextElementSibling).toHaveClass("flex-wrap", "justify-end");
+  rerender(view());
+  expect(body.nextElementSibling).toBeNull();
+  expect(body).toHaveClass("rounded-[inherit]");
+});

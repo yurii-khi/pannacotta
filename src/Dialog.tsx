@@ -22,6 +22,7 @@ type ModalProps = Omit<
     open: boolean;
     onOpenChange: (open: boolean) => void;
     closeLabel?: string | undefined;
+    footer?: ReactNode;
     children: ReactNode;
   };
 
@@ -40,6 +41,7 @@ function Modal({
   title,
   description,
   closeLabel,
+  footer,
   children,
   className,
   ref,
@@ -51,6 +53,7 @@ function Modal({
   const dialogRef = useMergeRefs([ref, setDialog]);
   const closeButton = useRef<HTMLButtonElement>(null);
   const { scroller, tabIndex } = useScroller();
+  const hasFooter = hasContent(footer);
   const id = useId();
   const titleId = hasContent(title) ? `${id}-title` : undefined;
   const descriptionId = hasContent(description) ? `${id}-description` : undefined;
@@ -97,7 +100,10 @@ function Modal({
         <div
           ref={scroller}
           tabIndex={tabIndex}
-          className="grid min-h-0 flex-1 content-start gap-3 overflow-auto rounded-[inherit] p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary"
+          className={cx(
+            "grid min-h-0 flex-1 content-start gap-3 overflow-auto p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary",
+            hasFooter ? "rounded-t-[inherit]" : "rounded-[inherit]",
+          )}
         >
           {(titleId || closeLabel) && (
             <div className="flex items-start gap-3">
@@ -125,6 +131,9 @@ function Modal({
           )}
           {children}
         </div>
+        {hasFooter && (
+          <div className="flex shrink-0 flex-wrap justify-end gap-2 p-4 pt-3">{footer}</div>
+        )}
       </PortalRoot>
     </dialog>
   );
