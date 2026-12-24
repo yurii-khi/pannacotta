@@ -13,6 +13,8 @@ export type {
   RenderLink,
   RenderLinkTarget,
 } from "./buttonParts";
+export { CodeBlock } from "./CodeBlock";
+export type { CodeBlockCopy, CodeBlockProps } from "./CodeBlock";
 export { DateField } from "./DateField";
 export type { DateFieldProps, DatePreset } from "./DateField";
 export { Dialog, Drawer } from "./Dialog";
@@ -29,6 +31,8 @@ export { Checkbox } from "./Checkbox";
 export type { CheckboxProps } from "./Checkbox";
 export { IconRail, IconRailItem } from "./IconRail";
 export type { IconRailItemProps, IconRailProps } from "./IconRail";
+export { Kbd } from "./Kbd";
+export type { KbdProps } from "./Kbd";
 export { NavItem, NavSection } from "./Nav";
 export type { NavItemProps, NavSectionProps } from "./Nav";
 export { Pagination, PaginationButton, PaginationLink, PaginationPageSize } from "./Pagination";

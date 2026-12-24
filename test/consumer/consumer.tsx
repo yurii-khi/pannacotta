@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   Checkbox,
+  CodeBlock,
   DateField,
   Dialog,
   Drawer,
@@ -13,6 +14,7 @@ import {
   IconButton,
   IconRail,
   IconRailItem,
+  Kbd,
   NavItem,
   NavSection,
   Pagination,
@@ -400,6 +402,7 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
       <Button href="/inbox" disabled>
         Inbox
       </Button>
+      <Kbd className={selectedId ? undefined : "ms-1"}>F6</Kbd>
       <TextArea
         label="Note"
         rows={selectedId ? undefined : 4}
@@ -408,6 +411,18 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
       />
       {/* @ts-expect-error a TextArea needs a name */}
       <TextArea />
+      <CodeBlock
+        label="Install"
+        aria-label={selectedId ? undefined : "Install command"}
+        copy={selectedId ? undefined : { label: "Copy", copied: "Copied", failed: "Not copied" }}
+        data-track="install"
+      >
+        npm install
+      </CodeBlock>
+      {/* @ts-expect-error a copy button says when it has not copied */}
+      <CodeBlock label="Install" copy={{ label: "Copy", copied: "Copied" }}>
+        npm install
+      </CodeBlock>
       <WindowFrame
         title={selectedId ? undefined : "Weekly report"}
         controls={

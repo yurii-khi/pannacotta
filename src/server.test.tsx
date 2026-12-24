@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   Checkbox,
+  CodeBlock,
   DateField,
   Dialog,
   Drawer,
@@ -13,6 +14,7 @@ import {
   IconButton,
   IconRail,
   IconRailItem,
+  Kbd,
   NavItem,
   NavSection,
   Pagination,
@@ -76,7 +78,11 @@ it("renders on the server, leaving pending toasts to the browser", () => {
       </Toolbar>
       <TextField label="Email" error="Enter a full address." />
       <TextArea label="Note" defaultValue="Ring twice." />
+      <Kbd>F6</Kbd>
       <Button href="/export">Export</Button>
+      <CodeBlock label="Install" copy={{ label: "Copy", copied: "Copied", failed: "Not copied" }}>
+        npm install
+      </CodeBlock>
       <IconRail aria-label="Apps">
         <IconRailItem href="/home" label="Home" icon={null} selected />
       </IconRail>
@@ -279,7 +285,9 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   );
   expect(html).toMatch(/<input[^>]*aria-invalid="true"[^>]*aria-describedby="[^"]+-error"/);
   expect(html).toMatch(/<textarea data-part="input" id="[^"]+"[^>]*>Ring twice\.<\/textarea>/);
+  expect(html).toMatch(/<kbd class="[^"]*pc-kbd[^"]*">F6<\/kbd>/);
   expect(html).toMatch(/<a href="\/export" class="[^"]*pc-button[^"]*"><span data-part="label"/);
+  expect(html).toMatch(/<pre class="[^"]*"><code>npm install<\/code><\/pre>/);
   expect(html).toContain('aria-label="Notifications"');
   expect(html).not.toContain("Queued before hydration");
 });

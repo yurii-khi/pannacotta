@@ -3,7 +3,7 @@
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
 Early work in progress: the design tokens, buttons, checkbox, text and search fields, text area, tabs, navigation, badge,
-cards, tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner,
+keyboard key, code block, cards, tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner,
 skeleton, progress bar, avatar, segmented control, dialog, drawer, select, date field, toolbar, window dots and window
 frame are here; more components come next.
 
@@ -45,6 +45,7 @@ import {
   Button,
   Card,
   Checkbox,
+  CodeBlock,
   DateField,
   Dialog,
   Drawer,
@@ -53,6 +54,7 @@ import {
   IconButton,
   IconRail,
   IconRailItem,
+  Kbd,
   NavItem,
   NavSection,
   Pagination,
@@ -109,6 +111,7 @@ import {
 </Popover>
 <TextField label="Email" description="We never share it." error={emailError} required />
 <TextArea label="Note" rows={3} />
+<CodeBlock label="Install" copy={{ label: "Copy", copied: "Copied", failed: "Not copied" }}>npm install pannacotta</CodeBlock>
 <Tabs defaultValue="overview">
   <TabList aria-label="Account">
     <Tab value="overview">Overview</Tab>
@@ -188,6 +191,13 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   rule (in TanStack Router, the link's `activeOptions`) until it accepts only the current tab.
 - **Badge**: a pill for counts or short labels; muted by default, or lit in a signal `tone` (`info`, `success`,
   `warning`, `danger`) for statuses and trends.
+- **Kbd**: one keyboard key, drawn as a small raised cap; put several side by side for a combination.
+- **CodeBlock**: code in a recess under its `label`, which names it; where several blocks share a label such as "Code",
+  add an `aria-label` that tells them apart. Its children are the code, as plain text or as your highlighter's elements.
+  `copy` adds a button that copies their text: `label` is its text, `copied` is said in a `status` region once it
+  worked, and `failed` when the browser refuses. The code reads left to right in right-to-left text too, and is a tab
+  stop while it scrolls, so the arrow keys can scroll it. Its ref, `className` and other props go to the block:
+  `max-h-80` bounds its height, `whitespace-pre-wrap wrap-anywhere` wraps long lines.
 - **NavItem**: a navigation row with an optional `icon` and `count`, shown as a Badge whenever given, `0` included. It
   is a link with `href`, a button otherwise, and renders its own list item. `selected` sets `aria-current="page"`, and
   the raised look follows that attribute. For a router's link, pass `render` instead of `href`: it receives the
@@ -339,11 +349,11 @@ dark theme from their trigger's `.dark` ancestor and its reading direction. Thei
 trigger: handlers, refs and `aria-describedby` compose with the trigger's own, and for other attributes the trigger's
 own value wins. The two nest either way; `panelClassName` styles the floating panel.
 
-Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, Toolbar surfaces, the IconRail's pill,
-tone discs, window dots and glass panels keep a one-pixel edge in the system colours, glass turns opaque, and a selected
-NavItem, IconRailItem, Segment, TreeItem or TableRow takes `Highlight` and `HighlightText`, with a Badge, Avatar or
-ProgressBar inside it following the system colours again. The selected Tab or TabLink has a thicker underline in
-`Highlight`, and an invalid field a thicker start edge. A button window dot always shows its glyph.
+Under forced colours, as in Windows high contrast, buttons, keys, code blocks, cards, Alert bands, Toolbar surfaces, the
+IconRail's pill, tone discs, window dots and glass panels keep a one-pixel edge in the system colours, glass turns
+opaque, and a selected NavItem, IconRailItem, Segment, TreeItem or TableRow takes `Highlight` and `HighlightText`, with
+a Badge, Avatar or ProgressBar inside it following the system colours again. The selected Tab or TabLink has a thicker
+underline in `Highlight`, and an invalid field a thicker start edge. A button window dot always shows its glyph.
 
 Apart from Tooltip and Popover, which pass `className` to their trigger, every component appends your `className`
 after its own classes on its element and merges nothing, so it composes with plain `clsx`. Default sizes, padding,
