@@ -178,7 +178,10 @@ export function Dashboard({ initialTheme }: { initialTheme: Theme }) {
     <main
       className={`${theme} relative isolate overflow-auto bg-pc-canvas p-3 text-pc-body text-pc-fg sm:p-6`}
     >
-      <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 overflow-hidden [[data-pc-theme=ledger]_&]:hidden"
+      >
         <div className="absolute top-[8%] left-[6%] size-96 rounded-full bg-pc-info opacity-60 blur-3xl" />
         <div className="absolute top-[40%] right-[8%] size-[28rem] rounded-full bg-pc-warning opacity-50 blur-3xl" />
         <div className="absolute bottom-[4%] left-[30%] size-80 rounded-full bg-pc-success opacity-40 blur-3xl" />

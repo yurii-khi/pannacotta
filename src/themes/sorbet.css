@@ -1,0 +1,96 @@
+@layer base {
+  [data-pc-theme="sorbet"] {
+    --pc-font:
+      ui-rounded, "SF Pro Rounded", "Avenir Next", Nunito, "Segoe UI Variable", system-ui,
+      sans-serif;
+
+    --radius-pc-sm: 0.375rem;
+    --radius-pc-md: 1rem;
+    --radius-pc-lg: 1.25rem;
+    --radius-pc-xl: 1.75rem;
+    --radius-pc-pill: calc(infinity * 1px);
+    --pc-control-radius: initial;
+
+    --text-pc-label: 0.8125rem;
+    --text-pc-label--line-height: 1.125rem;
+    --text-pc-label--letter-spacing: 0em;
+    --pc-overline-case: none;
+    --pc-overline-tracking: 0em;
+    --text-pc-body: 0.9375rem;
+    --text-pc-body--line-height: 1.5rem;
+    --text-pc-title: 1.25rem;
+    --text-pc-title--line-height: 1.75rem;
+    --text-pc-title--font-weight: 700;
+    --text-pc-display: 2.5rem;
+    --text-pc-display--line-height: 1;
+    --text-pc-display--letter-spacing: -0.03em;
+    --text-pc-display--font-weight: 700;
+
+    --pc-density: 1.1;
+    --pc-card-padding: 1.25rem;
+    --pc-table-cell-py: 0.75rem;
+    --pc-table-head-py: 0.75rem;
+
+    --pc-light-x: -0.41;
+    --pc-depth: 1.25;
+    --blur-pc-glass: 40px;
+    --pc-glass-saturation: 1.8;
+    --pc-rail-tray: initial;
+    --pc-rail-page: ;
+    --pc-rail-dark: initial;
+
+    --pc-canvas-light: oklch(0.85 0.08 308);
+    --pc-surface-light: oklch(0.965 0.018 315);
+    --pc-inset-light: oklch(0.93 0.036 312);
+    --pc-raised-light: oklch(0.99 0.005 320);
+    --pc-glass-light: oklch(0.945 0.032 313 / 0.7);
+    --pc-scrim-light: oklch(0.24 0.09 300 / 0.5);
+    --pc-line-light: oklch(0.76 0.1 308);
+    --pc-divider-light: oklch(0.5 0.2 300 / 0.16);
+    --pc-picked-light: initial;
+    --pc-faint-light: oklch(0.5 0.2 300 / 0.12);
+    --pc-fg-light: oklch(0.24 0.09 300);
+    --pc-fg-muted-light: oklch(0.38 0.12 302);
+    --pc-primary-light: oklch(0.5 0.25 298);
+    --pc-on-primary-light: oklch(0.99 0.004 310);
+    --pc-success-light: oklch(0.46 0.1 160);
+    --pc-on-success-light: oklch(0.99 0.004 160);
+    --pc-warning-light: oklch(0.82 0.16 78);
+    --pc-on-warning-light: oklch(0.27 0.05 60);
+    --pc-danger-light: oklch(0.47 0.19 18);
+    --pc-on-danger-light: oklch(0.99 0.004 18);
+    --pc-info-light: oklch(0.47 0.09 235);
+    --pc-on-info-light: oklch(0.99 0.004 235);
+    --pc-edge-light: initial;
+    --pc-rim-light: oklch(1 0 0 / 0.95);
+    --pc-rim-on-color-light: oklch(1 0 0 / 0.3);
+    --pc-shadow-light: oklch(0.42 0.19 300 / 0.42);
+
+    --pc-canvas-dark: oklch(0.17 0.065 300);
+    --pc-surface-dark: oklch(0.235 0.08 302);
+    --pc-inset-dark: oklch(0.195 0.07 300);
+    --pc-raised-dark: oklch(0.31 0.1 303);
+    --pc-glass-dark: oklch(0.29 0.1 303 / 0.82);
+    --pc-scrim-dark: oklch(0.1 0.05 300 / 0.62);
+    --pc-line-dark: oklch(0.4 0.12 303);
+    --pc-divider-dark: oklch(0.8 0.12 310 / 0.16);
+    --pc-picked-dark: initial;
+    --pc-faint-dark: oklch(0.8 0.12 310 / 0.14);
+    --pc-fg-dark: oklch(0.965 0.018 315);
+    --pc-fg-muted-dark: oklch(0.8 0.07 310);
+    --pc-primary-dark: oklch(0.76 0.16 315);
+    --pc-on-primary-dark: oklch(0.2 0.08 305);
+    --pc-success-dark: oklch(0.8 0.15 160);
+    --pc-on-success-dark: oklch(0.2 0.03 160);
+    --pc-warning-dark: oklch(0.84 0.15 80);
+    --pc-on-warning-dark: oklch(0.23 0.04 60);
+    --pc-danger-dark: oklch(0.74 0.15 15);
+    --pc-on-danger-dark: oklch(0.2 0.07 15);
+    --pc-info-dark: oklch(0.79 0.11 225);
+    --pc-on-info-dark: oklch(0.2 0.03 235);
+    --pc-edge-dark: initial;
+    --pc-rim-dark: oklch(0.9 0.05 315 / 0.22);
+    --pc-rim-on-color-dark: oklch(1 0 0 / 0.28);
+    --pc-shadow-dark: oklch(0.06 0.03 300);
+  }
+}

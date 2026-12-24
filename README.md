@@ -393,6 +393,55 @@ Dark mode follows a `.dark` class on any ancestor, usually `<html>`: the `pc-` c
 shadows, switch under it, the neutral scale stays fixed. A `.light` class inside it switches back, except for your own
 `dark:` classes, which still apply there. Setting `color-scheme` is left to your app.
 
+## Themes
+
+A theme is a file of values. Import the ones you use after the tokens, and name one on any element, usually `<html>`:
+
+```css
+@import "tailwindcss";
+@import "pannacotta/tokens.css";
+@import "pannacotta/themes/ledger.css";
+@source "../node_modules/pannacotta/dist";
+```
+
+```html
+<html data-pc-theme="ledger" class="dark"></html>
+```
+
+- **ledger**: flat ink on paper. Square, dense, no glass, no shadow; hairlines draw every edge and a marker yellow shows
+  what is selected.
+- **sorbet**: saturated violet glass, round and roomy, lit from the left.
+- **default**: the library's own look as a theme file, for a part of a page that sits inside another theme.
+
+Each theme has a light and a dark mode, chosen by the nearest `.light` or `.dark`. Themes and modes nest either way
+round.
+
+To write your own, copy `themes/default.css`, rename its `data-pc-theme` and change the values:
+
+- `--pc-<colour>-light` and `--pc-<colour>-dark` set each `pc-` colour, and also the light: `rim` (the lit edge),
+  `rim-on-color` (the same on signal fills), `shadow`, and `edge` (the outline of raised surfaces, a faint `rim` when
+  `initial`). An `initial` `picked`, `divider` or `faint` follows `raised` or `fg`.
+- `--radius-pc-*` and `--text-pc-*` are the tokens themselves; `--pc-control-radius` is the buttons' radius, a pill when
+  `initial`. `--pc-font` is the font family, and `--pc-overline-case` and `--pc-overline-tracking` shape the quiet
+  labels of StatCard and NavSection.
+- `--pc-density` scales the vertical padding of buttons, fields and navigation rows (keep small buttons at 24px or more),
+  and `--pc-depth` the long shadows of panels and glass.
+- `--pc-rail-page: initial` with an empty `--pc-rail-dark` lets the IconRail follow the page; the other way round it
+  stays dark. `--pc-rail-tray` is the padding of its tray.
+
+What a theme leaves out keeps the default, or the outer theme's value when it sits inside one. Check its contrast: text
+needs 4.5:1 on every surface and on glass over any of them. To change one value of a shipped theme, set it under the same
+selector in your own CSS, after the import:
+
+```css
+[data-pc-theme="ledger"] {
+  --pc-picked-light: oklch(0.93 0.05 230);
+}
+```
+
+A colour you change in your own `@theme` shows in the default look, and in the light
+mode of a theme that leaves it out.
+
 ## Develop
 
 ```sh
@@ -400,9 +449,9 @@ npm install
 npm run dev
 ```
 
-`npm run dev` serves the demo pages; `npm test`, `npm run lint` and `npm run typecheck` check the code, and
-`npm run licenses` checks the licences of the runtime dependencies. After `npm run build`,
-`npm run typecheck:consumer` checks that the published types work in a consumer with `strict` and
+`npm run dev` serves the demo pages, which take `?theme=ledger` or `?theme=sorbet`, and `&dark`; `npm test`, `npm run
+lint` and `npm run typecheck` check the code, and `npm run licenses` checks the licences of the runtime dependencies.
+After `npm run build`, `npm run typecheck:consumer` checks that the published types work in a consumer with `strict` and
 `exactOptionalPropertyTypes`.
 
 ## Releasing
