@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRef, Suspense, use, useState } from "react";
+import type { ReactNode } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
@@ -185,6 +186,7 @@ it("starts on the chosen tab, not on the first one, which Tab would skip", () =>
 describe("with one open inside another", () => {
   const topLayer: HTMLDialogElement[] = [];
   const handlers = { onOpenChange: vi.fn(), onBeforeToggle: vi.fn(), onClose: vi.fn() };
+  const openers = new Map<string | null, HTMLElement>();
   const names = () => topLayer.map((modal) => modal.getAttribute("aria-label"));
   const nested = (open = true) => (
     <Dialog open={open} aria-label="Edit" {...handlers}>
@@ -201,6 +203,7 @@ describe("with one open inside another", () => {
     vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementation(function (
       this: HTMLDialogElement,
     ) {
+      openers.set(this.getAttribute("aria-label"), document.activeElement as HTMLElement);
       toggle(this, "open");
       this.setAttribute("open", "");
       topLayer.push(this);
@@ -214,6 +217,8 @@ describe("with one open inside another", () => {
       toggle(this, "closed");
       this.removeAttribute("open");
       topLayer.splice(topLayer.indexOf(this), 1);
+      if (this.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+      openers.get(this.getAttribute("aria-label"))?.focus();
       fireEvent(this, new Event("close"));
     });
   });
@@ -222,6 +227,7 @@ describe("with one open inside another", () => {
     render(nested());
 
     expect(names()).toEqual(["Edit", "Discard?"]);
+    expect(openers.get("Edit")).toBe(document.body);
     expect(screen.getByRole("button", { name: "Discard" })).toHaveFocus();
     expect(handlers.onBeforeToggle).not.toHaveBeenCalledWith(
       expect.objectContaining({ newState: "closed" }),
@@ -244,29 +250,72 @@ describe("with one open inside another", () => {
     expect(closed).toEqual(["Discard?", "Edit"]);
   });
 
-  it("frees the page while suspended, without a word, and comes back in order", async () => {
+  describe("while suspended", () => {
     let resolve = () => {};
-    const loaded = new Promise<void>((done) => (resolve = done));
+    let loaded: Promise<void>;
     const Rows = () => {
       use(loaded);
       return null;
     };
-    const view = (loading: boolean) => (
+    const page = (loading: boolean, content: ReactNode) => (
       <Suspense fallback="Loading">
         {loading && <Rows />}
-        {nested()}
+        {content}
       </Suspense>
     );
-    const { rerender } = render(view(false));
-    for (const handler of Object.values(handlers)) handler.mockClear();
 
-    await act(async () => rerender(view(true)));
-    expect(screen.getByText("Loading")).toBeInTheDocument();
-    expect(names()).toEqual([]);
+    beforeEach(() => {
+      loaded = new Promise<void>((done) => (resolve = done));
+    });
 
-    await act(async () => resolve());
-    expect(names()).toEqual(["Edit", "Discard?"]);
-    for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
+    it("frees the page without a word, and comes back in order", async () => {
+      const { rerender } = render(page(false, nested()));
+      for (const handler of Object.values(handlers)) handler.mockClear();
+
+      await act(async () => rerender(page(true, nested())));
+      expect(screen.getByText("Loading")).toBeInTheDocument();
+      expect(names()).toEqual([]);
+
+      await act(async () => resolve());
+      expect(names()).toEqual(["Edit", "Discard?"]);
+      for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
+    });
+
+    it("still knows the button to give focus back to, though that was hidden too", async () => {
+      const content = (open: boolean) => (
+        <>
+          <button type="button">Rename</button>
+          <Dialog open={open} aria-label="Name" {...handlers}>
+            Body
+          </Dialog>
+        </>
+      );
+      const { rerender } = render(page(false, content(false)));
+      const trigger = screen.getByRole("button", { name: "Rename" });
+      act(() => trigger.focus());
+      rerender(page(false, content(true)));
+
+      await act(async () => rerender(page(true, content(true))));
+      act(() => (document.activeElement as HTMLElement).blur());
+      await act(async () => resolve());
+      expect(names()).toEqual(["Name"]);
+      expect(openers.get("Name")).toBe(trigger);
+    });
+
+    it("speaks again once it is closed", async () => {
+      const content = (open: boolean) => (
+        <Dialog open={open} aria-label="Name" {...handlers}>
+          Body
+        </Dialog>
+      );
+      const { rerender } = render(page(false, content(true)));
+      await act(async () => rerender(page(true, content(false))));
+      await act(async () => resolve());
+      handlers.onBeforeToggle.mockClear();
+
+      act(() => dialog().showModal());
+      expect(handlers.onBeforeToggle).toHaveBeenCalledOnce();
+    });
   });
 
   it("closes in the browser too when it goes away while open", () => {
