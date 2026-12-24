@@ -13,26 +13,29 @@ const marks: Record<Tone, { disc: string; path: string }> = {
   danger: { disc: "bg-pc-danger text-pc-on-danger", path: "M6 6l4 4M10 6l-4 4" },
 };
 
-export function ToneMark({ tone }: { tone: Tone }) {
+export function ToneMark({ tone, label }: { tone: Tone; label?: string | undefined }) {
   return (
-    <span
-      aria-hidden="true"
-      className={cx(
-        "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full shadow-pc-filled forced-colors:border",
-        marks[tone].disc,
-      )}
-    >
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+    <>
+      <span
+        aria-hidden="true"
+        className={cx(
+          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full shadow-pc-filled forced-colors:border",
+          marks[tone].disc,
+        )}
       >
-        <path d={marks[tone].path} />
-      </svg>
-    </span>
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={marks[tone].path} />
+        </svg>
+      </span>
+      {label && <span className="sr-only">{label}</span>}
+    </>
   );
 }
 

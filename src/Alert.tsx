@@ -10,6 +10,7 @@ export type AlertTone = Tone;
 
 export type AlertProps = ComponentPropsWithRef<"div"> & {
   tone?: AlertTone | undefined;
+  toneLabel?: string | undefined;
   band?: boolean | undefined;
   action?: ReactNode;
   dismiss?: (Omit<IconButtonProps, "icon" | "size" | "variant"> & DataAttributes) | undefined;
@@ -24,6 +25,7 @@ const bands: Record<AlertTone, string> = {
 
 export function Alert({
   tone = "info",
+  toneLabel,
   band = false,
   action,
   dismiss,
@@ -43,7 +45,7 @@ export function Alert({
         className,
       )}
     >
-      {shown && <ToneMark tone={tone} />}
+      {shown && <ToneMark tone={tone} label={toneLabel} />}
       <div className="min-w-0 flex-1">{children}</div>
       {shown && hasContent(action) && <div className={firstLine}>{action}</div>}
       {shown && dismiss && (

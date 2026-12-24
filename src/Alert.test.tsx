@@ -196,3 +196,28 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("status"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("alert"))).toEqual([]);
 });
+
+it("says its tone to screen readers when given a label for it, before its message", () => {
+  render(
+    <>
+      <Alert tone="danger" toneLabel="Error">
+        Upload failed.
+      </Alert>
+      <Alert toneLabel="Note" />
+      <Alert tone="success">Saved.</Alert>
+    </>,
+  );
+  const [empty, plain] = screen.getAllByRole("status");
+
+  expect(screen.getByRole("alert")).toHaveTextContent("ErrorUpload failed.");
+  expect(screen.getByText("Error")).toHaveClass("sr-only");
+  expect(screen.getByRole("alert")).not.toHaveAttribute("tonelabel");
+  expect(empty).toHaveTextContent("");
+  expect(plain).toHaveTextContent(/^Saved\.$/);
+});
+
+it("holds its tone label, so it adds no scrolling to a pane around it", async () => {
+  expect(await rules(["pc-alert", "absolute"])).toMatch(
+    /\.pc-alert \{ position: relative;.*\.absolute \{/,
+  );
+});

@@ -25,6 +25,7 @@ export type ToastProviderProps = {
   children?: ReactNode;
   label?: string | undefined;
   dismissLabel?: string | undefined;
+  severityLabels?: { [severity in ToastSeverity]?: string | undefined } | undefined;
 };
 
 type ToastEntry = ToastOptions & { id: string };
@@ -95,9 +96,15 @@ function ToastItem({
   action,
   dismissProps,
   dismissLabel,
+  severityLabel,
   paused,
   onDismiss,
-}: ToastEntry & { dismissLabel: string; paused: boolean; onDismiss: (item: HTMLElement) => void }) {
+}: ToastEntry & {
+  dismissLabel: string;
+  severityLabel: string | undefined;
+  paused: boolean;
+  onDismiss: (item: HTMLElement) => void;
+}) {
   const remaining = useRef(Math.min(duration, longestTimeout));
   const item = useRef<HTMLLIElement>(null);
 
@@ -121,7 +128,7 @@ function ToastItem({
       ref={item}
       className="pointer-events-auto flex w-80 max-w-full items-start gap-3 rounded-pc-lg pc-glass p-3 text-pc-body text-pc-fg motion-safe:animate-pc-enter"
     >
-      <ToneMark tone={severity} />
+      <ToneMark tone={severity} label={severityLabel} />
       <div className="min-w-0 flex-1">
         <div className="font-medium">{title}</div>
         {description != null && <div className="text-pc-fg-muted">{description}</div>}
@@ -152,6 +159,7 @@ export function ToastProvider({
   children,
   label = "Notifications",
   dismissLabel = "Dismiss",
+  severityLabels,
 }: ToastProviderProps) {
   const current = useSyncExternalStore(
     subscribe,
@@ -227,6 +235,7 @@ export function ToastProvider({
               key={entry.id}
               {...entry}
               dismissLabel={dismissLabel}
+              severityLabel={severityLabels?.[entry.severity ?? "info"]}
               paused={hovered || focused}
               onDismiss={handOff}
             />

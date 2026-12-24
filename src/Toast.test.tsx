@@ -438,3 +438,12 @@ describe("while a modal is open", () => {
     }
   });
 });
+
+it("says a toast's severity to screen readers when the provider has a label for it", () => {
+  setup({ severityLabels: { danger: "Error" } });
+  show({ title: "Upload failed", severity: "danger" });
+  show({ title: "Draft saved", severity: "success" });
+
+  expect(within(toastNamed("Upload failed")).getByText("Error")).toHaveClass("sr-only");
+  expect(toastNamed("Draft saved")).toHaveTextContent(/^Draft saved$/);
+});

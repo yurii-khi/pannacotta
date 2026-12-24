@@ -325,6 +325,7 @@
 
 /* Tailwind sorts utilities by the property that comes first in its own order: display puts one before a consumer's class. */
 @utility pc-alert {
+  position: relative;
   display: flex;
   gap: calc(var(--spacing) * 2);
   @apply text-pc-body;

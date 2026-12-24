@@ -254,12 +254,13 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   `toast.dismiss(id)` closes it, `toast.dismiss()` closes all. `action` takes Button props plus a `label`, and
   `dismissProps` go to the Dismiss button. Mount one `ToastProvider`; it lists toasts bottom-right in a region named
   by `label` ("Notifications"), in the theme where it is mounted, and renders no toasts on the server. `dismissLabel`
-  ("Dismiss") names each Dismiss button. `danger` toasts go to an `alert` live region and the rest to a `status` one,
-  so the two groups stack apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while the pointer or
-  focus is on the toasts, and enters with a short animation that reduced motion turns off. Closing one from the
-  keyboard moves focus to the next toast, or back to where it was before the toasts. While a Dialog or Drawer is open
-  the region moves into the topmost one, so toasts stay visible and usable, and take its theme; a transform or filter
-  on that Dialog or Drawer keeps them inside its box.
+  ("Dismiss") names each Dismiss button, and `severityLabels`, such as `{ danger: "Error" }`, says a toast's severity
+  to screen readers, which otherwise only its disc shows. `danger` toasts go to an `alert` live region and the rest to
+  a `status` one, so the two groups stack apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while
+  the pointer or focus is on the toasts, and enters with a short animation that reduced motion turns off. Closing one
+  from the keyboard moves focus to the next toast, or back to where it was before the toasts. While a Dialog or Drawer
+  is open the region moves into the topmost one, so toasts stay visible and usable, and take its theme; a transform or
+  filter on that Dialog or Drawer keeps them inside its box.
 - **SegmentedControl**: a pill of choices in a `role="group"` named by `aria-label` or `aria-labelledby`. Each
   **Segment** is a button, or a link with `href` or through `render` (as on NavItem). `selected` sets `aria-pressed` on
   a button (`"false"` on the rest) and `aria-current="page"` on a link, and the raised look follows; you keep which one
@@ -277,12 +278,13 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
 - **Drawer**: the same modal as a full-height panel at the `start` (default) or `end` edge, for a menu or sidebar on a
   small screen. It takes the same props, without `description`, and needs a `closeLabel`, so its close button is there
   wherever the backdrop does not close it.
-- **Alert**: an inline notice: a disc in its `tone` (`info`, the default, `success`, `warning` or `danger`) beside
-  its message in the body colour. A `danger` alert is an `alert` live region and the rest are `status` ones; pass
-  `role` to choose another, or `role={undefined}` for a notice that is on the page from the start. Keep a live alert
-  mounted and change its text, so the change is announced. `band` sets it on a tinted, rimmed surface for page-wide
-  notices; `action` holds your Button, and `dismiss` takes IconButton props with a `label` for a close button, whose
-  `onClick` removes the alert. While it has no message, the alert paints nothing.
+- **Alert**: an inline notice: a disc in its `tone` (`info`, the default, `success`, `warning` or `danger`) beside its
+  message in the body colour. `toneLabel`, such as "Error", says the tone to screen readers, which otherwise only the
+  disc shows. A `danger` alert is an `alert` live region and the rest are `status` ones; pass `role` to choose
+  another, or `role={undefined}` for a notice that is on the page from the start. Keep a live alert mounted and change
+  its text, so the change is announced. `band` sets it on a tinted, rimmed surface for page-wide notices; `action`
+  holds your Button, and `dismiss` takes IconButton props with a `label` for a close button, whose `onClick` removes
+  the alert. While it has no message, the alert paints nothing.
 - **EmptyState**: the centred, quiet line for a page or list with nothing to show, with an optional `icon` above it
   and your `action` below. It has no role; where results empty out as the user filters, keep a `role="status"`
   element mounted and render the empty state inside it, so the change is announced.
