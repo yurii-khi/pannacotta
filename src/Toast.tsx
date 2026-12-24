@@ -220,6 +220,14 @@ export function ToastProvider({
     section.addEventListener("pointerenter", () => setHovered(true), { signal });
     section.addEventListener("pointerleave", () => setHovered(false), { signal });
     section.addEventListener(
+      "pointerdown",
+      () => {
+        const from = document.activeElement as HTMLElement | null;
+        if (!section.contains(from)) returnTo.current = from;
+      },
+      { signal },
+    );
+    section.addEventListener(
       "focusin",
       (event) => {
         const from = event.relatedTarget as HTMLElement | null;
@@ -231,9 +239,7 @@ export function ToastProvider({
     section.addEventListener(
       "focusout",
       (event) => {
-        const to = event.relatedTarget as Node | null;
-        if (to && !section.contains(to)) returnTo.current = null;
-        setFocused(section.contains(to));
+        setFocused(section.contains(event.relatedTarget as Node | null));
       },
       { signal },
     );
@@ -246,11 +252,12 @@ export function ToastProvider({
   }, [current]);
 
   const handOff = (item: HTMLElement, byKeyboard: boolean) => {
-    if (!item.contains(document.activeElement)) return;
-    if (!byKeyboard) {
+    const focused = document.activeElement;
+    if (!byKeyboard && (focused === document.body || item.contains(focused))) {
       returnTo.current?.focus({ preventScroll: true });
       return;
     }
+    if (!item.contains(focused)) return;
     const buttons = [
       ...(region.current?.querySelectorAll<HTMLElement>("[data-toast-dismiss]") ?? []),
     ];
