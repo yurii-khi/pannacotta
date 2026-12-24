@@ -1,15 +1,21 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { componentProps } from "./componentProps";
 
 export default defineConfig({
   root: import.meta.dirname,
-  plugins: [react(), tailwindcss()],
+  base: "./",
+  plugins: [react(), tailwindcss(), componentProps()],
+  resolve: {
+    alias: [{ find: /^pannacotta$/, replacement: `${import.meta.dirname}/../src/index.ts` }],
+  },
   build: {
     rolldownOptions: {
       input: {
         main: `${import.meta.dirname}/index.html`,
         dashboard: `${import.meta.dirname}/dashboard.html`,
+        inspect: `${import.meta.dirname}/inspect.html`,
       },
     },
   },
