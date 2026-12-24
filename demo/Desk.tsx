@@ -32,7 +32,6 @@ import {
 } from "./deskJobs";
 import type { Job, Sort } from "./deskJobs";
 import { DeskTable } from "./DeskTable";
-import type { Selection } from "./DeskTable";
 import { Icon } from "./FeedbackSection";
 import { useMedia } from "./useMedia";
 
@@ -63,9 +62,13 @@ const count = new Intl.NumberFormat("en-GB");
 
 const firstField = '[data-pane="details"] :is(input, select)';
 
-const paneStops = `[role="treeitem"][tabindex="0"], tbody [tabindex="0"], ${firstField}`;
+const paneStops = `:is([role="tree"], [role="grid"]) [tabindex="0"], ${firstField}`;
 
-const focusRow = () => document.querySelector<HTMLElement>('tbody [tabindex="0"]')?.focus();
+const focusRow = () =>
+  ['tbody [tabindex="0"]', 'tbody [aria-selected="true"]', 'tbody [tabindex="-1"]']
+    .map((row) => document.querySelector<HTMLElement>(row))
+    .find(Boolean)
+    ?.focus();
 
 const reveal = (id: string) =>
   document.querySelector(`[data-job="${id}"]`)?.scrollIntoView?.({ block: "nearest" });
@@ -175,7 +178,7 @@ export function Desk({ initialTheme, today }: DeskProps) {
   const [source, setSource] = useState("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>({ key: "due", descending: false });
-  const [selection, setSelection] = useState<Selection>({ ids: ["4189"], anchor: "4189" });
+  const [selection, setSelection] = useState(["4189"]);
   const [picking, setPicking] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -197,19 +200,16 @@ export function Desk({ initialTheme, today }: DeskProps) {
     jobs.filter((job) => inList(job, source, query)),
     sort,
   );
-  const chosen = jobs.filter((job) => selection.ids.includes(job.id));
+  const chosen = jobs.filter((job) => selection.includes(job.id));
   const title = sources[source]?.label;
 
   const show = (list: string, text: string) => {
     setSource(list);
     setQuery(text);
-    setSelection(({ ids, anchor }) => ({
-      ids: ids.filter((id) => jobs.some((job) => job.id === id && inList(job, list, text))),
-      anchor,
-    }));
+    setSelection((ids) =>
+      ids.filter((id) => jobs.some((job) => job.id === id && inList(job, list, text))),
+    );
   };
-
-  const pick = (ids: string[]) => setSelection({ ids, anchor: ids[0] ?? null });
 
   const openDetails = () => {
     flushSync(() => (phone ? setSheetOpen(true) : setShowDetails(true)));
@@ -225,7 +225,7 @@ export function Desk({ initialTheme, today }: DeskProps) {
       setSource("all");
       setQuery("");
       setPicking(false);
-      pick([job.id]);
+      setSelection([job.id]);
     });
     reveal(job.id);
     const field = openDetails();
@@ -239,16 +239,14 @@ export function Desk({ initialTheme, today }: DeskProps) {
     if (!first) return;
     flushSync(() => {
       setJobs([...jobs, ...copies]);
-      pick(copies.map((job) => job.id));
+      setSelection(copies.map((job) => job.id));
     });
     reveal(first.id);
     toast({ title: `${jobCount(copies.length)} duplicated`, severity: "success" });
   };
 
   const change = (next: Partial<Job>) =>
-    setJobs((all) =>
-      all.map((job) => (selection.ids.includes(job.id) ? { ...job, ...next } : job)),
-    );
+    setJobs((all) => all.map((job) => (selection.includes(job.id) ? { ...job, ...next } : job)));
 
   const askToDelete = () => {
     if (!chosen.length) return;
@@ -257,12 +255,12 @@ export function Desk({ initialTheme, today }: DeskProps) {
   };
 
   const remove = () => {
-    const last = visible.findLastIndex((job) => selection.ids.includes(job.id));
-    const rest = (job: Job) => !selection.ids.includes(job.id);
+    const last = visible.findLastIndex((job) => selection.includes(job.id));
+    const rest = (job: Job) => !selection.includes(job.id);
     const neighbour = visible.slice(last + 1).find(rest) ?? visible.findLast(rest);
     deleted.current = true;
     setJobs(jobs.filter(rest));
-    pick(neighbour && !phone ? [neighbour.id] : []);
+    setSelection(neighbour && !phone ? [neighbour.id] : []);
     setPicking(false);
     setSheetOpen(false);
     setConfirming(false);
@@ -274,7 +272,7 @@ export function Desk({ initialTheme, today }: DeskProps) {
         label: "Undo",
         onClick: () => {
           setJobs((all) => [...all, ...chosen]);
-          if (!phone) pick(chosen.map((job) => job.id));
+          if (!phone) setSelection(chosen.map((job) => job.id));
           focusRow();
         },
       },
@@ -350,7 +348,7 @@ export function Desk({ initialTheme, today }: DeskProps) {
                   size="sm"
                   onClick={() => {
                     setPicking(!picking);
-                    pick([]);
+                    setSelection([]);
                   }}
                 >
                   {picking ? "Done" : "Select"}

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import {
   Badge,
@@ -10,13 +9,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowCheckbox,
   TableSortButton,
   TableStateRow,
 } from "../src";
 import { dueText, sheetCount } from "./deskJobs";
 import type { Job, Sort, SortKey } from "./deskJobs";
-
-export type Selection = { ids: string[]; anchor: string | null };
 
 const count = new Intl.NumberFormat("en-GB");
 
@@ -92,26 +90,6 @@ const compactColumns: Column[] = [
   },
 ];
 
-function rowTarget(key: string, index: number, last: number) {
-  const target = {
-    ArrowDown: index + 1,
-    ArrowUp: index - 1,
-    PageDown: index + 10,
-    PageUp: index - 10,
-    Home: 0,
-    End: last,
-  }[key];
-  return target === undefined ? undefined : Math.min(last, Math.max(0, target));
-}
-
-const range = (ids: string[], from: string, to: string) => {
-  const [start, end] = [ids.indexOf(from), ids.indexOf(to)].sort((a, b) => a - b) as [
-    number,
-    number,
-  ];
-  return ids.slice(start, end + 1);
-};
-
 const toggled = (ids: string[], id: string) =>
   ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
 
@@ -121,8 +99,8 @@ export type DeskTableProps = {
   today: string;
   sort: Sort;
   onSort: (sort: Sort) => void;
-  selection: Selection;
-  onSelect: (selection: Selection) => void;
+  selection: string[];
+  onSelect: (selection: string[]) => void;
   onOpen: () => void;
   onDelete: () => void;
   onClear: () => void;
@@ -146,83 +124,44 @@ export function DeskTable({
   phone,
   picking,
 }: DeskTableProps) {
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [headStop, setHeadStop] = useState<SortKey>("name");
   const columns = twoLine ? compactColumns : wideColumns;
   const ids = jobs.map((job) => job.id);
-  const stop = [cursor, ...selection.ids].find((id) => id && ids.includes(id)) ?? ids[0];
-  const showSelection = !phone || picking;
 
-  const selectRange = (id: string) => {
-    const anchor =
-      selection.anchor && ids.includes(selection.anchor) ? selection.anchor : (stop ?? id);
-    onSelect({ ids: range(ids, anchor, id), anchor });
-  };
-  const toggle = (id: string) => onSelect({ ids: toggled(selection.ids, id), anchor: id });
-
-  const press = (event: MouseEvent, id: string) => {
-    setCursor(id);
-    if (picking) return toggle(id);
-    if (phone) {
-      onSelect({ ids: [id], anchor: id });
-      return onOpen();
-    }
-    if (event.shiftKey) selectRange(id);
-    else if (event.metaKey || event.ctrlKey) toggle(id);
-    else onSelect({ ids: [id], anchor: id });
+  const tap = (event: MouseEvent, id: string) => {
+    event.preventDefault();
+    onSelect(picking ? toggled(selection, id) : [id]);
+    if (!picking) onOpen();
   };
 
-  const moveTo = (event: KeyboardEvent<HTMLElement>, id: string) => {
-    event.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-job="${id}"]`)?.focus();
-    if (event.shiftKey) selectRange(id);
-    else if (!event.metaKey && !event.ctrlKey && !phone) onSelect({ ids: [id], anchor: id });
-  };
-
-  const onRowKeyDown = (event: KeyboardEvent<HTMLElement>, id: string) => {
-    if (event.target !== event.currentTarget || event.altKey) return;
-    const target = ids[rowTarget(event.key, ids.indexOf(id), ids.length - 1) ?? -1];
-    const command = event.metaKey || event.ctrlKey;
-    if (target) moveTo(event, target);
-    else if (event.key === " ") toggle(id);
-    else if (event.key === "Enter") {
-      if (!picking && (phone || !selection.ids.includes(id))) onSelect({ ids: [id], anchor: id });
+  const onRowKeyDown = (event: KeyboardEvent, id: string) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === "Enter") {
+      if (!picking && (phone || !selection.includes(id))) onSelect([id]);
       onOpen();
     } else if (event.key === "Delete" || event.key === "Backspace") onDelete();
-    else if (event.key === "a" && command) onSelect({ ids, anchor: id });
     else return;
     event.preventDefault();
-  };
-
-  const onHeadKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (!step) return;
-    const buttons = [...event.currentTarget.querySelectorAll("button")].filter(
-      (button) => button.checkVisibility?.() ?? true,
-    );
-    const index = buttons.indexOf(event.target as HTMLButtonElement);
-    event.preventDefault();
-    buttons[(index + step + buttons.length) % buttons.length]?.focus();
   };
 
   return (
     <Table
       role="grid"
       aria-label={label}
-      aria-multiselectable={showSelection}
+      selected={phone && !picking ? undefined : selection}
+      onSelectedChange={onSelect}
+      selectionFollowsFocus={!phone}
       density={twoLine ? "comfortable" : "compact"}
       className="whitespace-nowrap"
     >
       <TableHeader>
-        <TableRow onKeyDown={onHeadKeyDown}>
+        <TableRow>
           {picking && (
             <TableHead className="pe-0!">
               <Checkbox
                 aria-label="Select all jobs"
-                checked={ids.length > 0 && selection.ids.length === ids.length}
-                indeterminate={selection.ids.length > 0 && selection.ids.length < ids.length}
-                onChange={(event) =>
-                  onSelect({ ids: event.target.checked ? ids : [], anchor: null })
-                }
+                checked={ids.length > 0 && selection.length === ids.length}
+                indeterminate={selection.length > 0 && selection.length < ids.length}
+                onChange={(event) => onSelect(event.target.checked ? ids : [])}
               />
             </TableHead>
           )}
@@ -236,8 +175,6 @@ export function DeskTable({
                 aria-sort={sort.key === key ? (descending ? "descending" : "ascending") : undefined}
               >
                 <TableSortButton
-                  tabIndex={key === headStop ? 0 : -1}
-                  onFocus={() => setHeadStop(key)}
                   onClick={() => onSort({ key, descending: sort.key === key && !descending })}
                 >
                   {heading}
@@ -248,45 +185,37 @@ export function DeskTable({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {jobs.map((job) => {
-          const selected = showSelection && selection.ids.includes(job.id);
-          return (
-            <TableRow
-              key={job.id}
-              data-job={job.id}
-              tabIndex={job.id === stop ? 0 : -1}
-              selected={showSelection ? selected : undefined}
-              className={`cursor-default select-none ${selected ? "bg-pc-primary/15!" : ""}`}
-              onFocus={() => setCursor(job.id)}
-              onClick={(event) => press(event, job.id)}
-              onDoubleClick={phone ? undefined : onOpen}
-              onKeyDown={(event) => onRowKeyDown(event, job.id)}
-            >
-              {picking && (
-                <TableCell className="pe-0!">
-                  <Checkbox
-                    aria-label={`Select ${job.name}`}
-                    tabIndex={-1}
-                    checked={selection.ids.includes(job.id)}
-                    onChange={() => toggle(job.id)}
-                    onClick={(event) => event.stopPropagation()}
-                  />
+        {jobs.map((job) => (
+          <TableRow
+            key={job.id}
+            value={job.id}
+            data-job={job.id}
+            className="cursor-default select-none aria-selected:bg-pc-primary/15!"
+            onClick={phone ? (event) => tap(event, job.id) : undefined}
+            onDoubleClick={phone ? undefined : onOpen}
+            onKeyDown={(event) => onRowKeyDown(event, job.id)}
+          >
+            {picking && (
+              <TableCell className="pe-0!">
+                <TableRowCheckbox
+                  aria-label={`Select ${job.name}`}
+                  onClick={(event) => event.stopPropagation()}
+                />
+              </TableCell>
+            )}
+            {columns.map(({ key, numeric, className, cell }) =>
+              key === "name" ? (
+                <TableHead key={key} scope="row" className={className}>
+                  {cell(job, today)}
+                </TableHead>
+              ) : (
+                <TableCell key={key} align={numeric ? "end" : "start"} className={className}>
+                  {cell(job, today)}
                 </TableCell>
-              )}
-              {columns.map(({ key, numeric, className, cell }) =>
-                key === "name" ? (
-                  <TableHead key={key} scope="row" className={className}>
-                    {cell(job, today)}
-                  </TableHead>
-                ) : (
-                  <TableCell key={key} align={numeric ? "end" : "start"} className={className}>
-                    {cell(job, today)}
-                  </TableCell>
-                ),
-              )}
-            </TableRow>
-          );
-        })}
+              ),
+            )}
+          </TableRow>
+        ))}
         {jobs.length === 0 && (
           <TableStateRow colSpan={columns.length + (picking ? 1 : 0)}>
             <span className="grid justify-items-center gap-3">
