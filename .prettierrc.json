@@ -1,5 +1,9 @@
 {
   "printWidth": 100,
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./demo/demo.css"
+  "tailwindStylesheet": "./demo/demo.css",
+  "overrides": [
+    { "files": "demo/docs/examples/*.tsx", "options": { "printWidth": 64 } },
+    { "files": "demo/docs/examples/Table*.tsx", "options": { "printWidth": 130 } }
+  ]
 }

@@ -15,6 +15,7 @@ export default defineConfig({
     },
   },
   test: {
+    alias: [{ find: /^pannacotta$/, replacement: `${import.meta.dirname}/src/index.ts` }],
     environment: "jsdom",
     globals: true,
     setupFiles: ["test/setup.ts"],
