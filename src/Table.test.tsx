@@ -747,3 +747,24 @@ it.each([
     expect(button.matches(selector ?? "")).toBe(reversed);
   },
 );
+
+it("draws a focused row's ring across its pinned cell", () => {
+  render(
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead sticky="end">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow tabIndex={0}>
+          <TableCell sticky="end">Open</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  const ring = "[tr:focus-visible>&]:after:block";
+
+  expect(screen.getByRole("cell")).toHaveClass(ring, "after:border-pc-primary");
+  expect(screen.getByRole("columnheader")).not.toHaveClass(ring);
+});

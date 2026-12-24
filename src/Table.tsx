@@ -92,6 +92,8 @@ const aligns: Record<TableAlign, string> = {
 };
 
 const stickyEnd = "sticky end-0 border-s border-pc-fg/10";
+const rowRing =
+  "after:pointer-events-none after:absolute after:inset-0 after:-start-px after:-top-px after:hidden after:border-2 after:border-s-0 after:border-pc-primary [tr:focus-visible>&]:after:block [tbody>tr:first-child>&]:after:top-0 forced-colors:after:border-[CanvasText] forced-colors:[tr[aria-selected=true]>&]:after:border-[HighlightText]";
 
 type CellOptions = { align?: TableAlign | undefined; sticky?: "end" | undefined };
 
@@ -99,7 +101,7 @@ function cellLook({ align = "start", sticky }: CellOptions) {
   return cx(
     "pc-table-cell border-t border-pc-fg/10 [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
     aligns[align],
-    sticky && `${stickyEnd} bg-(--pc-row-fill,var(--color-pc-surface))`,
+    sticky && `${stickyEnd} ${rowRing} bg-(--pc-row-fill,var(--color-pc-surface))`,
   );
 }
 
