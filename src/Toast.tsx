@@ -6,7 +6,7 @@ import { Button } from "./Button";
 import type { ButtonProps } from "./Button";
 import { IconButton } from "./IconButton";
 import type { IconButtonProps } from "./IconButton";
-import { followTopModal } from "./modals";
+import { followModals } from "./modals";
 import { Close, firstLine, ToneMark } from "./tone";
 import type { DataAttributes, Tone } from "./tone";
 
@@ -170,7 +170,9 @@ export function ToastProvider({
     const section = region.current;
     const origin = home.current;
     if (!section || !origin) return;
-    const unfollow = followTopModal((modal) => move(section, modal ?? origin));
+    const unfollow = followModals((modals) =>
+      move(section, modals.findLast((modal) => !section.contains(modal)) ?? origin),
+    );
     return () => {
       unfollow();
       move(section, origin);

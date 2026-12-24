@@ -14,8 +14,8 @@ export function leaveModal(modal: HTMLElement) {
   publish(modals.filter((other) => other !== modal));
 }
 
-export function followTopModal(follow: (modal: HTMLElement | undefined) => void) {
-  const listener = () => follow(modals.at(-1));
+export function followModals(follow: (modals: HTMLElement[]) => void) {
+  const listener = () => follow(modals);
   listener();
   listeners.add(listener);
   return () => {

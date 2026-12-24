@@ -1,5 +1,5 @@
 import { useMergeRefs } from "@floating-ui/react";
-import { useEffect, useId, useState } from "react";
+import { useId, useLayoutEffect, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
@@ -46,7 +46,7 @@ function Modal({
   const titleId = hasContent(title) ? `${id}-title` : undefined;
   const descriptionId = hasContent(description) ? `${id}-description` : undefined;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (open && !dialog?.open) dialog?.showModal();
     if (!open && dialog?.open) dialog.close();
     if (!open || !dialog) return;

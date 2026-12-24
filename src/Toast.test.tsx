@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog, Drawer } from "./Dialog";
@@ -345,6 +346,81 @@ describe("while a modal is open", () => {
     expect(modal("Confirm")).toContainElement(toastNamed("Row deleted"));
     await user.click(screen.getByRole("button", { name: "Undo" }));
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("stays put for a dialog of its own", async () => {
+    const user = setup();
+    function Details() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Details
+          </button>
+          <Dialog open={open} onOpenChange={setOpen} aria-label="Upload details">
+            Too large
+          </Dialog>
+        </>
+      );
+    }
+    show({ title: "Upload failed", description: <Details />, duration: Infinity });
+
+    await user.click(screen.getByRole("button", { name: "Details" }));
+    expect(region()).toContainElement(modal("Upload details"));
+    expect(screen.getByRole("button", { name: "Page" })).toBeInTheDocument();
+  });
+
+  it("leaves an outer modal that goes away under a dialog of its own", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    function Details() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Details
+          </button>
+          <Dialog open={open} onOpenChange={setOpen} aria-label="Upload details">
+            Too large
+          </Dialog>
+        </>
+      );
+    }
+    const { rerender } = render(<Page confirm />);
+    show({ title: "Upload failed", description: <Details />, duration: Infinity });
+    await user.click(screen.getByRole("button", { name: "Details" }));
+    expect(modal("Confirm")).toContainElement(region());
+
+    rerender(<Page />);
+    expect(region().closest("dialog")).toBeNull();
+    expect(region()).toContainElement(modal("Upload details"));
+  });
+
+  it("never leaves the page when an open modal unmounts", () => {
+    const view = (open: boolean) => (
+      <>
+        <ToastProvider />
+        {open && (
+          <Dialog open onOpenChange={() => {}} aria-label="Confirm">
+            Body
+          </Dialog>
+        )}
+      </>
+    );
+    const { rerender } = render(view(true));
+    const section = region();
+    const connected: boolean[] = [];
+    const append = HTMLElement.prototype.append;
+    vi.spyOn(HTMLElement.prototype, "append").mockImplementation(function (
+      this: Element,
+      ...nodes
+    ) {
+      if (nodes[0] === section) connected.push(section.isConnected);
+      append.apply(this as HTMLElement, nodes);
+    });
+
+    rerender(view(false));
+    expect(connected).toEqual([true]);
+    expect(section).toBeInTheDocument();
   });
 
   it("moves them without a remove and insert where the browser can, so they don't enter again", () => {
