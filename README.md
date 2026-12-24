@@ -357,6 +357,7 @@ prefix, so importing the tokens leaves your app's classes alone. The one excepti
 
 - **Neutral scale** `warm-50` … `warm-950`: one warm grey that carries the interface.
 - **Surfaces** `pc-canvas`, `pc-surface`, `pc-inset`, `pc-raised`, and `pc-glass` (translucent).
+- **Scrim** `pc-scrim`, the translucent backdrop of Dialog and Drawer, the same in both themes.
 - **Lines** `pc-line`.
 - **Text** `pc-fg` and `pc-fg-muted`, at WCAG AA contrast on every surface and on glass over any of them or over a
   signal colour.

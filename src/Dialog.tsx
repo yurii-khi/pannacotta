@@ -67,7 +67,7 @@ function Modal({
         if (open) onOpenChange(false);
       }}
       className={cx(
-        "bg-pc-surface text-pc-body text-pc-fg shadow-pc-pane backdrop:bg-warm-950/50 forced-colors:border",
+        "bg-pc-surface text-pc-body text-pc-fg shadow-pc-pane backdrop:bg-pc-scrim forced-colors:border",
         className,
       )}
     >

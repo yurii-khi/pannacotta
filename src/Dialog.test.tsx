@@ -124,7 +124,7 @@ it("passes its ref and props to the dialog, running the consumer's handlers firs
     "bg-pc-surface",
     "shadow-pc-pane",
     "forced-colors:border",
-    "backdrop:bg-warm-950/50",
+    "backdrop:bg-pc-scrim",
   );
   expect(dialog().className.endsWith("w-96")).toBe(true);
   fireEvent(dialog(), new Event("close"));

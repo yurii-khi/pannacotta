@@ -18,6 +18,7 @@
   --color-pc-inset: var(--color-warm-100);
   --color-pc-raised: oklch(1 0 0);
   --color-pc-glass: oklch(0.985 0.003 75 / 0.76);
+  --color-pc-scrim: oklch(0.15 0.004 55 / 0.5);
   --color-pc-line: var(--color-warm-200);
   --color-pc-fg: var(--color-warm-900);
   --color-pc-fg-muted: var(--color-warm-600);
