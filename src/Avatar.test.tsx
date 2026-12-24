@@ -36,6 +36,7 @@ it("is an image named by its label, passing its ref and props to the root", () =
   expect(avatar).toHaveAttribute("data-track", "avatar");
   expect(avatar.className.endsWith("size-12")).toBe(true);
   expect(avatar).toHaveClass("rounded-full", "overflow-hidden", "forced-colors:border");
+  expect(avatar).toHaveClass("forced-color-adjust-auto");
   expect(avatar).toHaveTextContent("AL");
   expect(photo).toHaveAttribute("src", "/ada.png");
   expect(photo).toHaveAttribute("alt", "");

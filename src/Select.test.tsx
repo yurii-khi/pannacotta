@@ -70,6 +70,7 @@ it("is described by its description and error, and marked invalid with the dange
   ).toHaveTextContent("*");
   expect(region).toHaveClass("border-pc-danger");
   expect(screen.getByRole("combobox", { name: "Zone" })).toHaveClass("border-pc-danger");
+  expect(region).toHaveClass("forced-colors:border-s-4");
   expect(screen.getByRole("combobox", { name: "Area" })).toHaveClass("border-pc-fg-muted");
   expect(screen.getByRole("combobox", { name: "Area" })).not.toHaveAttribute("aria-invalid");
 });

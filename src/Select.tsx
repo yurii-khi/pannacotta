@@ -37,7 +37,7 @@ export function Select({
             {...control}
             className={cx(
               "appearance-none rounded-pc-md border bg-pc-inset py-1.5 ps-3 pe-9 text-pc-fg scheme-light shadow-pc-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed dark:scheme-dark",
-              invalid ? "border-pc-danger" : "border-pc-fg-muted",
+              invalid ? "border-pc-danger forced-colors:border-s-4" : "border-pc-fg-muted",
               className,
             )}
           />

@@ -317,9 +317,11 @@ dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go
 `aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value wins. The two
 nest either way; `panelClassName` styles the floating panel.
 
-Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, Toolbar surfaces, tone discs, window dots and glass panels keep a one-pixel edge
-in the system colours, glass turns opaque, and a selected NavItem, IconRailItem, Segment, TreeItem or TableRow takes
-`Highlight` and `HighlightText`, with a Badge inside it following the system colours again. A button window dot always shows its glyph.
+Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, Toolbar surfaces, the IconRail's pill,
+tone discs, window dots and glass panels keep a one-pixel edge in the system colours, glass turns opaque, and a selected
+NavItem, IconRailItem, Segment, TreeItem or TableRow takes `Highlight` and `HighlightText`, with a Badge, Avatar or
+ProgressBar inside it following the system colours again. The selected Tab or TabLink has a thicker underline in
+`Highlight`, and an invalid field a thicker start edge. A button window dot always shows its glyph.
 
 Apart from Tooltip and Popover, which pass `className` to their trigger, every component appends your `className`
 after its own classes on its element and merges nothing, so it composes with plain `clsx`. Which of two conflicting

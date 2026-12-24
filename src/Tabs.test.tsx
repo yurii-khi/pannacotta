@@ -223,6 +223,10 @@ it("draws the underline only on the selected tab, in its text colour", async () 
   expect(output).toContain(
     '.aria-selected\\:after\\:border-current[aria-selected="true"]::after { content: var(--tw-content); border-color: currentcolor; }',
   );
+  expect(tab("Activity")).toHaveClass(
+    "forced-colors:aria-selected:after:border-b-4",
+    "forced-colors:aria-selected:after:border-[Highlight]",
+  );
 });
 
 it("skips tabs inside a hidden wrapper for its tab stop and arrow keys", async () => {
@@ -527,6 +531,8 @@ it("underlines the current link, keyed to its mark, and renders through the cons
     "hover:text-pc-fg",
     "aria-[current=page]:text-pc-fg",
     "aria-[current=page]:after:border-current",
+    "forced-colors:aria-[current=page]:after:border-b-4",
+    "forced-colors:aria-[current=page]:after:border-[Highlight]",
     "focus-visible:outline-pc-primary",
   );
   expect(build(monday.className.split(" ")).replace(/\s+/g, " ")).toContain(

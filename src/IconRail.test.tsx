@@ -62,7 +62,7 @@ it("nests a pill rail in a pill tray with even padding, so their curves stay con
   const rail = tray.firstElementChild;
 
   expect(tray).toHaveClass("rounded-full", "p-1.5");
-  expect(rail).toHaveClass("rounded-full", "p-1.5");
+  expect(rail).toHaveClass("rounded-full", "p-1.5", "forced-colors:border");
   expect(screen.getByRole("button", { name: "Search" })).toHaveClass("pc-button");
 });
 

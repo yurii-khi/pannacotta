@@ -84,7 +84,9 @@ it("turns its border to danger when it has an error or the consumer marks it inv
     </>,
   );
 
-  expect(container.querySelectorAll("[data-pc-field].border-pc-danger")).toHaveLength(2);
+  const invalid = container.querySelectorAll("[data-pc-field].border-pc-danger");
+  expect(invalid).toHaveLength(2);
+  for (const field of invalid) expect(field).toHaveClass("forced-colors:border-s-4");
 });
 
 it("focuses its input on a primary press of the box around it, leaving focus to the controls in its slots", async () => {

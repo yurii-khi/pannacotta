@@ -12,7 +12,7 @@ export type ProgressBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "
   };
 
 const fill = "bg-pc-primary shadow-pc-filled forced-colors:bg-[Highlight]";
-const track = "bg-pc-fg/10 shadow-pc-well forced-colors:border";
+const track = "bg-pc-fg/10 shadow-pc-well forced-colors:border forced-colors:bg-[Canvas]";
 
 export function ProgressBar({
   label,
@@ -39,7 +39,7 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={top}
       className={cx(
-        "pc-progress",
+        "pc-progress forced-color-adjust-auto",
         segmented ? "flex gap-1" : `overflow-hidden ${track}`,
         className,
       )}
@@ -48,7 +48,10 @@ export function ProgressBar({
         Array.from({ length: Math.ceil(top) }, (_, cell) => (
           <span
             key={cell}
-            className={cx("flex-1 rounded-full", Math.min(cell + 1, top) <= now ? fill : track)}
+            className={cx(
+              "flex-1 rounded-full forced-colors:border",
+              Math.min(cell + 1, top) <= now ? fill : track,
+            )}
           />
         ))
       ) : (
@@ -62,7 +65,7 @@ export function ProgressBar({
 
   if (!labelId) return bar;
   return (
-    <div className="grid gap-1 text-pc-body text-pc-fg">
+    <div className="grid gap-1 text-pc-body text-pc-fg forced-color-adjust-auto">
       <span id={labelId}>{label}</span>
       {bar}
     </div>

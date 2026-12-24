@@ -110,6 +110,7 @@ it("draws one segment per step of max, filling each once the value reaches its e
     false,
   ]);
   expect(cells[4]).toHaveClass("flex-1", "bg-pc-fg/10", "shadow-pc-well", "forced-colors:border");
+  expect(cells[0]).toHaveClass("forced-colors:border");
   const steps = [...screen.getByRole("progressbar", { name: "Steps" }).children];
   expect(steps).toHaveLength(5);
   expect(steps.every((cell) => cell.classList.contains("bg-pc-primary"))).toBe(true);
@@ -125,6 +126,7 @@ it("keeps filled and empty apart under forced colours, and stills its fill for r
     "bg-pc-fg/10",
     "shadow-pc-well",
     "forced-colors:border",
+    "forced-colors:bg-[Canvas]",
   );
   expect(await rules(["pc-progress", "h-1", "rounded-pc-sm"])).toMatch(
     /\.pc-progress \{ height: 0\.5rem; border-radius: calc\(infinity ?\* 1px\); \}.*\.h-1 \{.*\.rounded-pc-sm \{/,
@@ -140,4 +142,16 @@ it("keeps filled and empty apart under forced colours, and stills its fill for r
   expect(await rules(fill(bar).className.split(" "))).toMatch(
     /@media \(forced-colors: active\) \{ \.forced-colors\\:bg-\\\[Highlight\\\] \{ background-color: Highlight; \}/,
   );
+});
+
+it("keeps the system colours, with its label, inside a selected row when colours are forced", () => {
+  render(
+    <>
+      <ProgressBar label="Upload" value={50} />
+      <ProgressBar aria-label="Sync" value={50} />
+    </>,
+  );
+
+  expect(screen.getByText("Upload").parentElement).toHaveClass("forced-color-adjust-auto");
+  expect(screen.getByRole("progressbar", { name: "Sync" })).toHaveClass("forced-color-adjust-auto");
 });
