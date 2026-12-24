@@ -18,6 +18,7 @@
   --color-pc-inset: var(--color-warm-100);
   --color-pc-raised: oklch(1 0 0);
   --color-pc-glass: oklch(0.985 0.003 75 / 0.76);
+  --color-pc-scrim: oklch(0.15 0.004 55 / 0.5);
   --color-pc-line: var(--color-warm-200);
   --color-pc-fg: var(--color-warm-900);
   --color-pc-fg-muted: var(--color-warm-600);
@@ -254,12 +255,14 @@
 @utility pc-avatar {
   width: 2rem;
   height: 2rem;
+  border-radius: calc(infinity* 1px);
   font-size: var(--text-pc-label);
   line-height: var(--text-pc-label--line-height);
   letter-spacing: var(--text-pc-label--letter-spacing);
 }
 
 @utility pc-progress {
+  display: block;
   height: 0.5rem;
   border-radius: calc(infinity* 1px);
 }
@@ -269,13 +272,37 @@
   width: min(32rem, 100% - 2rem);
   max-height: calc(100% - 2rem);
   border-radius: var(--pc-card-radius);
+  @apply text-pc-body;
+
+  &:where([open]) {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 @utility pc-drawer {
   width: min(20rem, 100% - 3rem);
   height: 100%;
   max-height: none;
+  @apply text-pc-body;
+
+  &:where([open]) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@utility pc-drawer-start {
   border-radius: var(--pc-card-radius);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+@utility pc-drawer-end {
+  inset-inline-start: auto;
+  border-radius: var(--pc-card-radius);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 
 @utility pc-window {
@@ -306,6 +333,7 @@
 }
 
 @utility pc-toolbar {
+  display: flex;
   width: fit-content;
   padding: 0.25rem;
   border-radius: calc(infinity* 1px);
@@ -315,4 +343,216 @@
   @media (forced-colors: active) {
     border: 1px solid CanvasText;
   }
+}
+
+/* Tailwind sorts utilities by the property that comes first in its own order: display puts one before a consumer's class. */
+@utility pc-alert {
+  position: relative;
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  @apply text-pc-body;
+}
+
+@utility pc-alert-band {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-radius: var(--radius-pc-lg);
+}
+
+@utility pc-badge {
+  display: inline-flex;
+  min-width: calc(var(--spacing) * 5);
+  padding-inline: calc(var(--spacing) * 1.5);
+  border-radius: calc(infinity* 1px);
+  @apply text-pc-label;
+}
+
+@utility pc-badge-tone {
+  display: inline-flex;
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+@utility pc-button-sm {
+  display: inline-flex;
+  @apply text-pc-label;
+}
+
+@utility pc-button-md {
+  display: inline-flex;
+  @apply text-pc-body;
+}
+
+@utility pc-button-lg {
+  display: inline-flex;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+@utility pc-stat-card {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+@utility pc-checkbox {
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  border-radius: var(--radius-pc-sm);
+}
+
+@utility pc-input {
+  min-width: 0;
+  padding-block: calc(var(--spacing) * 1.5);
+}
+
+@utility pc-select {
+  padding-block: calc(var(--spacing) * 1.5);
+  padding-inline: calc(var(--spacing) * 3) calc(var(--spacing) * 9);
+  border-radius: var(--radius-pc-md);
+}
+
+@utility pc-field {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  @apply text-pc-body;
+}
+
+@utility pc-empty-state {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 3);
+  @apply text-pc-body;
+}
+
+@utility pc-icon-rail {
+  display: block;
+  width: fit-content;
+  padding: calc(var(--spacing) * 1.5);
+  border-radius: calc(infinity* 1px);
+}
+
+@utility pc-nav-item {
+  display: flex;
+  width: 100%;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  border-radius: var(--radius-pc-md);
+  @apply text-pc-body;
+}
+
+@utility pc-nav-section {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+@utility pc-pagination {
+  display: flex;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  @apply text-pc-label;
+}
+
+@utility pc-page-size {
+  padding-block: calc(var(--spacing) * 0.5);
+  padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 1);
+  border-radius: var(--radius-pc-sm);
+}
+
+@utility pc-popover {
+  min-width: calc(var(--spacing) * 48);
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-pc-lg);
+  @apply text-pc-body;
+}
+
+@utility pc-tooltip {
+  max-width: calc(var(--spacing) * 64);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border-radius: var(--radius-pc-md);
+  @apply text-pc-label;
+}
+
+@utility pc-segmented {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 0.5);
+  padding: calc(var(--spacing) * 0.5);
+  border-radius: calc(infinity* 1px);
+  @apply text-pc-body;
+}
+
+@utility pc-tab-list {
+  display: flex;
+  gap: calc(var(--spacing) * 4);
+}
+
+@utility pc-tab {
+  position: relative;
+  margin-bottom: -1px;
+  padding-block: calc(var(--spacing) * 2);
+  @apply text-pc-body;
+
+  &:where(:focus-visible) {
+    border-radius: var(--radius-pc-sm);
+  }
+}
+
+@utility pc-tab-panel {
+  &:where(:focus-visible) {
+    border-radius: var(--radius-pc-sm);
+  }
+}
+
+@utility pc-table {
+  display: table;
+  width: 100%;
+  @apply text-pc-body;
+}
+
+@utility pc-table-head {
+  padding: var(--pc-table-head-py) calc(var(--spacing) * 3);
+  @apply text-pc-label;
+}
+
+@utility pc-table-cell {
+  display: table-cell;
+  padding: var(--pc-table-cell-py) calc(var(--spacing) * 3);
+}
+
+@utility pc-table-caption {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  @apply text-pc-label;
+}
+
+@utility pc-table-sort {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1);
+  border-radius: var(--radius-pc-sm);
+}
+
+@utility pc-table-state {
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 3);
+  @apply text-pc-body;
+}
+
+@utility pc-table-selection-bar {
+  display: flex;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  border-radius: var(--radius-pc-lg);
+  @apply text-pc-body;
+
+  &:where(:not(:empty)) {
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  }
+}
+
+@utility pc-toolbar-items {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+}
+
+@utility pc-tree {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+@utility pc-progress-segmented {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
 }

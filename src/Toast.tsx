@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { MouseEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "./Button";
 import type { ButtonProps } from "./Button";
 import { IconButton } from "./IconButton";
 import type { IconButtonProps } from "./IconButton";
+import { PortalRoot } from "./floating";
+import { followModals, raise } from "./modals";
 import { Close, firstLine, ToneMark } from "./tone";
 import type { DataAttributes, Tone } from "./tone";
 
@@ -22,6 +25,7 @@ export type ToastProviderProps = {
   children?: ReactNode;
   label?: string | undefined;
   dismissLabel?: string | undefined;
+  severityLabels?: { [severity in ToastSeverity]?: string | undefined } | undefined;
 };
 
 type ToastEntry = ToastOptions & { id: string };
@@ -51,6 +55,17 @@ export function toast(options: ToastOptions) {
 toast.dismiss = (id?: string) => {
   publish(id === undefined ? none : entries.filter((entry) => entry.id !== id));
 };
+
+type Host = HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
+
+function move(node: HTMLElement, host: Host, fallen: HTMLDialogElement[] = []) {
+  if (host.moveBefore && host.isConnected && node.isConnected) {
+    host.moveBefore(node, null);
+    return;
+  }
+  host.append(node);
+  raise(fallen);
+}
 
 function ToastAction({
   label,
@@ -84,9 +99,15 @@ function ToastItem({
   action,
   dismissProps,
   dismissLabel,
+  severityLabel,
   paused,
   onDismiss,
-}: ToastEntry & { dismissLabel: string; paused: boolean; onDismiss: (item: HTMLElement) => void }) {
+}: ToastEntry & {
+  dismissLabel: string;
+  severityLabel: string | undefined;
+  paused: boolean;
+  onDismiss: (item: HTMLElement) => void;
+}) {
   const remaining = useRef(Math.min(duration, longestTimeout));
   const item = useRef<HTMLLIElement>(null);
 
@@ -110,7 +131,7 @@ function ToastItem({
       ref={item}
       className="pointer-events-auto flex w-80 max-w-full items-start gap-3 rounded-pc-lg pc-glass p-3 text-pc-body text-pc-fg motion-safe:animate-pc-enter"
     >
-      <ToneMark tone={severity} />
+      <ToneMark tone={severity} label={severityLabel} />
       <div className="min-w-0 flex-1">
         <div className="font-medium">{title}</div>
         {description != null && <div className="text-pc-fg-muted">{description}</div>}
@@ -137,20 +158,56 @@ function ToastItem({
   );
 }
 
+function LiveRegion({ role, children }: { role: "alert" | "status"; children: ReactNode }) {
+  const [region, setRegion] = useState<HTMLElement | null>(null);
+
+  return (
+    <div ref={setRegion} role={role} aria-atomic="false">
+      {region &&
+        createPortal(<ol className="flex flex-col items-end gap-2">{children}</ol>, region)}
+    </div>
+  );
+}
+
 export function ToastProvider({
   children,
   label = "Notifications",
   dismissLabel = "Dismiss",
+  severityLabels,
 }: ToastProviderProps) {
   const current = useSyncExternalStore(
     subscribe,
     () => entries,
     () => none,
   );
+  const home = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
+  const [host, setHost] = useState<HTMLElement>();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+
+  useLayoutEffect(() => {
+    const section = region.current;
+    const origin = home.current;
+    if (!section || !origin) return;
+    const unfollow = followModals((modals) => {
+      const modal = modals.findLast((other) => !section.contains(other));
+      const host = modal ?? origin;
+      if (section.parentNode === host) return;
+      const own = modals.findIndex((other) => section.contains(other));
+      move(section, host, own < 0 ? [] : modals.slice(own));
+      setHost(modal);
+      setHovered(false);
+      setFocused(section.contains(document.activeElement));
+    });
+    return () => {
+      unfollow();
+      move(section, origin);
+      setHost(undefined);
+      setHovered(false);
+    };
+  }, []);
 
   useEffect(() => {
     const section = region.current;
@@ -190,35 +247,35 @@ export function ToastProvider({
     (buttons[index + 1] ?? buttons[index - 1] ?? returnTo.current)?.focus();
   };
 
-  const group = (assertive: boolean) => (
-    <div role={assertive ? "alert" : "status"} aria-atomic="false">
-      <ol className="flex flex-col items-end gap-2">
-        {current
-          .filter((entry) => (entry.severity === "danger") === assertive)
-          .map((entry) => (
-            <ToastItem
-              key={entry.id}
-              {...entry}
-              dismissLabel={dismissLabel}
-              paused={hovered || focused}
-              onDismiss={handOff}
-            />
-          ))}
-      </ol>
-    </div>
-  );
+  const items = (assertive: boolean) =>
+    current
+      .filter((entry) => (entry.severity === "danger") === assertive)
+      .map((entry) => (
+        <ToastItem
+          key={entry.id}
+          {...entry}
+          dismissLabel={dismissLabel}
+          severityLabel={severityLabels?.[entry.severity ?? "info"]}
+          paused={hovered || focused}
+          onDismiss={handOff}
+        />
+      ));
 
   return (
     <>
       {children}
-      <section
-        ref={region}
-        aria-label={label}
-        className="pointer-events-none fixed right-0 bottom-0 z-50 flex max-h-screen w-full flex-col gap-2 overflow-y-auto p-4 sm:w-auto"
-      >
-        {group(true)}
-        {group(false)}
-      </section>
+      <div ref={home} className="contents">
+        <section
+          ref={region}
+          aria-label={label}
+          className="pointer-events-none fixed end-0 bottom-0 z-50 flex max-h-screen w-full flex-col gap-2 overflow-y-auto p-4 sm:w-auto"
+        >
+          <PortalRoot value={host}>
+            <LiveRegion role="alert">{items(true)}</LiveRegion>
+            <LiveRegion role="status">{items(false)}</LiveRegion>
+          </PortalRoot>
+        </section>
+      </div>
     </>
   );
 }

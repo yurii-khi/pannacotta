@@ -1,5 +1,9 @@
+import { Suspense, use, useEffect, useState } from "react";
+import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Dialog, Drawer } from "./Dialog";
+import { Popover } from "./Popover";
 import { toast, ToastProvider } from "./Toast";
 import type { ToastOptions, ToastProviderProps } from "./Toast";
 
@@ -41,6 +45,7 @@ it("keeps an empty polite and an empty assertive live region ready in a named re
   setup();
 
   const region = screen.getByRole("region", { name: "Notifications" });
+  expect(region).toHaveClass("fixed", "end-0", "bottom-0");
   expect(within(region).getByRole("status")).not.toHaveTextContent(/./);
   expect(within(region).getByRole("alert")).not.toHaveTextContent(/./);
 });
@@ -255,4 +260,391 @@ it("enters with the motion-safe animation class", () => {
   show({ title: "Draft saved" });
 
   expect(toastNamed("Draft saved")).toHaveClass("motion-safe:animate-pc-enter");
+});
+
+describe("while a modal is open", () => {
+  const region = () => screen.getByRole("region", { name: "Notifications" });
+  const modal = (name: string) => screen.getByRole("dialog", { name });
+
+  function Page({ confirm = false, menu = false }: { confirm?: boolean; menu?: boolean }) {
+    return (
+      <ToastProvider>
+        <Dialog open={confirm} onOpenChange={() => {}} aria-label="Confirm">
+          Body
+        </Dialog>
+        <Drawer open={menu} onOpenChange={() => {}} aria-label="Menu" closeLabel="Close menu">
+          Links
+        </Drawer>
+      </ToastProvider>
+    );
+  }
+
+  it("shows toasts inside the topmost one, then back where the provider is", () => {
+    const { rerender, container } = render(<Page confirm />);
+    show({ title: "Draft saved", duration: Infinity });
+    const item = toastNamed("Draft saved");
+    expect(modal("Confirm")).toContainElement(item);
+
+    rerender(<Page confirm menu />);
+    expect(modal("Menu")).toContainElement(item);
+
+    rerender(<Page confirm />);
+    expect(modal("Confirm")).toContainElement(item);
+
+    rerender(<Page />);
+    expect(item.closest("dialog")).toBeNull();
+    expect(container).toContainElement(item);
+  });
+
+  it("takes them back from one that closes itself or unmounts while open", () => {
+    const view = (shown: boolean) => (
+      <>
+        <ToastProvider />
+        {shown && (
+          <Dialog open onOpenChange={() => {}} aria-label="Confirm">
+            Body
+          </Dialog>
+        )}
+      </>
+    );
+    const { rerender } = render(view(true));
+    expect(modal("Confirm")).toContainElement(region());
+
+    act(() => (modal("Confirm") as HTMLDialogElement).close());
+    expect(region().closest("dialog")).toBeNull();
+
+    rerender(view(false));
+    rerender(view(true));
+    expect(modal("Confirm")).toContainElement(region());
+    rerender(view(false));
+    expect(region()).toBeInTheDocument();
+  });
+
+  it("stays in one opened again before the browser reported the close", () => {
+    render(<Page confirm />);
+
+    fireEvent(modal("Confirm"), new Event("close"));
+    expect(modal("Confirm")).toContainElement(region());
+  });
+
+  it("comes back to the page when a dialog closes with one open inside it", () => {
+    const view = (outer: boolean, inner: boolean) => (
+      <ToastProvider>
+        <Dialog open={outer} onOpenChange={() => {}} aria-label="Edit">
+          <Dialog open={inner} onOpenChange={() => {}} aria-label="Discard?">
+            Body
+          </Dialog>
+        </Dialog>
+      </ToastProvider>
+    );
+    const { rerender } = render(view(true, false));
+    rerender(view(true, true));
+    expect(modal("Discard?")).toContainElement(region());
+
+    rerender(view(false, true));
+    expect(region().closest("dialog")).toBeNull();
+  });
+
+  it("resumes the ones the pointer was on when their modal goes away", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(<Page confirm />);
+    show({ title: "Draft saved", duration: 1000 });
+    await user.hover(toastNamed("Draft saved"));
+
+    rerender(<Page />);
+    elapse(1000);
+    expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+  });
+
+  it("keeps waiting for the pointer when the browser reports the close later", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(<Page confirm />);
+    show({ title: "Draft saved", duration: 1000 });
+
+    fireEvent(modal("Confirm"), Object.assign(new Event("beforetoggle"), { newState: "closed" }));
+    await user.hover(toastNamed("Draft saved"));
+    rerender(<Page />);
+    elapse(1000);
+    expect(screen.getByText("Draft saved")).toBeInTheDocument();
+  });
+
+  it("stays under a modal opened after a dialog of its own", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    function Details() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Details
+          </button>
+          <Dialog open={open} onOpenChange={setOpen} aria-label="Upload details">
+            Too large
+          </Dialog>
+        </>
+      );
+    }
+    const { rerender } = render(<Page />);
+    show({ title: "Upload failed", description: <Details />, duration: Infinity });
+    await user.click(screen.getByRole("button", { name: "Details" }));
+
+    rerender(<Page confirm />);
+    expect(modal("Confirm")).toContainElement(modal("Upload details"));
+    expect(vi.mocked(HTMLDialogElement.prototype.showModal).mock.contexts.at(-1)).toBe(
+      modal("Confirm"),
+    );
+  });
+
+  it("leaves a modal before it closes, so its toasts don't enter again, but not for a popover in it", () => {
+    const onBeforeToggle = vi.fn();
+    render(
+      <ToastProvider>
+        <Dialog open onOpenChange={() => {}} onBeforeToggle={onBeforeToggle} aria-label="Confirm">
+          <div popover="auto">Options</div>
+        </Dialog>
+      </ToastProvider>,
+    );
+    const closing = () => Object.assign(new Event("beforetoggle"), { newState: "closed" });
+
+    fireEvent(screen.getByText("Options"), closing());
+    expect(modal("Confirm")).toContainElement(region());
+    fireEvent(modal("Confirm"), closing());
+    expect(onBeforeToggle).toHaveBeenCalled();
+    expect(region().closest("dialog")).toBeNull();
+  });
+
+  it("resumes one that lost focus without a word when its modal went away", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(<Page confirm />);
+    show({ title: "Draft saved", duration: 1000 });
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Dismiss" })).toHaveFocus();
+
+    const active = vi.spyOn(document, "activeElement", "get").mockReturnValue(document.body);
+    rerender(<Page />);
+    elapse(1000);
+    active.mockRestore();
+    expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+  });
+
+  it("sits in the inner one of two opened at once", () => {
+    render(
+      <ToastProvider>
+        <Dialog open onOpenChange={() => {}} aria-label="Edit">
+          <Dialog open onOpenChange={() => {}} aria-label="Discard?">
+            Body
+          </Dialog>
+        </Dialog>
+      </ToastProvider>,
+    );
+
+    expect(modal("Discard?")).toContainElement(region());
+  });
+
+  it("forgets the modal, and the pointer, while the app is suspended", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    let resolve = () => {};
+    const loaded = new Promise<void>((done) => (resolve = done));
+    const Rows = () => {
+      use(loaded);
+      return null;
+    };
+    const view = (confirm: boolean, loading: boolean) => (
+      <Suspense fallback="Loading">
+        <Page confirm={confirm} />
+        {loading && <Rows />}
+      </Suspense>
+    );
+    const { rerender } = render(view(true, false));
+    show({ title: "Draft saved", duration: 1000 });
+    show({
+      title: "Upload failed",
+      duration: Infinity,
+      description: (
+        <Popover label="Why" trigger={<button type="button">Why?</button>}>
+          Too large
+        </Popover>
+      ),
+    });
+    await user.hover(toastNamed("Draft saved"));
+
+    await act(async () => rerender(view(false, true)));
+    await act(async () => resolve());
+    elapse(1000);
+    expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Why?" }));
+    expect((await screen.findByText("Too large")).closest("dialog")).toBeNull();
+  });
+
+  it("leaves nothing in the modal when the provider unmounts", () => {
+    const view = (provided: boolean) => (
+      <>
+        <Dialog open onOpenChange={() => {}} aria-label="Confirm">
+          Body
+        </Dialog>
+        {provided && <ToastProvider />}
+      </>
+    );
+    const { rerender } = render(view(true));
+    expect(modal("Confirm")).toContainElement(region());
+
+    rerender(view(false));
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+  });
+
+  it("keeps their buttons working in a modal from another React root", async () => {
+    const user = setup();
+    render(
+      <Dialog open onOpenChange={() => {}} aria-label="Confirm">
+        Body
+      </Dialog>,
+    );
+    const onClick = vi.fn();
+    show({ title: "Row deleted", action: { label: "Undo", onClick } });
+
+    expect(modal("Confirm")).toContainElement(toastNamed("Row deleted"));
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("opens a toast's popover inside the modal, not behind it", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<Page confirm />);
+    show({
+      title: "Upload failed",
+      description: (
+        <Popover label="Reason" trigger={<button type="button">Why?</button>}>
+          Too large
+        </Popover>
+      ),
+      duration: Infinity,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Why?" }));
+    expect(modal("Confirm")).toContainElement(
+      await screen.findByRole("dialog", { name: "Reason" }),
+    );
+  });
+
+  it("stays put for a dialog of its own", async () => {
+    const user = setup();
+    function Details() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Details
+          </button>
+          <Dialog open={open} onOpenChange={setOpen} aria-label="Upload details">
+            Too large
+          </Dialog>
+        </>
+      );
+    }
+    show({ title: "Upload failed", description: <Details />, duration: Infinity });
+
+    await user.click(screen.getByRole("button", { name: "Details" }));
+    expect(region()).toContainElement(modal("Upload details"));
+    expect(screen.getByRole("button", { name: "Page" })).toBeInTheDocument();
+  });
+
+  it("leaves an outer modal that goes away under a dialog of its own, which stays modal", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    function Details() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Details
+          </button>
+          <Dialog open={open} onOpenChange={setOpen} aria-label="Upload details">
+            Too large
+          </Dialog>
+        </>
+      );
+    }
+    const { rerender } = render(<Page confirm />);
+    show({ title: "Upload failed", description: <Details />, duration: Infinity });
+    await user.click(screen.getByRole("button", { name: "Details" }));
+    expect(modal("Confirm")).toContainElement(region());
+
+    const { showModal } = HTMLDialogElement.prototype;
+    vi.mocked(showModal).mockClear();
+    rerender(<Page />);
+    expect(showModal).toHaveBeenCalledOnce();
+    expect(region().closest("dialog")).toBeNull();
+    expect(region()).toContainElement(modal("Upload details"));
+  });
+
+  it("never leaves the page when an open modal unmounts", () => {
+    const view = (open: boolean) => (
+      <>
+        <ToastProvider />
+        {open && (
+          <Dialog open onOpenChange={() => {}} aria-label="Confirm">
+            Body
+          </Dialog>
+        )}
+      </>
+    );
+    const { rerender } = render(view(true));
+    const section = region();
+    const connected: boolean[] = [];
+    const append = HTMLElement.prototype.append;
+    vi.spyOn(HTMLElement.prototype, "append").mockImplementation(function (
+      this: Element,
+      ...nodes
+    ) {
+      if (nodes[0] === section) connected.push(section.isConnected);
+      append.apply(this as HTMLElement, nodes);
+    });
+
+    rerender(view(false));
+    expect(connected).toEqual([true]);
+    expect(section).toBeInTheDocument();
+  });
+
+  it("moves them without a remove and insert where the browser can, so they don't enter again", () => {
+    const moveBefore = vi.fn(function (this: Element, node: Node) {
+      this.append(node);
+    });
+    Object.assign(HTMLElement.prototype, { moveBefore });
+    try {
+      const { rerender } = render(<Page />);
+      rerender(<Page confirm />);
+      expect(moveBefore).toHaveBeenCalledExactlyOnceWith(region(), null);
+      expect(modal("Confirm")).toContainElement(region());
+    } finally {
+      delete (HTMLElement.prototype as { moveBefore?: unknown }).moveBefore;
+    }
+  });
+});
+
+it("says a toast's severity to screen readers when the provider has a label for it", () => {
+  setup({ severityLabels: { danger: "Error" } });
+  show({ title: "Upload failed", severity: "danger" });
+  show({ title: "Draft saved", severity: "success" });
+
+  expect(within(toastNamed("Upload failed")).getByText("Error")).toHaveClass("sr-only");
+  expect(toastNamed("Draft saved")).toHaveTextContent(/^Draft saved$/);
+});
+
+it("has its live regions on the page before a toast raised on load arrives", () => {
+  function Welcome() {
+    useEffect(() => {
+      toast({ title: "Welcome back" });
+    }, []);
+    return null;
+  }
+  const app = (
+    <ToastProvider>
+      <Welcome />
+    </ToastProvider>
+  );
+  const container = document.body.appendChild(document.createElement("div"));
+  container.innerHTML = renderToString(app);
+  const status = within(container).getByRole("status");
+  expect(within(container).getByRole("alert")).not.toHaveTextContent(/./);
+
+  render(app, { container, hydrate: true });
+  expect(status).toHaveTextContent("Welcome back");
 });

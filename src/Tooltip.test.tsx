@@ -2,6 +2,7 @@ import { createRef } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Tooltip } from "./Tooltip";
+import { losingOverrides } from "../test/overrides";
 
 it("shows on keyboard focus, describes its trigger and hides on Escape without moving focus", async () => {
   const user = userEvent.setup();
@@ -162,4 +163,16 @@ it("takes the dark theme from its trigger's surroundings", async () => {
   await user.tab();
 
   expect(await screen.findByRole("tooltip")).toHaveClass("dark");
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tooltip content="Saves your draft">
+      <button type="button">Save</button>
+    </Tooltip>,
+  );
+  await user.tab();
+
+  expect(await losingOverrides(await screen.findByRole("tooltip"))).toEqual([]);
 });

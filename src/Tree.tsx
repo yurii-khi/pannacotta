@@ -1,9 +1,11 @@
 import { useMergeRefs } from "@floating-ui/react";
-import { Children, createContext, use, useId, useLayoutEffect, useRef, useState } from "react";
+import { Children, createContext, use, useId, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Badge } from "./Badge";
 import { hasContent, selectedMark } from "./buttonParts";
 import { cx } from "./cx";
+import { inlineArrows } from "./direction";
+import { reachable, useRove } from "./focus";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 
@@ -86,7 +88,7 @@ export function Tree({
   const rove = () => {
     const node = list.current;
     if (!node) return;
-    const items = [...node.querySelectorAll<HTMLElement>(visible)];
+    const items = reachable(node, visible);
     const starts = [active.current, node.querySelector<HTMLElement>('[aria-selected="true"]')];
     const hadFocus = document.activeElement === active.current;
     let stop: HTMLElement | null = null;
@@ -104,18 +106,7 @@ export function Tree({
     }
   };
 
-  useLayoutEffect(() => {
-    const node = list.current;
-    if (!node) return;
-    rove();
-    const observer = new MutationObserver(rove);
-    observer.observe(node, {
-      childList: true,
-      subtree: true,
-      attributeFilter: ["hidden", "aria-selected"],
-    });
-    return () => observer.disconnect();
-  });
+  useRove(list, rove, ["hidden", "aria-selected"]);
 
   const state: TreeState = {
     selected: current,
@@ -139,7 +130,7 @@ export function Tree({
 
   return (
     <TreeContext value={state}>
-      <ul {...props} ref={listRef} role="tree" className={cx("grid gap-0.5", className)} />
+      <ul {...props} ref={listRef} role="tree" className={cx("pc-tree", className)} />
     </TreeContext>
   );
 }
@@ -197,7 +188,7 @@ export function TreeItem({
       onKeyDown={(event) => {
         onKeyDown?.(event);
         const item = event.currentTarget;
-        const tree = item.closest('[role="tree"]');
+        const tree = item.closest<HTMLElement>('[role="tree"]');
         if (
           event.defaultPrevented ||
           event.target !== item ||
@@ -208,18 +199,19 @@ export function TreeItem({
         ) {
           return;
         }
-        const items = [...tree.querySelectorAll<HTMLElement>(visible)];
+        const items = reachable(tree, visible);
         const index = items.indexOf(item);
+        const [closeKey, openKey] = inlineArrows(item);
         let target: HTMLElement | null | undefined;
         if (event.key === "ArrowDown") target = items[index + 1];
         else if (event.key === "ArrowUp") target = items[index - 1];
         else if (event.key === "Home") target = items[0];
         else if (event.key === "End") target = items.at(-1);
-        else if (event.key === "ArrowRight") {
+        else if (event.key === openKey) {
           if (!branch) return;
           if (open) target = items[index + 1];
           else state.setOpen(value, true);
-        } else if (event.key === "ArrowLeft") {
+        } else if (event.key === closeKey) {
           if (open) state.setOpen(value, false);
           else target = parentItem(item);
         } else if (event.key === "Enter" || event.key === " ") state.select(value);
@@ -250,7 +242,7 @@ export function TreeItem({
           aria-hidden="true"
           className={cx(
             "flex size-4 shrink-0 items-center justify-center transition-transform motion-reduce:transition-none",
-            open && "rotate-90",
+            open && "rotate-90 [&:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*)]:-rotate-90",
           )}
         >
           {branch && (
@@ -259,7 +251,7 @@ export function TreeItem({
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"
-              className="size-3"
+              className="size-3 [&:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*)]:-scale-x-100"
             >
               <path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

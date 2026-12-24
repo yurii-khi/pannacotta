@@ -87,9 +87,9 @@ export function GeometryProbe({
     <figure className="space-y-2">
       <div className="relative inline-block pb-5">
         {render(ref)}
-        {geometry?.segments.map(({ x, width }) => (
+        {geometry?.segments.map(({ x, width }, index) => (
           <span
-            key={x}
+            key={index}
             className="absolute bottom-0 h-4 border-x border-b border-pc-info text-center text-[0.625rem] leading-3 text-pc-fg-muted"
             style={{ left: x, width }}
           >

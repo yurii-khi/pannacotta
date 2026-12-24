@@ -3,6 +3,7 @@ import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import { compile } from "tailwindcss";
 import { StatCard } from "./StatCard";
+import { losingOverrides } from "../test/overrides";
 
 it("names a stat group by its label and reads its figure and trend in order", () => {
   render(<StatCard label="Revenue" value="$48.2k" trend="+12%" tone="success" />);
@@ -32,7 +33,7 @@ it("aligns the trend chip beside the label so a row of cards stays even regardle
   const value = screen.getByText("€48.2k");
   const chip = screen.getByText("+8%");
 
-  expect(group).toHaveClass("grid", "grid-cols-[minmax(0,1fr)_auto]");
+  expect(group).toHaveClass("pc-stat-card", "grid-cols-[minmax(0,1fr)_auto]");
   expect(label).toHaveClass("col-start-1", "row-start-1", "self-start", "wrap-break-word");
   expect(label).not.toHaveClass("col-span-full");
   expect(value).toHaveClass("col-span-full");
@@ -84,4 +85,10 @@ it("draws a divider above the footer that shows on glass, and edges its chip whe
   expect(build(chip.className.split(" ")).replace(/\s+/g, " ")).toMatch(
     /@media \(forced-colors: active\) \{ \.forced-colors\\:border \{ border-style: var\(--tw-border-style\); border-width: 1px; \} \}/,
   );
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(<StatCard label="Visitors" value="18.4k" />);
+
+  expect(await losingOverrides(screen.getByRole("group"))).toEqual([]);
 });

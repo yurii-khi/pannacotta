@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { IconRail, IconRailItem } from "./IconRail";
+import { losingOverrides } from "../test/overrides";
 
 function Rail() {
   return (
@@ -61,8 +63,11 @@ it("nests a pill rail in a pill tray with even padding, so their curves stay con
   const tray = screen.getByRole("navigation");
   const rail = tray.firstElementChild;
 
-  expect(tray).toHaveClass("rounded-full", "p-1.5");
-  expect(rail).toHaveClass("rounded-full", "p-1.5");
+  expect(tray).toHaveClass("pc-icon-rail");
+  expect(readFileSync("src/tokens.css", "utf8")).toMatch(
+    /@utility pc-icon-rail \{[^}]*padding: calc\(var\(--spacing\) \* 1\.5\);\s*border-radius: calc\(infinity ?\* 1px\);/,
+  );
+  expect(rail).toHaveClass("rounded-full", "p-1.5", "forced-colors:border");
   expect(screen.getByRole("button", { name: "Search" })).toHaveClass("pc-button");
 });
 
@@ -109,4 +114,10 @@ it("renders through the consumer's link, which takes the look, the glyph, the na
   expect(screen.getByTestId("glyph").parentElement?.parentElement).toBe(home);
   await user.hover(home);
   expect(await screen.findByRole("tooltip")).toHaveTextContent("Home");
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(<Rail />);
+
+  expect(await losingOverrides(screen.getByRole("navigation"))).toEqual([]);
 });

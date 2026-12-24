@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
-import { createRef, useState } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { createRef, Suspense, use, useState } from "react";
+import type { ReactNode } from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Dialog, Drawer } from "./Dialog";
 import { Popover } from "./Popover";
+import { Tab, TabList, TabPanel, Tabs } from "./Tabs";
 import { Tooltip } from "./Tooltip";
+import { losingOverrides } from "../test/overrides";
 
 function Confirm({
   initial = false,
@@ -64,7 +67,7 @@ it("tells the consumer when it closes itself, from Escape, its close button or t
   const onOpenChange = vi.fn();
   render(<Confirm initial onOpenChange={onOpenChange} />);
 
-  fireEvent(dialog(), new Event("close"));
+  act(() => dialog().close());
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
 
   await user.click(screen.getByRole("button", { name: "Log out" }));
@@ -88,6 +91,19 @@ it("closes when the consumer sets open to false, without calling back", () => {
   expect(onOpenChange).not.toHaveBeenCalled();
   expect(screen.queryByRole("heading")).toBeNull();
   expect(screen.queryByRole("button")).toBeNull();
+});
+
+it("takes over a dialog the browser has opened already", () => {
+  const view = (open: boolean) => (
+    <Dialog open={open} onOpenChange={() => {}} aria-label="Filters">
+      Body
+    </Dialog>
+  );
+  const { rerender } = render(view(false));
+
+  dialog().showModal();
+  rerender(view(true));
+  expect(dialog()).toHaveAttribute("open");
 });
 
 it("passes its ref and props to the dialog, running the consumer's handlers first", () => {
@@ -124,10 +140,10 @@ it("passes its ref and props to the dialog, running the consumer's handlers firs
     "bg-pc-surface",
     "shadow-pc-pane",
     "forced-colors:border",
-    "backdrop:bg-warm-950/50",
+    "backdrop:bg-pc-scrim",
   );
   expect(dialog().className.endsWith("w-96")).toBe(true);
-  fireEvent(dialog(), new Event("close"));
+  act(() => dialog().close());
   expect(onClose).toHaveBeenCalledOnce();
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
@@ -140,6 +156,175 @@ it("keeps the title's name when aria-labelledby is passed as undefined", () => {
   );
 
   expect(screen.getByRole("dialog", { name: "Log out?" })).toBe(dialog());
+});
+
+it("starts on the chosen tab, not on the first one, which Tab would skip", () => {
+  const onValueChange = vi.fn();
+  vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
+    this: HTMLDialogElement,
+  ) {
+    this.setAttribute("open", "");
+    this.querySelector("button")?.focus();
+  });
+  render(
+    <Dialog open onOpenChange={() => {}} aria-label="Settings">
+      <Tabs defaultValue="team" onValueChange={onValueChange}>
+        <TabList aria-label="Section">
+          <Tab value="you">You</Tab>
+          <Tab value="team">Team</Tab>
+        </TabList>
+        <TabPanel value="you">Your name</TabPanel>
+        <TabPanel value="team">Members</TabPanel>
+      </Tabs>
+    </Dialog>,
+  );
+
+  expect(screen.getByRole("tab", { name: "Team" })).toHaveFocus();
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
+describe("with one open inside another", () => {
+  const topLayer: HTMLDialogElement[] = [];
+  const handlers = { onOpenChange: vi.fn(), onBeforeToggle: vi.fn(), onClose: vi.fn() };
+  const openers = new Map<string | null, HTMLElement>();
+  const names = () => topLayer.map((modal) => modal.getAttribute("aria-label"));
+  const nested = (open = true) => (
+    <Dialog open={open} aria-label="Edit" {...handlers}>
+      <Dialog open aria-label="Discard?" {...handlers}>
+        <button type="button">Discard</button>
+      </Dialog>
+    </Dialog>
+  );
+
+  beforeEach(() => {
+    topLayer.length = 0;
+    const toggle = (modal: HTMLDialogElement, newState: string) =>
+      fireEvent(modal, Object.assign(new Event("beforetoggle"), { newState }));
+    vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      openers.set(this.getAttribute("aria-label"), document.activeElement as HTMLElement);
+      toggle(this, "open");
+      this.setAttribute("open", "");
+      topLayer.push(this);
+      const body = this.querySelector("div");
+      if (body) body.tabIndex = -1;
+      body?.focus();
+    });
+    vi.mocked(HTMLDialogElement.prototype.close).mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      toggle(this, "closed");
+      this.removeAttribute("open");
+      topLayer.splice(topLayer.indexOf(this), 1);
+      if (this.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+      openers.get(this.getAttribute("aria-label"))?.focus();
+      fireEvent(this, new Event("close"));
+    });
+  });
+
+  it("keeps the inner one on top when both open at once", () => {
+    render(nested());
+
+    expect(names()).toEqual(["Edit", "Discard?"]);
+    expect(openers.get("Edit")).toBe(document.body);
+    expect(screen.getByRole("button", { name: "Discard" })).toHaveFocus();
+    expect(handlers.onBeforeToggle).not.toHaveBeenCalledWith(
+      expect.objectContaining({ newState: "closed" }),
+    );
+    expect(handlers.onClose).not.toHaveBeenCalled();
+    expect(handlers.onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("closes the inner one first where the browser does not say it is about to close", () => {
+    const { rerender } = render(nested());
+    const closed: (string | null)[] = [];
+    vi.mocked(HTMLDialogElement.prototype.close).mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      this.removeAttribute("open");
+      closed.push(this.getAttribute("aria-label"));
+    });
+
+    rerender(nested(false));
+    expect(closed).toEqual(["Discard?", "Edit"]);
+  });
+
+  describe("while suspended", () => {
+    let resolve = () => {};
+    let loaded: Promise<void>;
+    const Rows = () => {
+      use(loaded);
+      return null;
+    };
+    const page = (loading: boolean, content: ReactNode) => (
+      <Suspense fallback="Loading">
+        {loading && <Rows />}
+        {content}
+      </Suspense>
+    );
+
+    beforeEach(() => {
+      loaded = new Promise<void>((done) => (resolve = done));
+    });
+
+    it("frees the page without a word, and comes back in order", async () => {
+      const { rerender } = render(page(false, nested()));
+      for (const handler of Object.values(handlers)) handler.mockClear();
+
+      await act(async () => rerender(page(true, nested())));
+      expect(screen.getByText("Loading")).toBeInTheDocument();
+      expect(names()).toEqual([]);
+
+      await act(async () => resolve());
+      expect(names()).toEqual(["Edit", "Discard?"]);
+      for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
+    });
+
+    it("still knows the button to give focus back to, though that was hidden too", async () => {
+      const content = (open: boolean) => (
+        <>
+          <button type="button">Rename</button>
+          <Dialog open={open} aria-label="Name" {...handlers}>
+            Body
+          </Dialog>
+        </>
+      );
+      const { rerender } = render(page(false, content(false)));
+      const trigger = screen.getByRole("button", { name: "Rename" });
+      act(() => trigger.focus());
+      rerender(page(false, content(true)));
+
+      await act(async () => rerender(page(true, content(true))));
+      act(() => (document.activeElement as HTMLElement).blur());
+      await act(async () => resolve());
+      expect(names()).toEqual(["Name"]);
+      expect(openers.get("Name")).toBe(trigger);
+    });
+
+    it("speaks again once it is closed", async () => {
+      const content = (open: boolean) => (
+        <Dialog open={open} aria-label="Name" {...handlers}>
+          Body
+        </Dialog>
+      );
+      const { rerender } = render(page(false, content(true)));
+      await act(async () => rerender(page(true, content(false))));
+      await act(async () => resolve());
+      handlers.onBeforeToggle.mockClear();
+
+      act(() => dialog().showModal());
+      expect(handlers.onBeforeToggle).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("closes in the browser too when it goes away while open", () => {
+    const { unmount } = render(nested());
+
+    unmount();
+    expect(names()).toEqual([]);
+    expect(handlers.onOpenChange).not.toHaveBeenCalled();
+  });
 });
 
 it("hosts a popover or tooltip inside it, even one open from the start, so neither is behind the modal", async () => {
@@ -169,8 +354,7 @@ it("sits at the start edge by default, or at the end", () => {
     </Drawer>,
   );
 
-  expect(screen.getByRole("dialog", { name: "Menu" })).toHaveClass("pc-drawer", "rounded-s-none");
-  expect(dialog()).not.toHaveClass("ms-auto");
+  expect(screen.getByRole("dialog", { name: "Menu" })).toHaveClass("pc-drawer", "pc-drawer-start");
   expect(screen.getByRole("button", { name: "Close menu" })).toBeInTheDocument();
   expect(dialog().className.endsWith("w-72")).toBe(true);
   rerender(
@@ -178,17 +362,126 @@ it("sits at the start edge by default, or at the end", () => {
       Links
     </Drawer>,
   );
-  expect(dialog()).toHaveClass("ms-auto", "rounded-e-none");
-  expect(dialog()).not.toHaveClass("rounded-s-none");
+  expect(dialog()).toHaveClass("pc-drawer-end");
+  expect(dialog()).not.toHaveClass("pc-drawer-start");
 });
 
 it("centres a dialog and pins a drawer to the full height, both giving way to a consumer's size", async () => {
   const css = await rules(["pc-dialog", "pc-drawer", "w-96", "h-40", "rounded-none"]);
 
   expect(css).toMatch(
-    /\.pc-dialog \{ margin: auto; width: min\(32rem, 100% - 2rem\); max-height: calc\(100% - 2rem\); border-radius: var\(--pc-card-radius\); \}/,
+    /\.pc-dialog \{ margin: auto; width: min\(32rem, 100% - 2rem\); max-height: calc\(100% - 2rem\); border-radius: var\(--pc-card-radius\); font-size: [^}]*\}/,
   );
   expect(css).toMatch(
-    /\.pc-drawer \{ width: min\(20rem, 100% - 3rem\); height: 100%; max-height: none; border-radius: var\(--pc-card-radius\); \}.*\.h-40 \{.*\.w-96 \{.*\.rounded-none \{/,
+    /\.pc-drawer \{ width: min\(20rem, 100% - 3rem\); height: 100%; max-height: none; font-size: [^}]*\}.*\.h-40 \{.*\.w-96 \{.*\.rounded-none \{/,
+  );
+});
+
+it("moves an end drawer by its inset, so a consumer's margin keeps it at that edge", async () => {
+  expect(await rules(["pc-drawer-end"])).toMatch(/\.pc-drawer-end \{ inset-inline-start: auto;/);
+});
+
+it.each(["start", "end"])("rounds a %s drawer only away from its edge", async (side) => {
+  expect(await rules([`pc-drawer-${side}`])).toContain(
+    `border-radius: var(--pc-card-radius); border-start-${side}-radius: 0; border-end-${side}-radius: 0; }`,
+  );
+});
+
+it("lays an open dialog's body out to scroll, giving way to a consumer's display", async () => {
+  const css = await rules(["pc-dialog", "pc-drawer", "hidden"]);
+  const column = String.raw`&:where\(\[open\]\) \{ display: flex; flex-direction: column; \}`;
+
+  for (const name of ["pc-dialog", "pc-drawer"])
+    expect(css).toMatch(new RegExp(`\\.${name} \\{[^&]*${column}.*\\.hidden \\{`));
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <>
+      <Dialog open onOpenChange={() => {}} aria-label="Filters">
+        Body
+      </Dialog>
+      <Drawer open onOpenChange={() => {}} aria-label="Menu" closeLabel="Close">
+        Links
+      </Drawer>
+      <Drawer open onOpenChange={() => {}} aria-label="Cart" closeLabel="Close" side="end">
+        Empty
+      </Drawer>
+    </>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("dialog", { name: "Filters" }))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("dialog", { name: "Menu" }))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("dialog", { name: "Cart" }))).toEqual([]);
+});
+
+it("stays open when a dialog inside it closes", () => {
+  const onOpenChange = vi.fn();
+  const onClose = vi.fn();
+  render(
+    <Dialog open onOpenChange={onOpenChange} onClose={onClose} aria-label="Edit">
+      <Dialog open onOpenChange={() => {}} aria-label="Discard?">
+        Body
+      </Dialog>
+    </Dialog>,
+  );
+
+  screen.getByRole<HTMLDialogElement>("dialog", { name: "Discard?" }).close();
+  expect(onOpenChange).not.toHaveBeenCalled();
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+it("stays open when it was opened again before the browser reported the close", () => {
+  const onOpenChange = vi.fn();
+  render(
+    <Dialog open onOpenChange={onOpenChange} aria-label="Filters">
+      Body
+    </Dialog>,
+  );
+
+  fireEvent(dialog(), new Event("close"));
+  expect(onOpenChange).not.toHaveBeenCalled();
+});
+
+it("closes the dialogs inside it, which would keep the page inert unseen", () => {
+  const onOpenChange = vi.fn();
+  const view = (inner: boolean) => (
+    <Dialog open onOpenChange={() => {}} aria-label="Edit">
+      <Dialog open={inner} onOpenChange={onOpenChange} aria-label="Discard?">
+        Body
+      </Dialog>
+    </Dialog>
+  );
+  const { rerender } = render(view(false));
+  rerender(view(true));
+  const inner = screen.getByRole<HTMLDialogElement>("dialog", { name: "Discard?" });
+
+  act(() => dialog().close());
+  expect(inner.open).toBe(false);
+  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+it("focuses its first control when the browser would focus its scrolling body", () => {
+  vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
+    this: HTMLDialogElement,
+  ) {
+    this.setAttribute("open", "");
+    const body = this.firstElementChild as HTMLElement;
+    body.tabIndex = -1;
+    body.focus();
+  });
+  render(
+    <Dialog open onOpenChange={() => {}} title="Address">
+      <input aria-label="Street" />
+      <input aria-label="City" />
+    </Dialog>,
+  );
+
+  expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+});
+
+it("dims the page behind it with the scrim token", async () => {
+  expect(await rules(["backdrop:bg-pc-scrim"])).toMatch(
+    /::backdrop \{ background-color: var\(--color-pc-scrim\); \}/,
   );
 });

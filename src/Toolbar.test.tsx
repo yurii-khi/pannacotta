@@ -5,10 +5,12 @@ import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
+import { Dialog } from "./Dialog";
 import { Popover } from "./Popover";
 import { TextField } from "./TextField";
 import { Toolbar } from "./Toolbar";
 import { Tooltip } from "./Tooltip";
+import { losingOverrides } from "../test/overrides";
 
 function Formatting(props: { orientation?: "horizontal" | "vertical" }) {
   return (
@@ -351,6 +353,72 @@ it("skips hidden items when choosing the tab stop", async () => {
   expect(button("Save")).toHaveFocus();
 });
 
+function checkVisibilityByStyle() {
+  Object.assign(HTMLElement.prototype, {
+    checkVisibility(this: HTMLElement) {
+      const { display, visibility } = getComputedStyle(this);
+      return display !== "none" && visibility !== "hidden";
+    },
+  });
+  onTestFinished(() => void Reflect.deleteProperty(HTMLElement.prototype, "checkVisibility"));
+}
+
+it("moves its tab stop when a change of size hides the item, and keeps one while all are hidden", () => {
+  checkVisibilityByStyle();
+  let resized = () => {};
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: () => void) {
+        resized = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  onTestFinished(() => void vi.unstubAllGlobals());
+  render(
+    <Toolbar aria-label="Row">
+      <button type="button">Edit</button>
+      <button type="button">Delete</button>
+    </Toolbar>,
+  );
+  const [edit, remove] = screen.getAllByRole("button") as [HTMLElement, HTMLElement];
+
+  edit.style.visibility = "hidden";
+  resized();
+  expect([edit.tabIndex, remove.tabIndex]).toEqual([-1, 0]);
+
+  remove.style.visibility = "hidden";
+  resized();
+  expect([edit.tabIndex, remove.tabIndex]).toEqual([-1, 0]);
+});
+
+it("passes over an item its styles hide, and leaves a dialog among them its own tab stops", async () => {
+  const user = userEvent.setup();
+  checkVisibilityByStyle();
+  render(
+    <Toolbar aria-label="Formatting">
+      <button type="button" style={{ display: "none" }}>
+        Undo
+      </button>
+      <button type="button">Bold</button>
+      <Dialog open onOpenChange={() => {}} aria-label="Link">
+        <button type="button">Insert</button>
+      </Dialog>
+      <button type="button">Italic</button>
+    </Toolbar>,
+  );
+
+  await user.tab();
+  expect(screen.getByRole("button", { name: "Bold" })).toHaveFocus();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("button", { name: "Italic" })).toHaveFocus();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("button", { name: "Bold" })).toHaveFocus();
+  expect(screen.getByRole("button", { name: "Insert" })).not.toHaveAttribute("tabindex");
+});
+
 it("wraps items in a raised pill tray when surface is set, yielding to a consumer's classes", async () => {
   const { rerender } = render(
     <Toolbar aria-label="Table">
@@ -378,9 +446,43 @@ it("wraps items in a raised pill tray when surface is set, yielding to a consume
   const css = build(["pc-toolbar", "w-full", "p-2", "rounded-pc-lg"]).replace(/\s+/g, " ");
 
   expect(css).toMatch(
-    /\.pc-toolbar \{ width: fit-content; padding: 0\.25rem; border-radius: calc\(infinity\* 1px\); background-color: var\(--color-pc-surface\);.*@media \(forced-colors: active\) \{ border: 1px solid CanvasText; \}/,
+    /\.pc-toolbar \{ display: flex; width: fit-content; padding: 0\.25rem; border-radius: calc\(infinity\* 1px\); background-color: var\(--color-pc-surface\);.*@media \(forced-colors: active\) \{ border: 1px solid CanvasText; \}/,
   );
   expect(css).toMatch(/\.pc-toolbar \{.*\.w-full \{/);
   expect(css).toMatch(/\.pc-toolbar \{.*\.rounded-pc-lg \{/);
   expect(css).toMatch(/\.pc-toolbar \{.*\.p-2 \{/);
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <>
+      <Toolbar aria-label="Plain" />
+      <Toolbar surface aria-label="Raised" />
+    </>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("toolbar", { name: "Plain" }))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("toolbar", { name: "Raised" }))).toEqual([]);
+});
+
+it("follows the reading direction with its arrow keys when horizontal", async () => {
+  const user = userEvent.setup();
+  const view = (orientation: "horizontal" | "vertical") => (
+    <Toolbar aria-label="Table" orientation={orientation} style={{ direction: "rtl" }}>
+      <Button>First</Button>
+      <Button>Second</Button>
+      <Button>Third</Button>
+    </Toolbar>
+  );
+  const { rerender } = render(view("horizontal"));
+
+  await user.tab();
+  await user.keyboard("{ArrowLeft}");
+  expect(screen.getByRole("button", { name: "Second" })).toHaveFocus();
+  await user.keyboard("{ArrowRight}{ArrowRight}");
+  expect(screen.getByRole("button", { name: "Third" })).toHaveFocus();
+
+  rerender(view("vertical"));
+  await user.keyboard("{ArrowUp}");
+  expect(screen.getByRole("button", { name: "Second" })).toHaveFocus();
 });

@@ -75,7 +75,7 @@ function PopoverPanel({
               aria-labelledby={labelledBy}
               style={floatingStyles}
               className={cx(
-                "z-50 min-w-48 rounded-pc-lg pc-glass p-3 text-pc-body text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary",
+                "z-50 pc-popover pc-glass text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary",
                 dark && "dark",
                 panelClassName,
               )}

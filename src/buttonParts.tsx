@@ -4,22 +4,23 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export const buttonBase =
-  "pc-button shrink-0 font-medium whitespace-nowrap transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress forced-colors:border motion-reduce:transition-none";
+  "pc-button shrink-0 font-medium whitespace-nowrap transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress aria-disabled:not-aria-busy:cursor-not-allowed aria-disabled:not-aria-busy:opacity-50 forced-colors:border motion-reduce:transition-none";
 
 export const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-pc-primary text-pc-on-primary shadow-pc-filled enabled:not-aria-busy:hover:bg-pc-primary/90",
-  secondary: "bg-pc-raised text-pc-fg shadow-pc-raised enabled:not-aria-busy:hover:bg-pc-inset",
+    "bg-pc-primary text-pc-on-primary shadow-pc-filled enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-primary/90",
+  secondary:
+    "bg-pc-raised text-pc-fg shadow-pc-raised enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-inset",
   ghost:
-    "text-pc-fg enabled:not-aria-busy:hover:bg-pc-inset enabled:not-aria-busy:active:bg-pc-inset",
+    "text-pc-fg enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-inset enabled:not-aria-busy:not-aria-disabled:active:bg-pc-inset",
   danger:
-    "bg-pc-danger text-pc-on-danger shadow-pc-filled enabled:not-aria-busy:hover:bg-pc-danger/90",
+    "bg-pc-danger text-pc-on-danger shadow-pc-filled enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-danger/90",
 };
 
 export const buttonSizes: Record<ButtonSize, string> = {
-  sm: "text-pc-label",
-  md: "text-pc-body",
-  lg: "text-[1rem]/[1.5rem]",
+  sm: "pc-button-sm",
+  md: "pc-button-md",
+  lg: "pc-button-lg",
 };
 
 export const selectedMark =

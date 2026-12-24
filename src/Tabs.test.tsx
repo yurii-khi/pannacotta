@@ -9,6 +9,7 @@ import { Tab, TabLink, TabList, TabNav, TabPanel, Tabs } from "./Tabs";
 import type { TabsProps } from "./Tabs";
 import { TextField } from "./TextField";
 import { Toolbar } from "./Toolbar";
+import { losingOverrides } from "../test/overrides";
 
 function Report(props: Partial<TabsProps>) {
   return (
@@ -96,6 +97,21 @@ it("selects as focus moves, wrapping, skipping disabled tabs, and jumping with H
   expect(tab("Overview")).toHaveFocus();
   await user.keyboard("{End}");
   expect(tab("Settings")).toHaveAttribute("aria-selected", "true");
+});
+
+it("keeps the chosen tab when something else focuses another", () => {
+  const onValueChange = vi.fn();
+  render(
+    <Tabs defaultValue="b" onValueChange={onValueChange}>
+      <TabList aria-label="Letters">
+        <Tab value="a">A</Tab>
+        <Tab value="b">B</Tab>
+      </TabList>
+    </Tabs>,
+  );
+
+  act(() => screen.getByRole("tab", { name: "A" }).focus());
+  expect(onValueChange).not.toHaveBeenCalled();
 });
 
 it("with manual activation, moves focus with the arrows and selects on Enter or Space", async () => {
@@ -222,6 +238,10 @@ it("draws the underline only on the selected tab, in its text colour", async () 
   );
   expect(output).toContain(
     '.aria-selected\\:after\\:border-current[aria-selected="true"]::after { content: var(--tw-content); border-color: currentcolor; }',
+  );
+  expect(tab("Activity")).toHaveClass(
+    "forced-colors:aria-selected:after:border-b-4",
+    "forced-colors:aria-selected:after:border-[Highlight]",
   );
 });
 
@@ -527,9 +547,70 @@ it("underlines the current link, keyed to its mark, and renders through the cons
     "hover:text-pc-fg",
     "aria-[current=page]:text-pc-fg",
     "aria-[current=page]:after:border-current",
+    "forced-colors:aria-[current=page]:after:border-b-4",
+    "forced-colors:aria-[current=page]:after:border-[Highlight]",
     "focus-visible:outline-pc-primary",
   );
   expect(build(monday.className.split(" ")).replace(/\s+/g, " ")).toContain(
     '.aria-\\[current\\=page\\]\\:after\\:border-b-2[aria-current="page"]::after {',
   );
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <>
+      <Tabs defaultValue="a">
+        <TabList aria-label="Account">
+          <Tab value="a">Overview</Tab>
+        </TabList>
+        <TabPanel value="a">Panel</TabPanel>
+      </Tabs>
+      <TabNav aria-label="Status">
+        <TabLink href="?open">Open</TabLink>
+      </TabNav>
+    </>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("tablist"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("tab"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("tabpanel"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("link"))).toEqual([]);
+});
+
+it("follows the reading direction with its arrow keys", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tabs defaultValue="a">
+      <TabList aria-label="Account" style={{ direction: "rtl" }}>
+        <Tab value="a">First</Tab>
+        <Tab value="b">Second</Tab>
+        <Tab value="c">Third</Tab>
+      </TabList>
+    </Tabs>,
+  );
+
+  await user.tab();
+  await user.keyboard("{ArrowLeft}");
+  expect(screen.getByRole("tab", { name: "Second" })).toHaveFocus();
+  await user.keyboard("{ArrowRight}{ArrowRight}");
+  expect(screen.getByRole("tab", { name: "Third" })).toHaveFocus();
+});
+
+it("keeps to its list's reading direction on a tab of another direction", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tabs defaultValue="a">
+      <TabList aria-label="Account" style={{ direction: "rtl" }}>
+        <Tab value="a">First</Tab>
+        <Tab value="b" style={{ direction: "ltr" }}>
+          API
+        </Tab>
+        <Tab value="c">Third</Tab>
+      </TabList>
+    </Tabs>,
+  );
+
+  await user.tab();
+  await user.keyboard("{ArrowLeft}{ArrowLeft}");
+  expect(screen.getByRole("tab", { name: "Third" })).toHaveFocus();
 });

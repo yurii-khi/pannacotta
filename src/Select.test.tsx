@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Select } from "./Select";
+import { losingOverrides } from "../test/overrides";
 
 const tokens = readFileSync("src/tokens.css", "utf8");
 
@@ -70,6 +71,7 @@ it("is described by its description and error, and marked invalid with the dange
   ).toHaveTextContent("*");
   expect(region).toHaveClass("border-pc-danger");
   expect(screen.getByRole("combobox", { name: "Zone" })).toHaveClass("border-pc-danger");
+  expect(region).toHaveClass("forced-colors:border-s-4");
   expect(screen.getByRole("combobox", { name: "Area" })).toHaveClass("border-pc-fg-muted");
   expect(screen.getByRole("combobox", { name: "Area" })).not.toHaveAttribute("aria-invalid");
 });
@@ -81,10 +83,9 @@ it("draws its own chevron over a well that follows the theme's colour scheme", a
 
   expect(select).toHaveClass(
     "appearance-none",
-    "pe-9",
+    "pc-select",
     "bg-pc-inset",
     "shadow-pc-well",
-    "rounded-pc-md",
     "scheme-light",
     "dark:scheme-dark",
     "focus-visible:outline-pc-primary",
@@ -107,4 +108,10 @@ it("dims the whole field while its select is disabled", () => {
       ':has(>[data-pc-field]>[data-part="input"]:disabled)',
     ),
   ).toBe(true);
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(<Select label="Region" />);
+
+  expect(await losingOverrides(screen.getByRole("combobox"))).toEqual([]);
 });

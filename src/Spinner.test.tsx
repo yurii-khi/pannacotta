@@ -52,7 +52,7 @@ it("fits the text line, gives way to a consumer's size, and turns only when moti
     expect.arrayContaining([
       "pc-spinner",
       "motion-safe:animate-spin",
-      "forced-colors:text-[CanvasText]",
+      "forced-colors:text-inherit",
     ]),
   );
   expect(css).toMatch(

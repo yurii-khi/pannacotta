@@ -33,7 +33,7 @@ export function Checkbox({
           ref={inputRef}
           type="checkbox"
           className={cx(
-            "peer size-4 appearance-none rounded-pc-sm border border-pc-fg-muted bg-pc-raised shadow-pc-lip transition-colors checked:border-0 checked:bg-pc-primary checked:shadow-pc-filled indeterminate:border-0 indeterminate:bg-pc-primary indeterminate:shadow-pc-filled focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed motion-reduce:transition-none forced-colors:checked:border forced-colors:indeterminate:border",
+            "peer pc-checkbox appearance-none border border-pc-fg-muted bg-pc-raised shadow-pc-lip transition-colors checked:border-0 checked:bg-pc-primary checked:shadow-pc-filled indeterminate:border-0 indeterminate:bg-pc-primary indeterminate:shadow-pc-filled focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed aria-invalid:border-pc-danger aria-invalid:checked:bg-pc-danger aria-invalid:indeterminate:bg-pc-danger motion-reduce:transition-none forced-colors:checked:border forced-colors:indeterminate:border forced-colors:aria-invalid:border-2",
             className,
           )}
         />

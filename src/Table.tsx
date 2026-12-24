@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cx } from "./cx";
+import { useScroller } from "./scroller";
 import { Skeleton } from "./Skeleton";
 
 export type TableDensity = "comfortable" | "compact";
@@ -10,20 +11,31 @@ export type TableProps = ComponentPropsWithRef<"table"> & {
   striped?: boolean | undefined;
 };
 
+function measurePinned(pane: HTMLElement) {
+  const pinned = pane.querySelector<HTMLElement>("[data-pc-pinned]");
+  pane.style.setProperty("--pc-table-pinned", pinned && `${pinned.offsetWidth}px`);
+}
+
 export function Table({
   density = "comfortable",
   striped = false,
   className,
   ...props
 }: TableProps) {
+  const { scroller, tabIndex } = useScroller(measurePinned);
+
   return (
-    <div className="relative isolate rounded-pc-xl bg-pc-surface text-pc-fg after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:shadow-pc-pane forced-colors:border">
-      <div className="max-h-(--pc-table-max-height) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit]">
+    <div className="relative isolate rounded-pc-xl bg-pc-surface text-pc-fg after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:shadow-pc-pane has-[>div>table:focus-visible]:after:outline-2 has-[>div>table:focus-visible]:after:-outline-offset-2 has-[>div>table:focus-visible]:after:outline-pc-primary forced-colors:border">
+      <div
+        ref={scroller}
+        className="max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)"
+      >
         <table
+          tabIndex={tabIndex}
           {...props}
           data-pc-density={density}
           data-pc-striped={striped || undefined}
-          className={cx("w-full border-separate border-spacing-0 text-pc-body", className)}
+          className={cx("pc-table border-separate border-spacing-0 outline-none", className)}
         />
       </div>
     </div>
@@ -72,45 +84,45 @@ const stickyEnd = "sticky end-0 border-s border-pc-fg/10";
 
 type CellOptions = { align?: TableAlign | undefined; sticky?: "end" | undefined };
 
+function cellLook({ align = "start", sticky }: CellOptions) {
+  return cx(
+    "pc-table-cell border-t border-pc-fg/10 [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
+    aligns[align],
+    sticky && `${stickyEnd} bg-(--pc-row-fill,var(--color-pc-surface))`,
+  );
+}
+
 export type TableHeadProps = Omit<ComponentPropsWithRef<"th">, "align"> & CellOptions;
 
 export function TableHead({ align = "start", sticky, className, ...props }: TableHeadProps) {
+  const look =
+    props.scope === "row"
+      ? cx(cellLook({ align, sticky }), "font-medium")
+      : cx(
+          "sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface pc-table-head font-medium text-pc-fg-muted [&>label]:align-top",
+          aligns[align],
+          sticky && stickyEnd,
+        );
   return (
-    <th
-      scope="col"
-      {...props}
-      className={cx(
-        "sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface px-3 py-(--pc-table-head-py) text-pc-label font-medium text-pc-fg-muted [&>label]:align-top",
-        aligns[align],
-        sticky && stickyEnd,
-        className,
-      )}
-    />
+    <th scope="col" {...props} data-pc-pinned={sticky && ""} className={cx(look, className)} />
   );
 }
 
 export type TableCellProps = Omit<ComponentPropsWithRef<"td">, "align"> & CellOptions;
 
-export function TableCell({ align = "start", sticky, className, ...props }: TableCellProps) {
+export function TableCell({ align, sticky, className, ...props }: TableCellProps) {
   return (
     <td
       {...props}
-      className={cx(
-        "border-t border-pc-fg/10 px-3 py-(--pc-table-cell-py) [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
-        aligns[align],
-        sticky && `${stickyEnd} bg-(--pc-row-fill,var(--color-pc-surface))`,
-        className,
-      )}
+      data-pc-pinned={sticky && ""}
+      className={cx(cellLook({ align, sticky }), className)}
     />
   );
 }
 
 export function TableCaption({ className, ...props }: ComponentPropsWithRef<"caption">) {
   return (
-    <caption
-      {...props}
-      className={cx("px-3 py-2 text-start text-pc-label text-pc-fg-muted", className)}
-    />
+    <caption {...props} className={cx("pc-table-caption text-start text-pc-fg-muted", className)} />
   );
 }
 
@@ -124,7 +136,7 @@ export function TableSortButton({
       type="button"
       {...props}
       className={cx(
-        "inline-flex items-center gap-1 rounded-pc-sm align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse",
+        "pc-table-sort items-center align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse",
         className,
       )}
     >
@@ -149,7 +161,7 @@ export function TableSelectionBar({ className, ...props }: ComponentPropsWithRef
       {...props}
       role="status"
       className={cx(
-        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-pc-lg text-pc-body text-pc-fg not-empty:border not-empty:border-pc-fg/10 not-empty:bg-pc-inset not-empty:px-3 not-empty:py-1.5 not-empty:shadow-pc-well",
+        "pc-table-selection-bar flex-wrap items-center text-pc-fg not-empty:border not-empty:border-pc-fg/10 not-empty:bg-pc-inset not-empty:shadow-pc-well",
         className,
       )}
     />
@@ -164,7 +176,7 @@ export function TableState({ error, className, ...props }: TableStateProps) {
       {...props}
       role={error ? "alert" : "status"}
       className={cx(
-        "px-3 py-6 text-center text-pc-body",
+        "pc-table-state text-center",
         error ? "text-pc-danger" : "text-pc-fg-muted",
         className,
       )}

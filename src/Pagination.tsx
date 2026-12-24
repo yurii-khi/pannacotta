@@ -12,10 +12,7 @@ export function Pagination({ className, ...props }: PaginationProps) {
   return (
     <nav
       {...props}
-      className={cx(
-        "flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-pc-label text-pc-fg-muted",
-        className,
-      )}
+      className={cx("pc-pagination flex-wrap items-center justify-end text-pc-fg-muted", className)}
     />
   );
 }
@@ -23,7 +20,7 @@ export function Pagination({ className, ...props }: PaginationProps) {
 const pagerLook = cx(
   buttonBase,
   buttonSizes.sm,
-  "bg-pc-raised text-pc-fg shadow-pc-raised not-aria-disabled:hover:bg-pc-inset aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+  "bg-pc-raised text-pc-fg shadow-pc-raised not-aria-disabled:hover:bg-pc-inset",
 );
 
 function blockClick(event: MouseEvent) {
@@ -76,7 +73,7 @@ export function PaginationPageSize({ label, className, ...props }: PaginationPag
       <select
         {...props}
         className={cx(
-          "rounded-pc-sm bg-pc-raised py-0.5 ps-2 pe-1 text-pc-fg shadow-pc-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border",
+          "pc-page-size bg-pc-raised text-pc-fg shadow-pc-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border",
           className,
         )}
       />

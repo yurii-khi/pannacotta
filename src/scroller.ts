@@ -1,0 +1,37 @@
+import { useEffect, useRef, useState } from "react";
+import { firstTabStop } from "./focus";
+
+export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [needsStop, setNeedsStop] = useState(false);
+
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const overflows =
+        node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth;
+      onMeasure?.(node);
+      setNeedsStop(overflows && !firstTabStop(node));
+    };
+    const sizes = new ResizeObserver(measure);
+    const watch = () => {
+      const pinned = node.querySelectorAll("th[data-pc-pinned]");
+      for (const element of [node, ...node.children, ...pinned]) sizes.observe(element);
+      measure();
+    };
+    const content = new MutationObserver(watch);
+    content.observe(node, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["disabled", "hidden", "inert", "open", "tabindex", "data-pc-pinned"],
+    });
+    watch();
+    return () => {
+      sizes.disconnect();
+      content.disconnect();
+    };
+  }, [onMeasure]);
+
+  return { scroller, tabIndex: needsStop ? 0 : undefined };
+}

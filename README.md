@@ -15,6 +15,9 @@ Install a tagged release tarball from GitHub:
 npm install https://github.com/yurii-khi/pannacotta/releases/download/v0.1.0/pannacotta-0.1.0.tgz
 ```
 
+npm 12 refuses tarball URLs by default: add `--allow-remote=root` to the command, and `allow-remote=root` to your
+`.npmrc` for later installs.
+
 Requires React 19 and Tailwind CSS v4. Tailwind setups with a `prefix()` are not supported.
 
 ## Use
@@ -135,13 +138,15 @@ import {
 toast({ title: "Draft saved", severity: "success" });
 ```
 
-- **Button**: variants `primary`, `secondary` (default), `ghost`, `danger`; sizes `sm`, `md` (default), `lg`; a
-  pill shape. `iconStart` and `iconEnd` take any icon. `loading` shows a spinner in the icon's place (or over a
-  text-only label), so the width never jumps, and keeps the button focusable while it blocks its click.
+- **Button**: variants `primary`, `secondary` (default), `ghost`, `danger`; sizes `sm`, `md` (default), `lg`; a pill
+  shape. `iconStart` and `iconEnd` take any icon. `loading` shows a spinner in the icon's place (or over a text-only
+  label), so the width never jumps, and keeps the button focusable while it blocks its click. `aria-disabled` gives
+  the disabled look and keeps focus, but your `onClick` still runs, so ignore it there.
 - **IconButton**: a round, icon-only button whose `label` is required and becomes its accessible name. Same variants
   and sizes; `ghost` by default.
 - **Checkbox**: a native checkbox with a drawn box; its children are the label, or it needs an `aria-label` or
-  `aria-labelledby`. `indeterminate` shows the mixed state and is controlled: pair it with `onChange`.
+  `aria-labelledby`. `indeterminate` shows the mixed state and is controlled: pair it with `onChange`. `aria-invalid`
+  turns the box to the danger colour.
 - **TextField**: a labelled text input; `label` names it, or it needs an `aria-label` or `aria-labelledby`.
   `description` and `error` join its accessible description, and `error` also marks it invalid. `required` adds a marker
   that stays out of the name. `start` and `end` sit inside the field, before and after the input; pressing the field
@@ -163,11 +168,10 @@ toast({ title: "Draft saved", severity: "success" });
 tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so native date and number parts stay
   readable in the dark theme.
 - **Tabs**: `Tabs` holds the selection (`defaultValue`, or `value` with `onValueChange`); `TabList` needs an
-  `aria-label` or `aria-labelledby`; each `Tab` and `TabPanel` pairs by `value`. The selected tab is the list's one tab
-  stop (the first enabled tab when none is usable); the left and right arrows move between tabs, wrapping and skipping
-  disabled tabs and those that are, or sit inside, `hidden` (CSS-only hiding is not seen); Home and End jump to the
-  ends. A tab is selected as it takes focus, or with `activation="manual"` on Enter or Space. Inactive panels stay
-  mounted but `hidden`, so their state survives; each panel is focusable.
+  `aria-label` or `aria-labelledby`; each `Tab` and `TabPanel` pairs by `value`. The selected tab is the list's one
+  tab stop (the first enabled tab when none is usable); the left and right arrows move between tabs, following the
+  reading direction, wrapping and skipping disabled tabs and hidden ones; Home and End jump to the ends. A tab is selected as the arrows reach it, or with `activation="manual"` on
+  Enter or Space. Inactive panels stay mounted but `hidden`, so their state survives; each panel is focusable.
 - **TabNav**: page links that look like tabs, in a `<nav>` named by `aria-label` or `aria-labelledby`. Each
   **TabLink** is a link with `href` or through `render` (as on NavItem); `selected` sets `aria-current="page"`, and the
   underline follows that attribute, as on NavItem. They are ordinary links: no tab roles, no arrow keys, one tab stop each.
@@ -199,23 +203,25 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   items). Each **TreeItem** has a `value`, a `label`, an optional `icon` and `count`, and child TreeItems; it is named
   by its label and count. The tree is one tab stop, on the last focused item, else the selected one, else the first; a
   hidden one passes the stop to its nearest shown ancestor. Up and down move between the shown items, right opens an
-  item or moves into it, left closes it or moves to its parent, Home and End jump to the ends, and a typed letter jumps
-  to the next item starting with it. Enter, Space or a click on the row selects; focus alone does not, and a click on
-  the chevron only opens or closes. Closed children stay mounted but `hidden`.
+  item or moves into it, left closes it or moves to its parent (swapped in right-to-left text), Home and End jump to
+  the ends, and a typed letter jumps to the next item starting with it. Enter, Space or a click on the row selects;
+  focus alone does not, and a click on the chevron only opens or closes. Closed children stay mounted but `hidden`.
 - **Table**: a `<table>` in a pane that scrolls both ways, so the header stays put while the rows scroll under it. Its
-  ref and props go to the `<table>`; a **TableCaption** names it. Bound the pane's height with
-  `--pc-table-max-height` (`none`) on the Table's parent or above. `density="compact"` tightens the rows, whose
-  vertical padding is `--pc-table-cell-py` (0.625rem, compact 0.25rem; a class on the Table overrides both); the
-  header keeps `--pc-table-head-py` (0.625rem) in both densities, and
-  `striped` shades every other body row. **TableHeader**, **TableBody** and **TableFooter** are its row groups and
-  **TableRow** its rows: a body row lights on hover, and `selected` gives a row the raised look and `aria-selected`;
-  a row with `tabIndex` shows a focus ring inside its edge. **TableHead** is a sticky column header (`scope="col"`)
-  and **TableCell** a cell; both take `align` (`start`, `center`, or `end`, which also sets tabular figures for
-  numbers). `sticky="end"` on a column's TableHead and TableCells pins it to the inline end (the right, or the left in
-  right-to-left text), on a surface that follows the row's hover, stripe and selection, so a trailing actions column
-  stays in view while the rest scrolls under it; the pinned cell covers the stretch of a focused row's ring that runs
-  under it. The parts carry no data logic, so they render plain arrays and the output of a headless table library
-  alike.
+  ref and props go to the `<table>`; a **TableCaption** names it. Bound the pane's height with `--pc-table-max-height`
+  (`none`) on the Table's parent or above. `density="compact"` tightens the rows, whose vertical padding is
+  `--pc-table-cell-py` (0.625rem, compact 0.25rem; a class on the Table overrides both); the header keeps
+  `--pc-table-head-py` (0.625rem) in both densities, and `striped` shades every other body row. **TableHeader**,
+  **TableBody** and **TableFooter** are its row groups and **TableRow** its rows: a body row lights on hover, and
+  `selected` gives a row the raised look and `aria-selected`, which screen readers hear only with `role="grid"` on the
+  Table, so in a plain table let a Checkbox in the row say it; a row with `tabIndex` shows a focus ring inside its
+  edge. **TableHead** is a sticky column header (`scope="col"`), or with `scope="row"` a row header that looks like a
+  cell and follows its row's colour, and **TableCell** a cell; both take `align` (`start`, `center`, or `end`, which
+  also sets tabular figures for numbers). `sticky="end"` on a column's TableHead and TableCells pins it to the inline
+  end (the right, or the left in right-to-left text), on a surface that follows the row's hover, stripe and selection,
+  so a trailing actions column stays in view while the rest scrolls under it; the pinned cell covers the stretch of a
+  focused row's ring that runs under it. While the pane scrolls and holds nothing else to focus, the table is a tab
+  stop, so the arrow keys can scroll it. The parts carry no data logic, so they render plain arrays and the output of
+  a headless table library alike.
 - **TableSortButton**: the button inside a sortable column's TableHead. Set `aria-sort` (`ascending` or
   `descending`) on the TableHead and the button shows the matching arrow, before the label when the column is
   end-aligned; it handles no state, so two-state or three-state sorting is your `onClick`. The column keeps its label
@@ -248,35 +254,41 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   controlled (`open`, `onOpenChange`).
 - **Toast**: `toast({ title, description, severity, duration, action, dismissProps })` shows one and returns its id;
   `toast.dismiss(id)` closes it, `toast.dismiss()` closes all. `action` takes Button props plus a `label`, and
-  `dismissProps` go to the Dismiss button. Mount one `ToastProvider`; it lists toasts bottom-right in a region named
-  by `label` ("Notifications"), in the theme where it is mounted, and renders no toasts on the server. `dismissLabel`
-  ("Dismiss") names each Dismiss button. `danger` toasts go to an `alert` live region and the rest to a `status` one,
-  so the two groups stack apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while the pointer or
-  focus is on the toasts, and enters with a short animation that reduced motion turns off. Closing one from the
-  keyboard moves focus to the next toast, or back to where it was before the toasts.
+  `dismissProps` go to the Dismiss button. Mount one `ToastProvider`; it lists toasts in the bottom end corner (the
+  right, or the left in right-to-left text), in a region named by `label` ("Notifications"), in the theme where it is
+  mounted, and renders no toasts on the server. `dismissLabel` ("Dismiss") names each Dismiss button, and
+  `severityLabels`, such as `{ danger: "Error" }`, says a toast's severity to screen readers, which otherwise only its
+  disc shows. `danger` toasts go to an `alert` live region and the rest to a `status` one, so the two groups stack
+  apart. Each closes after `duration` (5 s; `Infinity` keeps it), paused while the pointer or focus is on the toasts,
+  and enters with a short animation that reduced motion turns off. Closing one from the keyboard moves focus to the
+  next toast, or back to where it was before the toasts. While a Dialog or Drawer is open the region moves into the
+  topmost one, so toasts stay visible and usable, and take its theme; a transform or filter on that Dialog or Drawer
+  keeps them inside its box.
 - **SegmentedControl**: a pill of choices in a `role="group"` named by `aria-label` or `aria-labelledby`. Each
   **Segment** is a button, or a link with `href` or through `render` (as on NavItem). `selected` sets `aria-pressed` on
   a button (`"false"` on the rest) and `aria-current="page"` on a link, and the raised look follows; you keep which one
   is selected. Each segment is its own tab stop. Link segments that differ only in search params meet the same router
   matching as TabNav: tune the router's rule until it marks only the current one.
-- **Dialog**: a modal on the native `<dialog>`, shown while `open` is true; `title` names it from a heading, or it needs
-  an `aria-label` or `aria-labelledby`, and `description` describes it. It moves focus inside on opening, keeps the
-  rest of the page inert behind a dimmed backdrop, and returns focus to where it was on closing. Escape, a click on the
-  backdrop (from Chrome 134, Firefox 141 and Safari 27.3; in Firefox and in Chrome before 154 a tap on the backdrop
-  also reaches what lies under it) and the close button (shown when you pass its `closeLabel`)
-  close it and call `onOpenChange(false)`; set `open` to false in return, since it closes either way. Setting `open`
-  to false closes it without the call. Its ref and other props go to the `<dialog>`. Tooltips and Popovers inside it
-  render inside the dialog, so they stay usable, and Escape closes an open one before the dialog. A toast shown while
-  it is open stays under its backdrop and cannot be reached until it closes.
+- **Dialog**: a modal on the native `<dialog>`, shown while `open` is true; `title` names it from a heading, or it
+  needs an `aria-label` or `aria-labelledby`, and `description` describes it. It moves focus inside on opening, keeps
+  the rest of the page inert behind a dimmed backdrop, and returns focus to where it was on closing. Escape, a click
+  on the backdrop (from Chrome 134, Firefox 141 and Safari 27.3; in Firefox and in Chrome before 154 a tap on the
+  backdrop also reaches what lies under it) and the close button (shown when you pass its `closeLabel`) close it and
+  call `onOpenChange(false)`; set `open` to false in return, since it closes either way. Setting `open` to false
+  closes it without the call. Closing it closes any dialog open inside it. Its ref and other props go to the
+  `<dialog>`. While its content scrolls and holds nothing to focus, it is a tab stop itself. Tooltips and Popovers
+  inside it render inside the dialog, so they stay usable, and Escape closes an open one before the dialog. The toasts
+  move into it while it is open.
 - **Drawer**: the same modal as a full-height panel at the `start` (default) or `end` edge, for a menu or sidebar on a
   small screen. It takes the same props, without `description`, and needs a `closeLabel`, so its close button is there
   wherever the backdrop does not close it.
-- **Alert**: an inline notice: a disc in its `tone` (`info`, the default, `success`, `warning` or `danger`) beside
-  its message in the body colour. A `danger` alert is an `alert` live region and the rest are `status` ones; pass
-  `role` to choose another, or `role={undefined}` for a notice that is on the page from the start. Keep a live alert
-  mounted and change its text, so the change is announced. `band` sets it on a tinted, rimmed surface for page-wide
-  notices; `action` holds your Button, and `dismiss` takes IconButton props with a `label` for a close button, whose
-  `onClick` removes the alert. While it has no message, the alert paints nothing.
+- **Alert**: an inline notice: a disc in its `tone` (`info`, the default, `success`, `warning` or `danger`) beside its
+  message in the body colour. `toneLabel`, such as "Error", says the tone to screen readers, which otherwise only the
+  disc shows. A `danger` alert is an `alert` live region and the rest are `status` ones; pass `role` to choose
+  another, or `role={undefined}` for a notice that is on the page from the start. Keep a live alert mounted and change
+  its text, so the change is announced. `band` sets it on a tinted, rimmed surface for page-wide notices; `action`
+  holds your Button, and `dismiss` takes IconButton props with a `label` for a close button, whose `onClick` removes
+  the alert. While it has no message, the alert paints nothing.
 - **EmptyState**: the centred, quiet line for a page or list with nothing to show, with an optional `icon` above it
   and your `action` below. It has no role; where results empty out as the user filters, keep a `role="status"`
   element mounted and render the empty state inside it, so the change is announced.
@@ -305,28 +317,29 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   `aria-label` or `aria-labelledby`; the title is not a heading, so pass one, such as `<h1>`, when the frame heads a
   page. A long title ends in an ellipsis. Its radius is `--pc-card-radius`, as for Card.
 - **Toolbar**: groups buttons as one tab stop, named by `aria-label` or `aria-labelledby`. `surface` sets it in a
-  raised pill tray (`pc-toolbar`). The arrow keys move between items (left and right, or up and down when
-  `orientation="vertical"`), wrapping and skipping disabled items and those that are, or sit inside, `hidden` (CSS-only
-  hiding is not seen); Home and End jump to the ends, and tabbing back in returns to the last item used. Tooltip and
-  Popover triggers work as items. Text, number, date and similar inputs, selects, text areas and editable content keep
-  their own tab stop and keys, as do TextField, SearchField and a TabList with everything inside them.
+  raised pill tray (`pc-toolbar`). The arrow keys move between items (left and right, following the reading direction,
+  or up and down when `orientation="vertical"`), wrapping and skipping disabled items and hidden ones; Home and End jump to the ends, and tabbing back in returns to the
+  last item used. Tooltip and Popover triggers work as items. Text, number, date and similar inputs, selects, text
+  areas and editable content keep their own tab stop and keys, as do TextField, SearchField and a TabList with
+  everything inside them.
 
 Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
 dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger: handlers, refs and
 `aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value wins. The two
 nest either way; `panelClassName` styles the floating panel.
 
-Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, Toolbar surfaces, tone discs, window dots and glass panels keep a one-pixel edge
-in the system colours, glass turns opaque, and a selected NavItem, IconRailItem, Segment, TreeItem or TableRow takes
-`Highlight` and `HighlightText`, with a Badge inside it following the system colours again. A button window dot always shows its glyph.
+Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, Toolbar surfaces, the IconRail's pill,
+tone discs, window dots and glass panels keep a one-pixel edge in the system colours, glass turns opaque, and a selected
+NavItem, IconRailItem, Segment, TreeItem or TableRow takes `Highlight` and `HighlightText`, with a Badge, Avatar or
+ProgressBar inside it following the system colours again. The selected Tab or TabLink has a thicker underline in
+`Highlight`, and an invalid field a thicker start edge. A button window dot always shows its glyph.
 
 Apart from Tooltip and Popover, which pass `className` to their trigger, every component appends your `className`
-after its own classes on its element and merges nothing, so it composes with plain `clsx`. Which of two conflicting
-utilities wins is decided by CSS order, not by their order in the attribute: set colours and sizes through the props,
-or force a class with Tailwind's `!` suffix. Skeleton, Spinner, Avatar and ProgressBar keep their default size and
-shape in the `pc-skeleton`, `pc-spinner`, `pc-avatar` and `pc-progress` utilities, Dialog and Drawer in
-`pc-dialog` and `pc-drawer`, WindowFrame and WindowDots in `pc-window`, `pc-window-dots` and
-`pc-window-dot`, and a surfaced Toolbar in `pc-toolbar`, which your size, height, spacing and radius classes override.
+after its own classes on its element and merges nothing, so it composes with plain `clsx`. Default sizes, padding,
+margins, gaps, radii and text sizes sit in `pc-*` utilities from `tokens.css`, such as `pc-badge`, so your own classes
+for those win on the element that takes your `className`; for a Card or StatCard, set its variables instead. For other
+conflicts, such as colours, the winner is decided by CSS order, not by the order in the attribute: use the props, or
+force a class with Tailwind's `!` suffix.
 
 ### Pill geometry
 
@@ -349,13 +362,13 @@ Browsers without CSS typed arithmetic (before Chrome 140, Safari 26 and Firefox 
 ## Tokens
 
 The tokens are a Tailwind `@theme` block, so each one is both a CSS variable and a utility class; the same file also
-carries the `pc-glass`, `pc-button`, `pc-nested`, `pc-skeleton`, `pc-spinner`, `pc-avatar`, `pc-progress`,
-`pc-dialog`, `pc-drawer`, `pc-window`, `pc-window-dots`, `pc-window-dot` and `pc-toolbar` utilities. Everything except the neutral scale lives under a `pc-`
-prefix, so importing the tokens leaves your app's classes alone. The one exception is `dark:`, which then follows the
-`.dark` class.
+carries the `pc-glass` and `pc-nested` utilities and the ones that hold the components' default shapes. Everything
+except the neutral scale lives under a `pc-` prefix, so importing the tokens leaves your app's classes alone. The one
+exception is `dark:`, which then follows the `.dark` class.
 
 - **Neutral scale** `warm-50` … `warm-950`: one warm grey that carries the interface.
 - **Surfaces** `pc-canvas`, `pc-surface`, `pc-inset`, `pc-raised`, and `pc-glass` (translucent).
+- **Scrim** `pc-scrim`, the translucent backdrop of Dialog and Drawer, the same in both themes.
 - **Lines** `pc-line`.
 - **Text** `pc-fg` and `pc-fg-muted`, at WCAG AA contrast on every surface and on glass over any of them or over a
   signal colour.
@@ -372,8 +385,8 @@ brighter along the top edge and faintly along the right (`shadow-pc-lip` keeps o
 the angle. The `pc-glass` utility adds the backdrop blur and shadow, and falls back to an opaque surface under
 `prefers-reduced-transparency` or where `backdrop-filter` is unsupported.
 
-Dark mode follows a `.dark` class on any ancestor, usually `<html>`: the `pc-` colours and the shadows switch under it,
-the neutral scale stays fixed. Setting `color-scheme` is left to your app.
+Dark mode follows a `.dark` class on any ancestor, usually `<html>`: the `pc-` colours except `pc-scrim`, and the
+shadows, switch under it, the neutral scale stays fixed. Setting `color-scheme` is left to your app.
 
 ## Develop
 

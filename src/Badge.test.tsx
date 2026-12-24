@@ -3,6 +3,7 @@ import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import { compile } from "tailwindcss";
 import { Badge } from "./Badge";
+import { losingOverrides } from "../test/overrides";
 
 it("passes its ref and other props to the span, painting a muted pill by default", () => {
   const ref = createRef<HTMLSpanElement>();
@@ -19,7 +20,7 @@ it("passes its ref and other props to the span, painting a muted pill by default
     "bg-pc-inset",
     "text-pc-fg-muted",
     "shadow-pc-raised",
-    "px-1.5",
+    "pc-badge",
     "whitespace-nowrap",
   );
   expect(ref.current?.className.endsWith("ms-1")).toBe(true);
@@ -38,7 +39,7 @@ it.each([
     fill,
     text,
     "shadow-pc-filled",
-    "px-2",
+    "pc-badge-tone",
     "font-medium",
     "whitespace-nowrap",
   );
@@ -63,4 +64,16 @@ it("keeps its pill edge and opts back into the system colours when they are forc
       /@media \(forced-colors: active\) \{ \.forced-colors\\:border \{ border-style: var\(--tw-border-style\); border-width: 1px; \} \}/,
     );
   }
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <>
+      <Badge>12</Badge>
+      <Badge tone="info">New</Badge>
+    </>,
+  );
+
+  expect(await losingOverrides(screen.getByText("12"))).toEqual([]);
+  expect(await losingOverrides(screen.getByText("New"))).toEqual([]);
 });

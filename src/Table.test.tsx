@@ -19,6 +19,7 @@ import {
   TableState,
   TableStateRow,
 } from "./Table";
+import { losingOverrides } from "../test/overrides";
 
 const tokens = readFileSync("src/tokens.css", "utf8");
 
@@ -119,9 +120,9 @@ it("passes each part's ref and other props to its own element", () => {
     expect(ref.current, tag).toHaveAttribute("data-track", tag);
   }
   expect(refs.table.current).toHaveClass("min-w-96", "border-separate");
-  expect(refs.caption.current).toHaveClass("sr-only", "text-pc-label");
+  expect(refs.caption.current).toHaveClass("sr-only", "pc-table-caption");
   expect(refs.th.current).toHaveAttribute("scope", "row");
-  expect(refs.th.current).toHaveClass("w-24", "sticky");
+  expect(refs.th.current).toHaveClass("w-24", "pc-table-cell");
   expect(refs.tr.current).toHaveAttribute("tabindex", "0");
   expect(refs.tr.current).toHaveClass("h-12");
   expect(refs.td.current).toHaveAttribute("colspan", "2");
@@ -183,13 +184,13 @@ it("sets its density and stripes through tokens a consumer's class can still ove
     /\[data-pc-striped\] > tbody > tr:nth-child\(even\) \{\s*--pc-row-fill: color-mix\(in oklab, var\(--color-pc-inset\) 60%, var\(--color-pc-surface\)\);\s*\}/,
   );
   expect(await rules(dense.className.split(" "))).toContain("--pc-table-cell-py: 2px;");
-  expect(screen.getByRole("cell")).toHaveClass("py-(--pc-table-cell-py)");
+  expect(screen.getByRole("cell")).toHaveClass("pc-table-cell");
   expect(await rules(screen.getByRole("cell").className.split(" "))).toContain(
-    "padding-block: var(--pc-table-cell-py);",
+    "padding: var(--pc-table-cell-py) calc(var(--spacing) * 3);",
   );
-  expect(screen.getByRole("columnheader")).toHaveClass("py-(--pc-table-head-py)");
+  expect(screen.getByRole("columnheader")).toHaveClass("pc-table-head");
   expect(await rules(screen.getByRole("columnheader").className.split(" "))).toContain(
-    "padding-block: var(--pc-table-head-py);",
+    "padding: var(--pc-table-head-py) calc(var(--spacing) * 3);",
   );
   for (const table of [roomy, dense]) {
     expect(table.className).not.toMatch(/\[--pc-table-cell-py:(?!2px)/);
@@ -216,7 +217,7 @@ it("scrolls inside a pane whose rim is drawn above the sticky header and the row
     "after:z-20",
   );
   expect(pane.className).not.toMatch(/(^| )shadow-/);
-  expect(header).toHaveClass("sticky", "top-0", "z-10", "bg-pc-surface");
+  expect(header).toHaveClass("pc-table-head", "top-0", "z-10", "bg-pc-surface");
   expect(screen.getByRole("table")).toHaveClass("border-separate", "border-spacing-0");
 
   const css = await rules(pane.className.split(" "));
@@ -313,7 +314,15 @@ it("pins a trailing column to the inline end on a surface that follows the row's
   const selected = row("#3100");
   const css = await rules([...cell.className.split(" "), ...selected.className.split(" ")]);
 
-  expect(head).toHaveClass("sticky", "top-0", "end-0", "z-10", "bg-pc-surface", "border-s");
+  expect(head).toHaveClass(
+    "sticky",
+    "pc-table-head",
+    "top-0",
+    "end-0",
+    "z-10",
+    "bg-pc-surface",
+    "border-s",
+  );
   expect(cell).toHaveClass(
     "sticky",
     "end-0",
@@ -447,7 +456,7 @@ it("announces the selection in a status bar that collapses while empty", async (
   expect(bar).toHaveAttribute("data-track", "bar");
   expect(bar).toHaveClass(
     "mb-2",
-    "not-empty:py-1.5",
+    "pc-table-selection-bar",
     "not-empty:bg-pc-inset",
     "not-empty:border",
     "not-empty:border-pc-fg/10",
@@ -457,6 +466,7 @@ it("announces the selection in a status bar that collapses while empty", async (
     bar.className.split(" ").filter((name) => !name.startsWith("not-empty:")),
   ).not.toContainEqual(expect.stringMatching(/^(p[xy]?|border|bg)-/));
   const css = await rules(bar.className.split(" "));
+  expect(css).toContain("&:where(:not(:empty)) { padding: calc(var(--spacing) * 1.5) calc(");
   expect(css).toContain(
     ".not-empty\\:bg-pc-inset:not(:empty) { background-color: var(--color-pc-inset); }",
   );
@@ -605,4 +615,64 @@ it("draws skeleton rows hidden from assistive tech, pulsing only when motion is 
     /@media \(forced-colors: active\) \{ \.forced-colors\\:bg-\\\[GrayText\\\] \{ background-color: GrayText; \}/,
   );
   expect(screen.queryAllByRole("row")).toHaveLength(0);
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <>
+      <TableSelectionBar>All selected</TableSelectionBar>
+      <TableState error>Failed</TableState>
+      <Table>
+        <TableCaption>Orders</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead>
+              <TableSortButton>Order</TableSortButton>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>#1</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("status"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("alert"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("table"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("caption"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("columnheader"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("button"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("cell"))).toEqual([]);
+});
+
+it("lays a row header out as its row's first cell, on the row's own colour", () => {
+  render(
+    <table>
+      <tbody>
+        <TableRow selected>
+          <TableHead scope="row">Ada</TableHead>
+          <TableCell>Oslo</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableHead scope="row" sticky="end">
+            Ben
+          </TableHead>
+        </TableRow>
+      </tbody>
+    </table>,
+  );
+  const ada = screen.getByRole("rowheader", { name: "Ada" });
+
+  expect(ada).toHaveClass(...screen.getByRole("cell").classList, "font-medium");
+  expect(ada).not.toHaveClass("sticky");
+  expect(ada.className).not.toMatch(/\bbg-|text-pc-fg-muted|pc-table-head|top-0/);
+  expect(screen.getByRole("rowheader", { name: "Ben" })).toHaveClass(
+    "sticky",
+    "end-0",
+    "bg-(--pc-row-fill,var(--color-pc-surface))",
+  );
 });

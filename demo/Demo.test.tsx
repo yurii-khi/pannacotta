@@ -68,7 +68,7 @@ it("shows toasts in the theme of the sheet that raised them", async () => {
 
   await user.click(within(darkSheet).getByRole("button", { name: "success" }));
 
-  expect(screen.getByRole("region", { name: "Notifications" }).parentElement).toHaveClass("dark");
+  expect(screen.getByRole("region", { name: "Notifications" }).closest(".dark")).not.toBeNull();
 });
 
 it("renders the dark sheet inside a .dark scope", () => {
@@ -78,4 +78,12 @@ it("renders the dark sheet inside a .dark scope", () => {
   expect(screen.getByRole("heading", { level: 2, name: "Light" }).parentElement).not.toHaveClass(
     "dark",
   );
+});
+
+it("renders without React warnings", async () => {
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  render(<Demo />);
+  await act(async () => {});
+
+  expect(error).not.toHaveBeenCalled();
 });

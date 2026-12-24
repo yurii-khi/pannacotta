@@ -2,6 +2,7 @@ import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TextField } from "./TextField";
+import { losingOverrides } from "../test/overrides";
 
 it("is a text box named by its label and described by its description", async () => {
   const user = userEvent.setup();
@@ -84,7 +85,9 @@ it("turns its border to danger when it has an error or the consumer marks it inv
     </>,
   );
 
-  expect(container.querySelectorAll("[data-pc-field].border-pc-danger")).toHaveLength(2);
+  const invalid = container.querySelectorAll("[data-pc-field].border-pc-danger");
+  expect(invalid).toHaveLength(2);
+  for (const field of invalid) expect(field).toHaveClass("forced-colors:border-s-4");
 });
 
 it("focuses its input on a primary press of the box around it, leaving focus to the controls in its slots", async () => {
@@ -168,4 +171,10 @@ it("keeps its rows at their own height beside a taller neighbour and shrinks ins
 
   expect(box).toHaveClass("min-w-0");
   expect(box?.parentElement).toHaveClass("content-start");
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(<TextField label="Email" />);
+
+  expect(await losingOverrides(screen.getByRole("textbox"))).toEqual([]);
 });

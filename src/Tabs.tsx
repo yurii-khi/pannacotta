@@ -1,8 +1,10 @@
 import { useMergeRefs } from "@floating-ui/react";
-import { createContext, use, useId, useLayoutEffect, useRef, useState } from "react";
+import { createContext, use, useId, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import type { RenderLinkTarget } from "./buttonParts";
 import { cx } from "./cx";
+import { inlineArrows } from "./direction";
+import { reachable, useRove } from "./focus";
 
 type Activation = "automatic" | "manual";
 
@@ -71,47 +73,30 @@ export function Tabs({
   );
 }
 
-function enabledTabs(list: Element | null) {
-  return [
-    ...(list?.querySelectorAll<HTMLButtonElement>(
-      '[role="tab"]:enabled:not([hidden], :scope [hidden] *)',
-    ) ?? []),
-  ];
-}
+const tabs = '[role="tab"]:not([hidden], :scope [hidden] *)';
+let arrowed = false;
 
 export function TabList({ className, ref, ...props }: TabListProps) {
   useTabs("TabList");
   const list = useRef<HTMLDivElement>(null);
   const listRef = useMergeRefs([ref, list]);
 
-  useLayoutEffect(() => {
-    const rove = () => {
-      const enabled = enabledTabs(list.current);
-      const stop =
-        enabled.find((tab) => tab.getAttribute("aria-selected") === "true") ?? enabled[0];
-      for (const tab of enabled) {
-        const tabIndex = tab === stop ? 0 : -1;
-        if (tab.tabIndex !== tabIndex) tab.tabIndex = tabIndex;
-      }
-    };
-    rove();
-    const observer = new MutationObserver(rove);
-    if (list.current) {
-      observer.observe(list.current, {
-        childList: true,
-        subtree: true,
-        attributeFilter: ["disabled", "aria-selected", "hidden"],
-      });
+  const rove = () => {
+    const enabled = list.current ? reachable(list.current, tabs) : [];
+    const stop = enabled.find((tab) => tab.getAttribute("aria-selected") === "true") ?? enabled[0];
+    for (const tab of list.current?.querySelectorAll<HTMLElement>(tabs) ?? []) {
+      const tabIndex = tab === stop ? 0 : -1;
+      if (tab.tabIndex !== tabIndex) tab.tabIndex = tabIndex;
     }
-    return () => observer.disconnect();
-  });
+  };
+  useRove(list, rove, ["disabled", "aria-selected", "hidden"]);
 
   return (
     <div
       {...props}
       ref={listRef}
       role="tablist"
-      className={cx("flex gap-4 border-b border-pc-line", className)}
+      className={cx("pc-tab-list border-b border-pc-line", className)}
     />
   );
 }
@@ -123,11 +108,9 @@ export function Tab({
   onClick,
   onFocus,
   onKeyDown,
-  onPointerDown,
   ...props
 }: TabProps) {
   const { base, selected, select, activation } = useTabs("Tab");
-  const selectedByFocus = useRef(false);
 
   return (
     <button
@@ -137,40 +120,37 @@ export function Tab({
       id={id(base, "tab", value)}
       aria-selected={value === selected}
       aria-controls={id(base, "panel", value)}
-      onPointerDown={(event) => {
-        selectedByFocus.current = false;
-        onPointerDown?.(event);
-      }}
       onFocus={(event) => {
         onFocus?.(event);
-        if (activation !== "automatic" || event.defaultPrevented) return;
-        selectedByFocus.current = true;
-        select(value);
+        if (arrowed && activation === "automatic" && !event.defaultPrevented) select(value);
       }}
       onClick={(event) => {
         onClick?.(event);
-        const byFocus = selectedByFocus.current;
-        selectedByFocus.current = false;
-        if (!event.defaultPrevented && !(byFocus && event.detail > 0)) select(value);
+        if (!event.defaultPrevented) select(value);
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-        const enabled = enabledTabs(event.currentTarget.closest('[role="tablist"]'));
+        const list = event.currentTarget.closest<HTMLElement>('[role="tablist"]');
+        if (!list) return;
+        const enabled = reachable(list, tabs);
         const index = enabled.indexOf(event.currentTarget);
         if (index < 0) return;
+        const [previousKey, nextKey] = inlineArrows(list);
         const next = {
-          ArrowLeft: (index - 1 + enabled.length) % enabled.length,
-          ArrowRight: (index + 1) % enabled.length,
+          [previousKey]: (index - 1 + enabled.length) % enabled.length,
+          [nextKey]: (index + 1) % enabled.length,
           Home: 0,
           End: enabled.length - 1,
         }[event.key];
         if (next === undefined) return;
         event.preventDefault();
+        arrowed = true;
         enabled[next]?.focus();
+        arrowed = false;
       }}
       className={cx(
-        "relative -mb-px py-2 text-pc-body text-pc-fg-muted transition-colors after:absolute after:inset-x-0 after:bottom-0 focus-visible:rounded-pc-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary enabled:hover:text-pc-fg disabled:cursor-not-allowed disabled:opacity-50 aria-selected:text-pc-fg aria-selected:after:border-b-2 aria-selected:after:border-current motion-reduce:transition-none",
+        "pc-tab text-pc-fg-muted transition-colors after:absolute after:inset-x-0 after:bottom-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary enabled:hover:text-pc-fg disabled:cursor-not-allowed disabled:opacity-50 aria-selected:text-pc-fg aria-selected:after:border-b-2 aria-selected:after:border-current motion-reduce:transition-none forced-colors:aria-selected:after:border-b-4 forced-colors:aria-selected:after:border-[Highlight]",
         className,
       )}
     />
@@ -189,7 +169,7 @@ export function TabPanel({ value, className, ...props }: TabPanelProps) {
       aria-labelledby={id(base, "tab", value)}
       hidden={value !== selected}
       className={cx(
-        "focus-visible:rounded-pc-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary",
+        "pc-tab-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary",
         className,
       )}
     />
@@ -202,7 +182,7 @@ export type TabNavProps = Omit<ComponentPropsWithRef<"nav">, "aria-label" | "ari
 export function TabNav({ children, ...props }: TabNavProps) {
   return (
     <nav {...props}>
-      <ul className="flex gap-4 border-b border-pc-line">{children}</ul>
+      <ul className="pc-tab-list border-b border-pc-line">{children}</ul>
     </nav>
   );
 }
@@ -214,7 +194,7 @@ export type TabLinkProps = (
 
 export function TabLink({ children, selected, className, ...props }: TabLinkProps) {
   const look = cx(
-    "relative -mb-px py-2 text-pc-body text-pc-fg-muted transition-colors after:absolute after:inset-x-0 after:bottom-0 hover:text-pc-fg focus-visible:rounded-pc-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary aria-[current=page]:text-pc-fg aria-[current=page]:after:border-b-2 aria-[current=page]:after:border-current motion-reduce:transition-none",
+    "pc-tab text-pc-fg-muted transition-colors after:absolute after:inset-x-0 after:bottom-0 hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary aria-[current=page]:text-pc-fg aria-[current=page]:after:border-b-2 aria-[current=page]:after:border-current forced-colors:aria-[current=page]:after:border-b-4 forced-colors:aria-[current=page]:after:border-[Highlight] motion-reduce:transition-none",
     className,
   );
   const current = selected ? "page" : undefined;

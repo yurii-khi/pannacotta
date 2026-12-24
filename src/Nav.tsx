@@ -34,7 +34,7 @@ export function NavItem({
   ...props
 }: NavItemProps) {
   const look = cx(
-    "flex w-full items-center gap-3 rounded-pc-md px-3 py-1.5 text-start text-pc-body transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary motion-reduce:transition-none",
+    "pc-nav-item items-center text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary motion-reduce:transition-none",
     idleMark,
     currentMark,
     className,
@@ -78,7 +78,12 @@ export function NavSection({ label, children, className, ...props }: NavSectionP
   const labelId = useId();
 
   return (
-    <div {...props} role="group" aria-labelledby={labelId} className={cx("grid gap-1", className)}>
+    <div
+      {...props}
+      role="group"
+      aria-labelledby={labelId}
+      className={cx("pc-nav-section", className)}
+    >
       <div id={labelId} className="px-3 text-pc-label font-medium text-pc-fg-muted uppercase">
         {label}
       </div>

@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Tree, TreeItem } from "./Tree";
 import type { TreeProps } from "./Tree";
+import { losingOverrides } from "../test/overrides";
 
 function Files({ music = true, ...props }: Partial<TreeProps> & { music?: boolean }) {
   return (
@@ -340,4 +341,65 @@ it("throws outside a Tree", () => {
   expect(() => render(<TreeItem value="music" label="Music" />)).toThrow(
     "TreeItem must be rendered inside Tree",
   );
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <Tree aria-label="Files">
+      <TreeItem value="a" label="Notes" />
+    </Tree>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("tree"))).toEqual([]);
+});
+
+it("opens and closes towards the reading direction", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tree aria-label="Files">
+      <TreeItem value="docs" label="Documents" style={{ direction: "rtl" }}>
+        <TreeItem value="q1" label="Summary" style={{ direction: "rtl" }} />
+      </TreeItem>
+    </Tree>,
+  );
+  const docs = screen.getByRole("treeitem", { name: "Documents" });
+
+  await user.tab();
+  await user.keyboard("{ArrowRight}");
+  expect(docs).toHaveAttribute("aria-expanded", "false");
+  await user.keyboard("{ArrowLeft}");
+  expect(docs).toHaveAttribute("aria-expanded", "true");
+  await user.keyboard("{ArrowLeft}");
+  expect(screen.getByRole("treeitem", { name: "Summary" })).toHaveFocus();
+  await user.keyboard("{ArrowRight}{ArrowRight}");
+  expect(docs).toHaveAttribute("aria-expanded", "false");
+});
+
+it.each([
+  ["a left-to-right page", undefined, undefined, false],
+  ["a right-to-left page", "rtl", undefined, true],
+  ["a right-to-left tree", "ltr", "rtl", true],
+  ["a left-to-right tree in a right-to-left page", "rtl", "ltr", false],
+])("points its chevrons the way %s reads", (_, page, tree, flipped) => {
+  render(
+    <div dir={page}>
+      <Tree aria-label="Files" dir={tree} defaultExpanded={["docs"]}>
+        <TreeItem value="docs" label="Documents">
+          <TreeItem value="q1" label="Summary" />
+        </TreeItem>
+      </Tree>
+    </div>,
+  );
+  const toggle = screen
+    .getByRole("treeitem", { name: "Documents" })
+    .querySelector('[data-part="toggle"]');
+
+  for (const [element, turn] of [
+    [toggle, "-rotate-90"],
+    [toggle?.firstElementChild, "-scale-x-100"],
+  ] as const) {
+    const turned = [...(element?.classList ?? [])].find((name) => name.endsWith(`]:${turn}`));
+    const selector = turned?.slice(2, turned.indexOf("]:")).replaceAll("_", " ");
+    expect(element?.matches(selector ?? "")).toBe(flipped);
+  }
 });

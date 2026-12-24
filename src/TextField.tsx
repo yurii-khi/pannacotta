@@ -63,7 +63,7 @@ export function TextField({
           data-pc-field=""
           className={cx(
             "flex min-w-0 items-center gap-2 rounded-pc-md border bg-pc-inset px-3 shadow-pc-well has-[>[data-part=input]:focus-visible]:outline-2 has-[>[data-part=input]:focus-visible]:outline-offset-2 has-[>[data-part=input]:focus-visible]:outline-pc-primary",
-            invalid ? "border-pc-danger" : "border-pc-fg-muted",
+            invalid ? "border-pc-danger forced-colors:border-s-4" : "border-pc-fg-muted",
           )}
         >
           {start}
@@ -72,7 +72,7 @@ export function TextField({
             data-part="input"
             {...control}
             className={cx(
-              "peer min-w-0 flex-1 bg-transparent py-1.5 scheme-light outline-none placeholder:text-pc-fg-muted disabled:cursor-not-allowed dark:scheme-dark",
+              "peer pc-input flex-1 bg-transparent scheme-light outline-none placeholder:text-pc-fg-muted disabled:cursor-not-allowed dark:scheme-dark",
               className,
             )}
           />

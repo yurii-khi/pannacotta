@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { Field } from "./Field";
+import { losingOverrides } from "../test/overrides";
 
 it("wires a consumer's own control to its label, description and error", () => {
   render(
@@ -51,4 +52,14 @@ it("makes the consumer's control required", () => {
   );
 
   expect(screen.getByRole("textbox", { name: "Notes" })).toBeRequired();
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <Field label="Zone" className="zone">
+      {(control) => <input {...control} />}
+    </Field>,
+  );
+
+  expect(await losingOverrides(document.querySelector(".zone"))).toEqual([]);
 });

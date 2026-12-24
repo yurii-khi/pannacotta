@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
+import { losingOverrides } from "../test/overrides";
 
 const tokens = readFileSync("src/tokens.css", "utf8");
 
@@ -91,11 +92,11 @@ it("draws a band as a tinted, rimmed surface that keeps an edge when colours are
   expect(band).toHaveClass(
     "bg-pc-warning/20",
     "shadow-pc-raised",
-    "rounded-pc-lg",
+    "pc-alert-band",
     "forced-colors:border",
   );
   expect(line).not.toHaveClass("shadow-pc-raised");
-  expect(line?.className).not.toMatch(/\bbg-|rounded|forced-colors/);
+  expect(line?.className).not.toMatch(/\bbg-|pc-alert-band|forced-colors/);
   const css = await rules((band as HTMLElement).className.split(" "));
   expect(css).toMatch(/@media \(forced-colors: active\) \{ \.forced-colors\\:border \{/);
   expect(css).toContain("var(--color-pc-warning) 20%");
@@ -182,4 +183,41 @@ it("paints nothing while mounted with no message, then its tone once the text ar
   );
   expect(region.firstElementChild).toHaveClass("bg-pc-warning");
   expect(region).toHaveClass("bg-pc-warning/20", "shadow-pc-raised");
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <>
+      <Alert band>Band</Alert>
+      <Alert tone="danger">Line</Alert>
+    </>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("status"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("alert"))).toEqual([]);
+});
+
+it("says its tone to screen readers when given a label for it, before its message", () => {
+  render(
+    <>
+      <Alert tone="danger" toneLabel="Error">
+        Upload failed.
+      </Alert>
+      <Alert toneLabel="Note" />
+      <Alert tone="success">Saved.</Alert>
+    </>,
+  );
+  const [empty, plain] = screen.getAllByRole("status");
+
+  expect(screen.getByRole("alert")).toHaveTextContent("ErrorUpload failed.");
+  expect(screen.getByText("Error")).toHaveClass("sr-only");
+  expect(screen.getByRole("alert")).not.toHaveAttribute("tonelabel");
+  expect(empty).toHaveTextContent("");
+  expect(plain).toHaveTextContent(/^Saved\.$/);
+});
+
+it("holds its tone label, so it adds no scrolling to a pane around it", async () => {
+  expect(await rules(["pc-alert", "absolute"])).toMatch(
+    /\.pc-alert \{ position: relative;.*\.absolute \{/,
+  );
 });
