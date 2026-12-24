@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
-import { tabStops } from "./focus";
+import { isSkippedByTab, tabStops } from "./focus";
 import { joinIds, PortalRoot } from "./floating";
 import { IconButton } from "./IconButton";
 import { closeModal, enterModal, leaveModal } from "./modals";
@@ -54,7 +54,9 @@ function Modal({
     if (open && !dialog?.open) {
       dialog?.showModal();
       const body = scroller.current;
-      if (body && body === document.activeElement) tabStops(body)[0]?.focus();
+      const start = document.activeElement;
+      if (body && (start === body || (body.contains(start) && isSkippedByTab(start))))
+        tabStops(body)[0]?.focus();
     }
     if (!open && dialog?.open) dialog.close();
     if (!open || !dialog) return;

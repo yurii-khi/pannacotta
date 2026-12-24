@@ -74,6 +74,7 @@ export function Tabs({
 }
 
 const tabs = '[role="tab"]:not([hidden], :scope [hidden] *)';
+let arrowed = false;
 
 export function TabList({ className, ref, ...props }: TabListProps) {
   useTabs("TabList");
@@ -107,11 +108,9 @@ export function Tab({
   onClick,
   onFocus,
   onKeyDown,
-  onPointerDown,
   ...props
 }: TabProps) {
   const { base, selected, select, activation } = useTabs("Tab");
-  const selectedByFocus = useRef(false);
 
   return (
     <button
@@ -121,21 +120,13 @@ export function Tab({
       id={id(base, "tab", value)}
       aria-selected={value === selected}
       aria-controls={id(base, "panel", value)}
-      onPointerDown={(event) => {
-        selectedByFocus.current = false;
-        onPointerDown?.(event);
-      }}
       onFocus={(event) => {
         onFocus?.(event);
-        if (activation !== "automatic" || event.defaultPrevented) return;
-        selectedByFocus.current = true;
-        select(value);
+        if (arrowed && activation === "automatic" && !event.defaultPrevented) select(value);
       }}
       onClick={(event) => {
         onClick?.(event);
-        const byFocus = selectedByFocus.current;
-        selectedByFocus.current = false;
-        if (!event.defaultPrevented && !(byFocus && event.detail > 0)) select(value);
+        if (!event.defaultPrevented) select(value);
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
@@ -154,7 +145,9 @@ export function Tab({
         }[event.key];
         if (next === undefined) return;
         event.preventDefault();
+        arrowed = true;
         enabled[next]?.focus();
+        arrowed = false;
       }}
       className={cx(
         "pc-tab text-pc-fg-muted transition-colors after:absolute after:inset-x-0 after:bottom-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary enabled:hover:text-pc-fg disabled:cursor-not-allowed disabled:opacity-50 aria-selected:text-pc-fg aria-selected:after:border-b-2 aria-selected:after:border-current motion-reduce:transition-none forced-colors:aria-selected:after:border-b-4 forced-colors:aria-selected:after:border-[Highlight]",

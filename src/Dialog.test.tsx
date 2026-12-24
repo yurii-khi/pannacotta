@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Dialog, Drawer } from "./Dialog";
 import { Popover } from "./Popover";
+import { Tab, TabList, TabPanel, Tabs } from "./Tabs";
 import { Tooltip } from "./Tooltip";
 import { losingOverrides } from "../test/overrides";
 
@@ -141,6 +142,31 @@ it("keeps the title's name when aria-labelledby is passed as undefined", () => {
   );
 
   expect(screen.getByRole("dialog", { name: "Log out?" })).toBe(dialog());
+});
+
+it("starts on the chosen tab, not on the first one, which Tab would skip", () => {
+  const onValueChange = vi.fn();
+  vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
+    this: HTMLDialogElement,
+  ) {
+    this.setAttribute("open", "");
+    this.querySelector("button")?.focus();
+  });
+  render(
+    <Dialog open onOpenChange={() => {}} aria-label="Settings">
+      <Tabs defaultValue="team" onValueChange={onValueChange}>
+        <TabList aria-label="Section">
+          <Tab value="you">You</Tab>
+          <Tab value="team">Team</Tab>
+        </TabList>
+        <TabPanel value="you">Your name</TabPanel>
+        <TabPanel value="team">Members</TabPanel>
+      </Tabs>
+    </Dialog>,
+  );
+
+  expect(screen.getByRole("tab", { name: "Team" })).toHaveFocus();
+  expect(onValueChange).not.toHaveBeenCalled();
 });
 
 it("hosts a popover or tooltip inside it, even one open from the start, so neither is behind the modal", async () => {

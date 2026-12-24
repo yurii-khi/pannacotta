@@ -19,6 +19,9 @@ export function tabStops(root: HTMLElement) {
   return [...controls].filter(canFocus);
 }
 
+export const isSkippedByTab = (element: Element | null) =>
+  Boolean(element?.matches(`:is(${native})[tabindex^="-"]`));
+
 export function reachable(root: HTMLElement, selector: string) {
   const items = [...root.querySelectorAll<HTMLElement>(selector)];
   return items.filter(canFocus(root) ? canFocus : (item) => !item.matches(":disabled"));

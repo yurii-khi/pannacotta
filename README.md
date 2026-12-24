@@ -171,7 +171,7 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   `aria-label` or `aria-labelledby`; each `Tab` and `TabPanel` pairs by `value`. The selected tab is the list's one
   tab stop (the first enabled tab when none is usable); the left and right arrows move between tabs, following the
   reading direction, wrapping and skipping disabled tabs and those that are, or sit inside, `hidden` (CSS-only hiding
-  is not seen); Home and End jump to the ends. A tab is selected as it takes focus, or with `activation="manual"` on
+  is not seen); Home and End jump to the ends. A tab is selected as the arrows reach it, or with `activation="manual"` on
   Enter or Space. Inactive panels stay mounted but `hidden`, so their state survives; each panel is focusable.
 - **TabNav**: page links that look like tabs, in a `<nav>` named by `aria-label` or `aria-labelledby`. Each
   **TabLink** is a link with `href` or through `render` (as on NavItem); `selected` sets `aria-current="page"`, and the
