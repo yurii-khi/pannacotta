@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         main: `${import.meta.dirname}/index.html`,
         dashboard: `${import.meta.dirname}/dashboard.html`,
+        house: `${import.meta.dirname}/house.html`,
       },
     },
   },
