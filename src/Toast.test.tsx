@@ -356,6 +356,18 @@ describe("while a modal is open", () => {
     expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
   });
 
+  it("keeps waiting for the pointer when the browser reports the close later", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(<Page confirm />);
+    show({ title: "Draft saved", duration: 1000 });
+
+    fireEvent(modal("Confirm"), Object.assign(new Event("beforetoggle"), { newState: "closed" }));
+    await user.hover(toastNamed("Draft saved"));
+    rerender(<Page />);
+    elapse(1000);
+    expect(screen.getByText("Draft saved")).toBeInTheDocument();
+  });
+
   it("stays under a modal opened after a dialog of its own", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     function Details() {

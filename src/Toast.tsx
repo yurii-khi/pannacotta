@@ -59,7 +59,6 @@ toast.dismiss = (id?: string) => {
 type Host = HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
 
 function move(node: HTMLElement, host: Host, fallen: HTMLDialogElement[] = []) {
-  if (node.parentNode === host) return;
   if (host.moveBefore && host.isConnected && node.isConnected) {
     host.moveBefore(node, null);
     return;
@@ -195,6 +194,7 @@ export function ToastProvider({
     const unfollow = followModals((modals) => {
       const modal = modals.findLast((other) => !section.contains(other));
       const host = modal ?? origin;
+      if (section.parentNode === host) return;
       const own = modals.findIndex((other) => section.contains(other));
       move(section, host, own < 0 ? [] : modals.slice(own));
       setHost(modal);
