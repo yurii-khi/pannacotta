@@ -25,12 +25,21 @@ function overflow(pane: Element, height: number) {
   act(() => measure());
 }
 
-function Orders({ action = false }: { action?: boolean }) {
+function Orders({ action = false, busy = false }: { action?: boolean; busy?: boolean }) {
   return (
     <Table aria-label="Orders">
       <TableBody>
         <TableRow>
-          <TableCell>{action ? <button type="button">Open</button> : "#3100"}</TableCell>
+          <TableCell>
+            <input type="hidden" name="id" value="3100" />
+            {action ? (
+              <button type="button" disabled={busy}>
+                Open
+              </button>
+            ) : (
+              "#3100"
+            )}
+          </TableCell>
         </TableRow>
       </TableBody>
     </Table>
@@ -50,7 +59,7 @@ it("makes a table a tab stop only while its pane scrolls and holds nothing to fo
   rerender(<Orders action />);
   await vi.waitFor(() => expect(table).not.toHaveAttribute("tabindex"));
 
-  rerender(<Orders />);
+  rerender(<Orders action busy />);
   await vi.waitFor(() => expect(table).toHaveAttribute("tabindex", "0"));
   overflow(pane, 100);
   expect(table).not.toHaveAttribute("tabindex");
@@ -64,6 +73,7 @@ it("makes a dialog's body a tab stop while it scrolls and holds nothing to focus
   );
   const body = screen.getByText("Long text").parentElement as HTMLElement;
 
+  expect(body).toHaveClass("min-h-0", "flex-1", "overflow-auto");
   overflow(body, 300);
   expect(body).toHaveAttribute("tabindex", "0");
   expect(body).toHaveClass("focus-visible:outline-2");

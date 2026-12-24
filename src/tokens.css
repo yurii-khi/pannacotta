@@ -273,6 +273,11 @@
   max-height: calc(100% - 2rem);
   border-radius: var(--pc-card-radius);
   @apply text-pc-body;
+
+  &:where([open]) {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 @utility pc-drawer {
@@ -281,6 +286,11 @@
   max-height: none;
   border-radius: var(--pc-card-radius);
   @apply text-pc-body;
+
+  &:where([open]) {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 @utility pc-window {

@@ -208,7 +208,7 @@ it("renders on the server, leaving pending toasts to the browser", () => {
   expect(html).toMatch(
     /<dialog closedby="any" aria-labelledby="[^"]+-title" class="[^"]*pc-dialog[^"]*"><div/,
   );
-  expect(html).not.toMatch(/<dialog[^>]* open/);
+  expect(html).not.toMatch(/<dialog[^>]* open[ =>]/);
   expect(html).toMatch(
     /<section aria-labelledby="([^"]+-title)" class="[^"]*pc-window[^"]*">.*id="\1"[^>]*>Weekly report</,
   );

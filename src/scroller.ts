@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-const focusable =
-  'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, summary, [tabindex]:not([tabindex="-1"], table)';
+export const focusable =
+  'a[href], button:enabled, input:enabled:not([type="hidden"]), select:enabled, textarea:enabled, summary, [tabindex]:not([tabindex="-1"], table)';
 
 export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -25,7 +25,7 @@ export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
     content.observe(node, {
       childList: true,
       subtree: true,
-      attributeFilter: ["data-pc-pinned"],
+      attributeFilter: ["disabled", "data-pc-pinned"],
     });
     watch();
     return () => {

@@ -6,7 +6,7 @@ import { cx } from "./cx";
 import { joinIds, PortalRoot } from "./floating";
 import { IconButton } from "./IconButton";
 import { enterModal, leaveModal } from "./modals";
-import { useScroller } from "./scroller";
+import { focusable, useScroller } from "./scroller";
 import { Close } from "./tone";
 
 type Heading =
@@ -49,12 +49,16 @@ function Modal({
   const descriptionId = hasContent(description) ? `${id}-description` : undefined;
 
   useLayoutEffect(() => {
-    if (open && !dialog?.open) dialog?.showModal();
+    if (open && !dialog?.open) {
+      dialog?.showModal();
+      const body = scroller.current;
+      if (body === document.activeElement) body?.querySelector<HTMLElement>(focusable)?.focus();
+    }
     if (!open && dialog?.open) dialog.close();
     if (!open || !dialog) return;
     enterModal(dialog);
     return () => leaveModal(dialog);
-  }, [open, dialog]);
+  }, [open, dialog, scroller]);
 
   return (
     <dialog
@@ -77,7 +81,7 @@ function Modal({
         <div
           ref={scroller}
           tabIndex={tabIndex}
-          className="grid h-full content-start gap-3 overflow-auto p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary"
+          className="grid min-h-0 flex-1 content-start gap-3 overflow-auto rounded-[inherit] p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary"
         >
           {(titleId || closeLabel) && (
             <div className="flex items-start gap-3">

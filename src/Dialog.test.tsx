@@ -194,6 +194,14 @@ it("centres a dialog and pins a drawer to the full height, both giving way to a 
   );
 });
 
+it("lays an open dialog's body out to scroll, giving way to a consumer's display", async () => {
+  const css = await rules(["pc-dialog", "pc-drawer", "hidden"]);
+  const column = String.raw`&:where\(\[open\]\) \{ display: flex; flex-direction: column; \}`;
+
+  for (const name of ["pc-dialog", "pc-drawer"])
+    expect(css).toMatch(new RegExp(`\\.${name} \\{[^&]*${column}.*\\.hidden \\{`));
+});
+
 it("gives way to a consumer's size, spacing, radius and text classes", async () => {
   render(
     <>
@@ -208,4 +216,23 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
 
   expect(await losingOverrides(screen.getByRole("dialog", { name: "Filters" }))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("dialog", { name: "Menu" }))).toEqual([]);
+});
+
+it("focuses its first control when the browser would focus its scrolling body", () => {
+  vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
+    this: HTMLDialogElement,
+  ) {
+    this.setAttribute("open", "");
+    const body = this.firstElementChild as HTMLElement;
+    body.tabIndex = -1;
+    body.focus();
+  });
+  render(
+    <Dialog open onOpenChange={() => {}} title="Address">
+      <input aria-label="Street" />
+      <input aria-label="City" />
+    </Dialog>,
+  );
+
+  expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
 });
