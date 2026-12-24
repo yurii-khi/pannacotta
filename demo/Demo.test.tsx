@@ -79,3 +79,11 @@ it("renders the dark sheet inside a .dark scope", () => {
     "dark",
   );
 });
+
+it("renders without React warnings", async () => {
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  render(<Demo />);
+  await act(async () => {});
+
+  expect(error).not.toHaveBeenCalled();
+});
