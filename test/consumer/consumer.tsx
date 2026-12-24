@@ -37,6 +37,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowCheckbox,
   TableSelectionBar,
   TableSkeletonRows,
   TableSortButton,
@@ -364,6 +365,25 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
           </TableRow>
         </TableBody>
         <TableFooter />
+      </Table>
+      <Table
+        role="grid"
+        aria-label="Orders"
+        selected={selectedId ? [selectedId] : undefined}
+        onSelectedChange={selectedId ? (selected) => selected.join() : undefined}
+        selectionFollowsFocus={selectedId ? true : undefined}
+      >
+        <TableBody>
+          <TableRow value={selectedId ? "3100" : undefined}>
+            <TableCell>
+              <TableRowCheckbox aria-label="Select 3100" data-track="tick" />
+              {/* @ts-expect-error a row's checkbox is checked by the grid */}
+              <TableRowCheckbox aria-label="Select 3100" checked />
+              {/* @ts-expect-error a row's checkbox needs a name */}
+              <TableRowCheckbox />
+            </TableCell>
+          </TableRow>
+        </TableBody>
       </Table>
       <Button onClick={() => toast({ title: "Saved" })}>Save</Button>
       <WindowFrame

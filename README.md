@@ -77,6 +77,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowCheckbox,
   TableSelectionBar,
   TableSkeletonRows,
   TableSortButton,
@@ -223,13 +224,48 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   selection, so a trailing actions column stays in view while the rest scrolls under it. While the pane scrolls and
   holds nothing else to focus, the table is a tab stop, so the arrow keys can scroll it. The parts carry no data
   logic, so they render plain arrays and the output of a headless table library alike.
+- **Table as a grid**: with `role="grid"` on the Table and a unique `value` on each TableRow, the table is one tab stop
+  and the arrow keys move in it. Up and down step through the rows and the header's controls, left and right go from a
+  row into its links, buttons and checkboxes and back (swapped in right-to-left text), Home and End jump to the ends,
+  and Page Up and Page Down move ten rows. The stop stays with its row through sorting, filtering and paging; when the
+  row goes, the stop and the focus pass to its neighbour. Text fields and selects in a row keep their own tab stop and
+  keys. Your `onKeyDown`, `onMouseDown` and `onClick` run first, and `preventDefault()` in them keeps a key or click for
+  yourself: Page Up and Page Down to turn pages, or Enter to open a row. A row is read out by its cells; give it
+  `aria-labelledby` where that is too long. To send focus back to the grid, for example after a Dialog of yours has
+  deleted a row, focus the table's `[tabindex="0"]`. After turning a page, scroll the pane to its top yourself.
+
+  ```tsx
+  const [selected, setSelected] = useState<string[]>([]);
+
+  <Table role="grid" aria-label="Orders" selected={selected} onSelectedChange={setSelected}>
+    <TableBody>
+      {orders.map((order) => (
+        <TableRow key={order.id} value={order.id}>
+          <TableCell>
+            <TableRowCheckbox aria-label={`Select ${order.id}`} />
+          </TableCell>
+          <TableCell>{order.client}</TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  </Table>;
+  ```
+
+  `selected` lists the values of the selected rows, those on other pages included, and turns selection on. The arrows
+  only move; Space, a **TableRowCheckbox** or a Ctrl or Command click toggles a row, Shift with the arrows, Space or a
+  click extends a range and keeps what was selected, Ctrl or Command and A adds every row shown, and Escape clears.
+  With `selectionFollowsFocus`, as in a file list without checkboxes, a click or an arrow key selects that row alone,
+  Ctrl or Command with an arrow moves without selecting, and Escape is left to you. Only rows whose selection changes
+  render again, so in a table of thousands wrap the rows in `memo`.
+
 - **TableSortButton**: the button inside a sortable column's TableHead. Set `aria-sort` (`ascending` or `descending`)
   on the TableHead and the button shows the matching arrow, before the label when the column is aligned to its end or
   as numbers; it handles no state, so two-state or three-state sorting is your `onClick`. The column keeps its label
   as its name; put a hint for the next step, such as "Sort ascending", in `aria-description`.
 - **Selection column**: a Checkbox in a TableHead and one in each row's first TableCell, each with its own
   `aria-label`; the header one takes `indeterminate` while only some rows are checked. Pass `selected` to the rows it
-  checks. A checkbox or sort button in a cell adds no height to the row.
+  checks, or in a grid use a TableRowCheckbox, which follows the Table's `selected`. A checkbox or sort button in a cell
+  adds no height to the row.
 - **TableSelectionBar**: a bar beside the Table for the "select all" step: once a page is fully selected, put its
   message inside, a `status` region, and a "Select all" or "Clear selection" Button in `actions`. Keep it mounted so
   the change is announced; it collapses while empty, so move focus out of it, for example to the header checkbox,
