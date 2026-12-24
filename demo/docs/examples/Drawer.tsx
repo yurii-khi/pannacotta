@@ -15,15 +15,17 @@ export function Example() {
         side="end"
         title="Delivery"
         closeLabel="Close"
+        footer={
+          <Button
+            variant="primary"
+            onClick={() => setOpen(false)}
+          >
+            Done
+          </Button>
+        }
       >
         <TextField label="Street" />
         <TextField label="Town" />
-        <Button
-          variant="primary"
-          onClick={() => setOpen(false)}
-        >
-          Done
-        </Button>
       </Drawer>
     </>
   );

@@ -93,7 +93,10 @@ it("renders an enabled page link through the consumer's own link component", () 
 
   expect(link).toHaveAttribute("href", "?page=2");
   expect(link).toHaveAttribute("data-track", "next");
-  expect(link).toHaveClass("pc-button", "not-aria-disabled:hover:bg-pc-inset");
+  expect(link).toHaveClass(
+    "pc-button",
+    "not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--color-pc-raised)_95%,var(--color-pc-fg))]",
+  );
   expect(link.className.endsWith("w-24")).toBe(true);
   expect(link.firstElementChild).toHaveAttribute("data-part", "label");
 });
@@ -130,7 +133,7 @@ it("dims disabled page controls, lights only live ones and edges them when colou
     expect.arrayContaining([
       "aria-disabled:not-aria-busy:opacity-50",
       "aria-disabled:not-aria-busy:cursor-not-allowed",
-      "not-aria-disabled:hover:bg-pc-inset",
+      "not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--color-pc-raised)_95%,var(--color-pc-fg))]",
       "shadow-pc-raised",
       "forced-colors:border",
     ]),

@@ -6,7 +6,7 @@ import type { ButtonProps } from "./Button";
 import { IconButton } from "./IconButton";
 import type { IconButtonProps } from "./IconButton";
 import { PortalRoot } from "./floating";
-import { followModals } from "./modals";
+import { followModals, raise } from "./modals";
 import { Close, firstLine, ToneMark } from "./tone";
 import type { DataAttributes, Tone } from "./tone";
 
@@ -58,17 +58,13 @@ toast.dismiss = (id?: string) => {
 
 type Host = HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
 
-function move(node: HTMLElement, host: Host, ownModals: HTMLDialogElement[] = []) {
-  if (node.parentNode === host) return;
+function move(node: HTMLElement, host: Host, fallen: HTMLDialogElement[] = []) {
   if (host.moveBefore && host.isConnected && node.isConnected) {
     host.moveBefore(node, null);
     return;
   }
   host.append(node);
-  for (const dialog of ownModals) {
-    dialog.open = false;
-    dialog.showModal();
-  }
+  raise(fallen);
 }
 
 function ToastAction({
@@ -110,7 +106,7 @@ function ToastItem({
   dismissLabel: string;
   severityLabel: string | undefined;
   paused: boolean;
-  onDismiss: (item: HTMLElement) => void;
+  onDismiss: (item: HTMLElement, byKeyboard: boolean) => void;
 }) {
   const remaining = useRef(Math.min(duration, longestTimeout));
   const item = useRef<HTMLLIElement>(null);
@@ -126,7 +122,7 @@ function ToastItem({
   }, [id, duration, paused]);
 
   const dismiss = (event: MouseEvent<HTMLButtonElement>) => {
-    if (item.current && event.detail === 0) onDismiss(item.current);
+    if (item.current) onDismiss(item.current, event.detail === 0);
     toast.dismiss(id);
   };
 
@@ -197,11 +193,10 @@ export function ToastProvider({
     if (!section || !origin) return;
     const unfollow = followModals((modals) => {
       const modal = modals.findLast((other) => !section.contains(other));
-      move(
-        section,
-        modal ?? origin,
-        modals.filter((other) => section.contains(other)),
-      );
+      const host = modal ?? origin;
+      if (section.parentNode === host) return;
+      const own = modals.findIndex((other) => section.contains(other));
+      move(section, host, own < 0 ? [] : modals.slice(own));
       setHost(modal);
       setHovered(false);
       setFocused(section.contains(document.activeElement));
@@ -209,6 +204,8 @@ export function ToastProvider({
     return () => {
       unfollow();
       move(section, origin);
+      setHost(undefined);
+      setHovered(false);
     };
   }, []);
 
@@ -220,6 +217,14 @@ export function ToastProvider({
     section.addEventListener("pointerenter", () => setHovered(true), { signal });
     section.addEventListener("pointerleave", () => setHovered(false), { signal });
     section.addEventListener(
+      "pointerdown",
+      () => {
+        const from = document.activeElement as HTMLElement | null;
+        if (!section.contains(from)) returnTo.current = from;
+      },
+      { signal },
+    );
+    section.addEventListener(
       "focusin",
       (event) => {
         const from = event.relatedTarget as HTMLElement | null;
@@ -230,7 +235,9 @@ export function ToastProvider({
     );
     section.addEventListener(
       "focusout",
-      (event) => setFocused(section.contains(event.relatedTarget as Node | null)),
+      (event) => {
+        setFocused(section.contains(event.relatedTarget as Node | null));
+      },
       { signal },
     );
     return () => controller.abort();
@@ -241,8 +248,13 @@ export function ToastProvider({
     if (current.length === 0) setHovered(false);
   }, [current]);
 
-  const handOff = (item: HTMLElement) => {
-    if (!item.contains(document.activeElement)) return;
+  const handOff = (item: HTMLElement, byKeyboard: boolean) => {
+    const focused = document.activeElement;
+    if (!byKeyboard && (focused === document.body || item.contains(focused))) {
+      returnTo.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (!item.contains(focused)) return;
     const buttons = [
       ...(region.current?.querySelectorAll<HTMLElement>("[data-toast-dismiss]") ?? []),
     ];

@@ -29,21 +29,22 @@ export function Example() {
           </Segment>
         ))}
       </SegmentedControl>
-      <TableSelectionBar>
-        {state === "Picked" && (
-          <>
-            All 20 parcels on this page are selected.
+      <TableSelectionBar
+        actions={
+          state === "Picked" && (
             <Button size="sm" variant="ghost">
               Select all 214
             </Button>
-          </>
-        )}
+          )
+        }
+      >
+        {state === "Picked" && "All 20 parcels on this page are selected."}
       </TableSelectionBar>
       <Table aria-label="Parcels" aria-busy={loading}>
         <TableHeader>
           <TableRow>
             <TableHead>Parcel</TableHead>
-            <TableHead align="end">Weight</TableHead>
+            <TableHead align="number">Weight</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

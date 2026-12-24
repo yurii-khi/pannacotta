@@ -20,7 +20,7 @@ export function Pagination({ className, ...props }: PaginationProps) {
 const pagerLook = cx(
   buttonBase,
   buttonSizes.sm,
-  "bg-pc-raised text-pc-fg shadow-pc-raised not-aria-disabled:hover:bg-pc-inset",
+  "bg-pc-raised text-pc-fg shadow-pc-raised not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--color-pc-raised)_95%,var(--color-pc-fg))]",
 );
 
 function blockClick(event: MouseEvent) {

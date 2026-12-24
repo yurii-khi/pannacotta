@@ -28,6 +28,9 @@ async function rules(classes: string[]) {
   return build(classes).replace(/\s+/g, " ");
 }
 
+const selectedFill =
+  "[--pc-row-fill:color-mix(in_oklab,var(--color-pc-primary)_12%,var(--color-pc-surface))]";
+
 function Invoices({ selected }: { selected?: string }) {
   return (
     <Table>
@@ -250,7 +253,8 @@ it("marks a selected row with the selected look, and lights only unselected body
   const header = row("Client");
 
   expect(selected).toHaveAttribute("aria-selected", "true");
-  expect(selected).toHaveClass("bg-pc-raised", "shadow-pc-raised", "forced-color-adjust-none");
+  expect(selected).toHaveClass("bg-(--pc-row-fill)", selectedFill, "forced-color-adjust-none");
+  expect(selected).not.toHaveClass("bg-pc-raised");
   expect(selected).not.toHaveClass("[tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]");
   expect(other).toHaveAttribute("aria-selected", "false");
   expect(other).toHaveClass("[tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]");
@@ -331,7 +335,7 @@ it("pins a trailing column to the inline end on a surface that follows the row's
   );
   expect(screen.getByRole("cell", { name: "Open later" })).not.toHaveClass("sticky");
   expect(screen.getByRole("cell", { name: "#3100" })).not.toHaveClass("sticky");
-  expect(selected).toHaveClass("bg-(--pc-row-fill)", "[--pc-row-fill:var(--color-pc-raised)]");
+  expect(selected).toHaveClass("bg-(--pc-row-fill)", selectedFill);
   expect(row("#3101")).toHaveClass("bg-(--pc-row-fill)");
   expect(css).toContain("background-color: var(--pc-row-fill,var(--color-pc-surface));");
   expect(css).toContain(".bg-\\(--pc-row-fill\\) { background-color: var(--pc-row-fill); }");
@@ -444,45 +448,36 @@ it("top-aligns a cell's checkbox and a header's sort button so neither grows the
   }
 });
 
-it("announces the selection in a status bar that collapses while empty", async () => {
+it("announces the selection, without its actions, from a bar that collapses while empty", async () => {
   const ref = createRef<HTMLDivElement>();
-  const { rerender } = render(
-    <TableSelectionBar ref={ref} data-track="bar" role="presentation" className="mb-2" />,
-  );
-  const bar = screen.getByRole("status");
+  const { rerender } = render(<TableSelectionBar ref={ref} data-track="bar" className="mb-2" />);
+  const bar = ref.current as HTMLDivElement;
+  const status = screen.getByRole("status");
 
-  expect(ref.current).toBe(bar);
-  expect(bar).toBeEmptyDOMElement();
+  expect(status.parentElement).toBe(bar);
   expect(bar).toHaveAttribute("data-track", "bar");
   expect(bar).toHaveClass(
     "mb-2",
     "pc-table-selection-bar",
-    "not-empty:bg-pc-inset",
-    "not-empty:border",
-    "not-empty:border-pc-fg/10",
-    "not-empty:shadow-pc-well",
+    "has-[>:not(:empty)]:bg-pc-inset",
+    "has-[>:not(:empty)]:border",
+    "has-[>:not(:empty)]:border-pc-fg/10",
+    "has-[>:not(:empty)]:shadow-pc-well",
   );
-  expect(
-    bar.className.split(" ").filter((name) => !name.startsWith("not-empty:")),
-  ).not.toContainEqual(expect.stringMatching(/^(p[xy]?|border|bg)-/));
-  const css = await rules(bar.className.split(" "));
-  expect(css).toContain("&:where(:not(:empty)) { padding: calc(var(--spacing) * 1.5) calc(");
-  expect(css).toContain(
-    ".not-empty\\:bg-pc-inset:not(:empty) { background-color: var(--color-pc-inset); }",
-  );
-  expect(css).toContain(
-    ".not-empty\\:border:not(:empty) { border-style: var(--tw-border-style); border-width: 1px; }",
+  expect(bar.matches(":has(>:not(:empty))")).toBe(false);
+  expect(await rules(["pc-table-selection-bar"])).toContain(
+    "&:where(:has(> :not(:empty))) { padding: calc(var(--spacing) * 1.5) calc(",
   );
 
   rerender(
-    <TableSelectionBar ref={ref}>
+    <TableSelectionBar ref={ref} actions={<button type="button">Select all 24 orders</button>}>
       All 10 orders on this page are selected.
-      <button type="button">Select all 24 orders</button>
     </TableSelectionBar>,
   );
-  expect(screen.getByRole("status")).toBe(bar);
-  expect(bar).toHaveTextContent("All 10 orders on this page are selected.");
-  expect(within(bar).getByRole("button", { name: "Select all 24 orders" })).toBeInTheDocument();
+  expect(screen.getByRole("status")).toBe(status);
+  expect(status).toHaveTextContent(/^All 10 orders on this page are selected\.$/);
+  expect(bar).toContainElement(screen.getByRole("button", { name: "Select all 24 orders" }));
+  expect(bar.matches(":has(>:not(:empty))")).toBe(true);
 });
 
 it("gives links and buttons in a selected row system colours when the system forces colours", async () => {
@@ -620,7 +615,7 @@ it("draws skeleton rows hidden from assistive tech, pulsing only when motion is 
 it("gives way to a consumer's size, spacing, radius and text classes", async () => {
   render(
     <>
-      <TableSelectionBar>All selected</TableSelectionBar>
+      <TableSelectionBar data-testid="bar">All selected</TableSelectionBar>
       <TableState error>Failed</TableState>
       <Table>
         <TableCaption>Orders</TableCaption>
@@ -640,7 +635,7 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
     </>,
   );
 
-  expect(await losingOverrides(screen.getByRole("status"))).toEqual([]);
+  expect(await losingOverrides(screen.getByTestId("bar"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("alert"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("table"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("caption"))).toEqual([]);
@@ -675,4 +670,92 @@ it("lays a row header out as its row's first cell, on the row's own colour", () 
     "end-0",
     "bg-(--pc-row-fill,var(--color-pc-surface))",
   );
+});
+
+it("lines a number column up on its last digit in either reading direction", () => {
+  render(
+    <table>
+      <thead>
+        <tr>
+          <TableHead align="number" aria-sort="descending">
+            <TableSortButton>Total</TableSortButton>
+          </TableHead>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <TableCell align="number">96.00</TableCell>
+        </tr>
+      </tbody>
+    </table>,
+  );
+
+  for (const cell of [screen.getByRole("columnheader"), screen.getByRole("cell")]) {
+    expect(cell).toHaveClass("text-right", "tabular-nums");
+    expect(cell).not.toHaveAttribute("align");
+  }
+});
+
+it("takes its parent's height and scrolls inside it when asked to fill", () => {
+  const { rerender } = render(<Table fill aria-label="Jobs" />);
+  const table = screen.getByRole("table");
+  const pane = table.parentElement as HTMLElement;
+
+  expect(pane.parentElement).toHaveClass("flex", "h-full", "min-h-0", "flex-col");
+  expect(pane).toHaveClass("min-h-0", "flex-1");
+  expect(table).not.toHaveAttribute("fill");
+  rerender(<Table aria-label="Jobs" />);
+  expect(pane.parentElement).not.toHaveClass("h-full");
+});
+
+it.each([
+  ["ltr", undefined, true],
+  ["rtl", undefined, false],
+  ["rtl", "ltr", true],
+])(
+  "puts a number column's sort arrow left of its label in a %s page, table %s",
+  (page, table, reversed) => {
+    render(
+      <div dir={page}>
+        <table dir={table}>
+          <thead>
+            <tr>
+              <TableHead align="number">
+                <TableSortButton>Total</TableSortButton>
+              </TableHead>
+            </tr>
+          </thead>
+        </table>
+      </div>,
+    );
+    const button = screen.getByRole("button", { name: "Total" });
+    const reverse = [...button.classList].find((name) => name.startsWith("[.text-right"));
+    const selector = reverse
+      ?.slice(1, reverse.lastIndexOf("]:"))
+      .replaceAll("_", " ")
+      .replace("&", "*");
+
+    expect(button.matches(selector ?? "")).toBe(reversed);
+  },
+);
+
+it("draws a focused row's ring across its pinned cell", () => {
+  render(
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead sticky="end">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow tabIndex={0}>
+          <TableCell sticky="end">Open</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  const ring = "[tr:focus-visible>&]:after:block";
+
+  expect(screen.getByRole("cell")).toHaveClass(ring, "after:border-pc-primary");
+  expect(screen.getByRole("columnheader")).not.toHaveClass(ring);
 });

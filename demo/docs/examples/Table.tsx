@@ -39,7 +39,7 @@ export function Example() {
           <TableHead>Order</TableHead>
           <TableHead>Client</TableHead>
           <TableHead>State</TableHead>
-          <TableHead align="end" aria-sort={sort}>
+          <TableHead align="number" aria-sort={sort}>
             <TableSortButton onClick={() => setSort(sign > 0 ? "descending" : "ascending")}>Total</TableSortButton>
           </TableHead>
         </TableRow>
@@ -59,14 +59,14 @@ export function Example() {
             <TableCell>
               <Badge tone={tones[state]}>{state}</Badge>
             </TableCell>
-            <TableCell align="end">€{total}</TableCell>
+            <TableCell align="number">€{total}</TableCell>
           </TableRow>
         ))}
       </TableBody>
       <TableFooter>
         <TableRow>
           <TableCell colSpan={4}>Total</TableCell>
-          <TableCell align="end">€2130</TableCell>
+          <TableCell align="number">€2130</TableCell>
         </TableRow>
       </TableFooter>
     </Table>

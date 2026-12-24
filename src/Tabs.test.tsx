@@ -99,6 +99,21 @@ it("selects as focus moves, wrapping, skipping disabled tabs, and jumping with H
   expect(tab("Settings")).toHaveAttribute("aria-selected", "true");
 });
 
+it("keeps the chosen tab when something else focuses another", () => {
+  const onValueChange = vi.fn();
+  render(
+    <Tabs defaultValue="b" onValueChange={onValueChange}>
+      <TabList aria-label="Letters">
+        <Tab value="a">A</Tab>
+        <Tab value="b">B</Tab>
+      </TabList>
+    </Tabs>,
+  );
+
+  act(() => screen.getByRole("tab", { name: "A" }).focus());
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
 it("with manual activation, moves focus with the arrows and selects on Enter or Space", async () => {
   const user = userEvent.setup();
   render(<Report activation="manual" />);
