@@ -188,10 +188,10 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   `aria-current="page"` itself gets the raised look too, so the look and the attribute never disagree.
 - **NavSection**: a list of NavItems in a group named by its quiet `label`. Wrap sections in your own named `<nav>`.
 - **IconRail**: a named `<nav>` holding a dark pill of icon-only items in a frosted tray; its inside is always in the
-  dark theme, so `dark:` classes apply there. Each **IconRailItem** is a link or button named by `label`, which its
-  tooltip repeats on hover or focus without describing it again; `selected` and `render` work as on NavItem, with the
-  `aria-label` in what `render` receives. The tooltip attaches its ref and handlers to your link, so a link component
-  must pass them on to its `<a>`, as router links do.
+  dark theme, so `dark:` classes apply there; a theme file can let its colours follow the page. Each **IconRailItem** is
+  a link or button named by `label`, which its tooltip repeats on hover or focus without describing it again; `selected`
+  and `render` work as on NavItem, with the `aria-label` in what `render` receives. The tooltip attaches its ref and
+  handlers to your link, so a link component must pass them on to its `<a>`, as router links do.
 - **Card**: a pane surface, or frosted with `glass`. Its radius and padding are `--pc-card-radius` and
   `--pc-card-padding` (`rounded-pc-xl` and 1rem); set them with a class such as `[--pc-card-padding:1.5rem]`. Give
   content inside it the `pc-nested` utility for the concentric radius, the card's radius minus its padding.
@@ -326,9 +326,9 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   everything inside them.
 
 Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
-dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger: handlers, refs and
-`aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value wins. The two
-nest either way; `panelClassName` styles the floating panel.
+nearest `.dark` or `.light` and the nearest `data-pc-theme` from around their trigger. Their `ref` and other props go to
+the trigger: handlers, refs and `aria-describedby` compose with the trigger's own, and for other attributes the
+trigger's own value wins. The two nest either way; `panelClassName` styles the floating panel.
 
 Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, Toolbar surfaces, the IconRail's pill,
 tone discs, window dots and glass panels keep a one-pixel edge in the system colours, glass turns opaque, and a selected
@@ -371,13 +371,15 @@ exception is `dark:`, which then follows the `.dark` class.
 - **Neutral scale** `warm-50` … `warm-950`: one warm grey that carries the interface.
 - **Surfaces** `pc-canvas`, `pc-surface`, `pc-inset`, `pc-raised`, and `pc-glass` (translucent).
 - **Scrim** `pc-scrim`, the translucent backdrop of Dialog and Drawer, the same in both themes.
-- **Lines** `pc-line`.
+- **Lines** `pc-line`, and `pc-divider` for the hairlines inside a component.
+- **States** `pc-picked`, the fill of a selected item (`pc-raised` unless a theme sets it), and `pc-faint`, the tint of
+  tracks and skeletons.
 - **Text** `pc-fg` and `pc-fg-muted`, at WCAG AA contrast on every surface and on glass over any of them or over a
   signal colour.
 - **Signals** `pc-primary`, `pc-success`, `pc-warning`, `pc-danger`, `pc-info`, each with a `pc-on-*` text colour.
-- **Radius** `rounded-pc-sm`, `-md`, `-lg`, `-xl`; **shadow** `shadow-pc-raised`, `shadow-pc-glass`, `shadow-pc-filled`
-  for signal-coloured fills, `shadow-pc-lip` for a surface that keeps its own border, `shadow-pc-well` for a recessed
-  field, and `shadow-pc-pane` for a large panel; **blur** `blur-pc-glass`.
+- **Radius** `rounded-pc-sm`, `-md`, `-lg`, `-xl`, `-pill`; **shadow** `shadow-pc-raised`, `shadow-pc-glass`,
+  `shadow-pc-filled` for signal-coloured fills, `shadow-pc-lip` for a surface that keeps its own border,
+  `shadow-pc-well` for a recessed field, and `shadow-pc-pane` for a large panel; **blur** `blur-pc-glass`.
 - **Type** `text-pc-label`, `text-pc-body`, `text-pc-title`, `text-pc-display`.
 - **Motion** `animate-pc-enter`.
 
@@ -388,7 +390,8 @@ the angle. The `pc-glass` utility adds the backdrop blur and shadow, and falls b
 `prefers-reduced-transparency` or where `backdrop-filter` is unsupported.
 
 Dark mode follows a `.dark` class on any ancestor, usually `<html>`: the `pc-` colours except `pc-scrim`, and the
-shadows, switch under it, the neutral scale stays fixed. Setting `color-scheme` is left to your app.
+shadows, switch under it, the neutral scale stays fixed. A `.light` class inside it switches back, except for your own
+`dark:` classes, which still apply there. Setting `color-scheme` is left to your app.
 
 ## Develop
 

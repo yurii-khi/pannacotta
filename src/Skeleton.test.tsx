@@ -19,7 +19,7 @@ it("is a line-high placeholder hidden from assistive tech, passing its ref and p
 
   expect(ref.current).toBe(skeleton);
   expect(skeleton).toHaveAttribute("aria-hidden", "true");
-  expect(skeleton).toHaveClass("pc-skeleton", "bg-pc-fg/10");
+  expect(skeleton).toHaveClass("pc-skeleton", "bg-pc-faint");
   expect(skeleton.className.endsWith("h-24 w-1/2")).toBe(true);
 });
 

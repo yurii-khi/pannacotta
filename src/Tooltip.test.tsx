@@ -165,6 +165,26 @@ it("takes the dark theme from its trigger's surroundings", async () => {
   expect(await screen.findByRole("tooltip")).toHaveClass("dark");
 });
 
+it("takes the nearest mode and theme from its trigger's surroundings", async () => {
+  const user = userEvent.setup();
+  render(
+    <div className="dark" data-pc-theme="sorbet">
+      <div className="light" data-pc-theme="ledger">
+        <Tooltip content="Saves your draft">
+          <button>Save</button>
+        </Tooltip>
+      </div>
+    </div>,
+  );
+
+  await user.tab();
+  const tooltip = await screen.findByRole("tooltip");
+
+  expect(tooltip).toHaveClass("light");
+  expect(tooltip).not.toHaveClass("dark");
+  expect(tooltip).toHaveAttribute("data-pc-theme", "ledger");
+});
+
 it("gives way to a consumer's size, spacing, radius and text classes", async () => {
   const user = userEvent.setup();
   render(

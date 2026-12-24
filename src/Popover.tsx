@@ -48,7 +48,7 @@ function PopoverPanel({
     if (controlledOpen === undefined) setUncontrolledOpen(next);
     onOpenChange?.(next);
   };
-  const { setReference, setFloating, floatingStyles, context, dark, nodeId, portalRoot } =
+  const { setReference, setFloating, floatingStyles, context, surroundings, nodeId, portalRoot } =
     useFloatingPanel(open, setOpen, placement, 8);
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useClick(context),
@@ -71,12 +71,13 @@ function PopoverPanel({
             <div
               {...getFloatingProps()}
               ref={setFloating}
+              data-pc-theme={surroundings?.name}
               aria-label={label}
               aria-labelledby={labelledBy}
               style={floatingStyles}
               className={cx(
                 "z-50 pc-popover pc-glass text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary",
-                dark && "dark",
+                surroundings?.mode,
                 panelClassName,
               )}
             >

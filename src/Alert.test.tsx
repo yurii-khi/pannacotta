@@ -71,7 +71,7 @@ it("marks its tone with a hidden disc in the tone's fill", () => {
   expect(warning).toHaveClass(
     "bg-pc-warning",
     "text-pc-on-warning",
-    "rounded-full",
+    "rounded-pc-pill",
     "forced-colors:border",
   );
   expect(danger).toHaveClass("bg-pc-danger", "text-pc-on-danger");

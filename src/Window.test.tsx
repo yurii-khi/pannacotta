@@ -126,7 +126,7 @@ it("gives a button dot a 24px hit area and the dots a 24px pitch, with a gloss t
   expect(dot).toHaveClass("relative", "after:absolute");
   expect(css).toContain(".pc-window-dots { display: flex; align-items: center; gap: 0.625rem; }");
   expect(css).toMatch(
-    /\.pc-window-dot \{ flex-shrink: 0; width: 0\.875rem; height: 0\.875rem; border-radius: calc\(infinity\* 1px\); background-image: radial-gradient\( circle at calc\(50% \+ var\(--pc-light-x\) \* 30%\) 25%, var\(--pc-rim-on-color\), transparent 60% \); --tw-shadow: [^}]*var\(--pc-rim-on-color\)/,
+    /\.pc-window-dot \{ flex-shrink: 0; width: 0\.875rem; height: 0\.875rem; border-radius: var\(--radius-pc-pill\); background-image: radial-gradient\( circle at calc\(50% \+ var\(--pc-light-x\) \* 30%\) 25%, var\(--pc-rim-on-color\), transparent 60% \); --tw-shadow: [^}]*var\(--pc-rim-on-color\)/,
   );
   expect(css).toContain(
     ".after\\:-inset-\\[5px\\]::after { content: var(--tw-content); inset: calc(5px * -1); }",

@@ -213,3 +213,29 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
 
   expect(await losingOverrides(await screen.findByRole("dialog"))).toEqual([]);
 });
+
+it("opens its panel in the theme and mode around its trigger", async () => {
+  const user = userEvent.setup();
+  render(
+    <div className="dark" data-pc-theme="ledger">
+      <Filters />
+    </div>,
+  );
+
+  await user.click(screen.getByRole("button", { name: "Filter" }));
+  const dialog = await screen.findByRole("dialog", { name: "Filters" });
+
+  expect(dialog).toHaveClass("dark");
+  expect(dialog).toHaveAttribute("data-pc-theme", "ledger");
+});
+
+it("leaves its panel unmarked outside a theme", async () => {
+  const user = userEvent.setup();
+  render(<Filters />);
+
+  await user.click(screen.getByRole("button", { name: "Filter" }));
+  const dialog = await screen.findByRole("dialog", { name: "Filters" });
+
+  expect(dialog).not.toHaveClass("dark", "light");
+  expect(dialog).not.toHaveAttribute("data-pc-theme");
+});

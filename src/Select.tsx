@@ -36,7 +36,7 @@ export function Select({
             data-part="input"
             {...control}
             className={cx(
-              "appearance-none pc-select border bg-pc-inset text-pc-fg scheme-light shadow-pc-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed dark:scheme-dark",
+              "appearance-none pc-select border bg-pc-inset text-pc-fg pc-scheme shadow-pc-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed",
               invalid ? "border-pc-danger forced-colors:border-s-4" : "border-pc-fg-muted",
               className,
             )}

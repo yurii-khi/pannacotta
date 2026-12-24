@@ -90,7 +90,7 @@ it("is small with label-sized initials by default, giving way to a consumer's si
 
   expect(document.querySelector("span")).toHaveClass("pc-avatar");
   expect(await rules(["pc-avatar", "size-6", "text-pc-title"])).toMatch(
-    /\.pc-avatar \{ width: 2rem; height: 2rem; border-radius: calc\(infinity ?\* 1px\); font-size: var\(--text-pc-label\);.*\}.*\.size-6 \{.*\.text-pc-title \{/,
+    /\.pc-avatar \{ width: 2rem; height: 2rem; border-radius: var\(--radius-pc-pill\); font-size: var\(--text-pc-label\);.*\}.*\.size-6 \{.*\.text-pc-title \{/,
   );
 });
 

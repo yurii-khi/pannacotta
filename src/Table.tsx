@@ -66,7 +66,7 @@ export function TableRow({ selected, className, ...props }: TableRowProps) {
       className={cx(
         "bg-(--pc-row-fill) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary",
         selected
-          ? "bg-pc-raised text-pc-fg shadow-pc-raised forced-color-adjust-none [--pc-row-fill:var(--color-pc-raised)] forced-colors:bg-transparent forced-colors:text-[HighlightText] forced-colors:shadow-[inset_0_0_0_9999px_Highlight] forced-colors:focus-visible:outline-[HighlightText] forced-colors:[&_:focus-visible]:outline-[HighlightText] forced-colors:[&_:is(a,button)]:bg-[ButtonFace]! forced-colors:[&_a]:text-[LinkText]! forced-colors:[&_button]:text-[ButtonText]! forced-colors:[&>.sticky]:[background:linear-gradient(Highlight,Highlight)_Canvas]"
+          ? "bg-pc-picked text-pc-fg shadow-pc-raised forced-color-adjust-none [--pc-row-fill:var(--pc-picked,var(--color-pc-raised))] forced-colors:bg-transparent forced-colors:text-[HighlightText] forced-colors:shadow-[inset_0_0_0_9999px_Highlight] forced-colors:focus-visible:outline-[HighlightText] forced-colors:[&_:focus-visible]:outline-[HighlightText] forced-colors:[&_:is(a,button)]:bg-[ButtonFace]! forced-colors:[&_a]:text-[LinkText]! forced-colors:[&_button]:text-[ButtonText]! forced-colors:[&>.sticky]:[background:linear-gradient(Highlight,Highlight)_Canvas]"
           : "forced-colors:focus-visible:outline-[CanvasText] [tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]",
         className,
       )}
@@ -80,13 +80,13 @@ const aligns: Record<TableAlign, string> = {
   end: "text-end tabular-nums",
 };
 
-const stickyEnd = "sticky end-0 border-s border-pc-fg/10";
+const stickyEnd = "sticky end-0 border-s border-pc-divider";
 
 type CellOptions = { align?: TableAlign | undefined; sticky?: "end" | undefined };
 
 function cellLook({ align = "start", sticky }: CellOptions) {
   return cx(
-    "pc-table-cell border-t border-pc-fg/10 [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
+    "pc-table-cell border-t border-pc-divider [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
     aligns[align],
     sticky && `${stickyEnd} bg-(--pc-row-fill,var(--color-pc-surface))`,
   );
@@ -99,7 +99,7 @@ export function TableHead({ align = "start", sticky, className, ...props }: Tabl
     props.scope === "row"
       ? cx(cellLook({ align, sticky }), "font-medium")
       : cx(
-          "sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface pc-table-head font-medium text-pc-fg-muted [&>label]:align-top",
+          "sticky top-0 z-10 border-b border-pc-divider bg-pc-surface pc-table-head font-medium text-pc-fg-muted [&>label]:align-top",
           aligns[align],
           sticky && stickyEnd,
         );
@@ -161,7 +161,7 @@ export function TableSelectionBar({ className, ...props }: ComponentPropsWithRef
       {...props}
       role="status"
       className={cx(
-        "pc-table-selection-bar flex-wrap items-center text-pc-fg not-empty:border not-empty:border-pc-fg/10 not-empty:bg-pc-inset not-empty:shadow-pc-well",
+        "pc-table-selection-bar flex-wrap items-center text-pc-fg not-empty:border not-empty:border-pc-divider not-empty:bg-pc-inset not-empty:shadow-pc-well",
         className,
       )}
     />

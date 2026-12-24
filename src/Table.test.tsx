@@ -235,9 +235,9 @@ it("divides rows with a hairline, none above the first body row", async () => {
 
   expect(screen.getByRole("columnheader", { name: "Client" })).toHaveClass(
     "border-b",
-    "border-pc-fg/10",
+    "border-pc-divider",
   );
-  expect(cell).toHaveClass("border-t", "border-pc-fg/10");
+  expect(cell).toHaveClass("border-t", "border-pc-divider");
   expect(await rules(cell.className.split(" "))).toContain(
     "tbody > tr:first-child > .\\[tbody\\>tr\\:first-child\\>\\&\\]\\:border-t-0 { border-top-style: var(--tw-border-style); border-top-width: 0px; }",
   );
@@ -250,11 +250,11 @@ it("marks a selected row with the selected look, and lights only unselected body
   const header = row("Client");
 
   expect(selected).toHaveAttribute("aria-selected", "true");
-  expect(selected).toHaveClass("bg-pc-raised", "shadow-pc-raised", "forced-color-adjust-none");
+  expect(selected).toHaveClass("bg-pc-picked", "shadow-pc-raised", "forced-color-adjust-none");
   expect(selected).not.toHaveClass("[tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]");
   expect(other).toHaveAttribute("aria-selected", "false");
   expect(other).toHaveClass("[tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]");
-  expect(other).not.toHaveClass("bg-pc-raised");
+  expect(other).not.toHaveClass("bg-pc-picked");
   expect(header).not.toHaveAttribute("aria-selected");
 
   const css = await rules([...selected.className.split(" "), ...other.className.split(" ")]);
@@ -331,7 +331,10 @@ it("pins a trailing column to the inline end on a surface that follows the row's
   );
   expect(screen.getByRole("cell", { name: "Open later" })).not.toHaveClass("sticky");
   expect(screen.getByRole("cell", { name: "#3100" })).not.toHaveClass("sticky");
-  expect(selected).toHaveClass("bg-(--pc-row-fill)", "[--pc-row-fill:var(--color-pc-raised)]");
+  expect(selected).toHaveClass(
+    "bg-(--pc-row-fill)",
+    "[--pc-row-fill:var(--pc-picked,var(--color-pc-raised))]",
+  );
   expect(row("#3101")).toHaveClass("bg-(--pc-row-fill)");
   expect(css).toContain("background-color: var(--pc-row-fill,var(--color-pc-surface));");
   expect(css).toContain(".bg-\\(--pc-row-fill\\) { background-color: var(--pc-row-fill); }");
@@ -459,7 +462,7 @@ it("announces the selection in a status bar that collapses while empty", async (
     "pc-table-selection-bar",
     "not-empty:bg-pc-inset",
     "not-empty:border",
-    "not-empty:border-pc-fg/10",
+    "not-empty:border-pc-divider",
     "not-empty:shadow-pc-well",
   );
   expect(
@@ -610,7 +613,7 @@ it("draws skeleton rows hidden from assistive tech, pulsing only when motion is 
     expect(tr.children).toHaveLength(2);
   }
   const block = rows[0]?.querySelector("td > span") as HTMLElement;
-  expect(block).toHaveClass("motion-safe:animate-pulse", "bg-pc-fg/10");
+  expect(block).toHaveClass("motion-safe:animate-pulse", "bg-pc-faint");
   expect(await rules(block.className.split(" "))).toMatch(
     /@media \(forced-colors: active\) \{ \.forced-colors\\:bg-\\\[GrayText\\\] \{ background-color: GrayText; \}/,
   );

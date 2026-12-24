@@ -84,7 +84,7 @@ export function NavSection({ label, children, className, ...props }: NavSectionP
       aria-labelledby={labelId}
       className={cx("pc-nav-section", className)}
     >
-      <div id={labelId} className="px-3 text-pc-label font-medium text-pc-fg-muted uppercase">
+      <div id={labelId} className="px-3 text-pc-label font-medium pc-overline text-pc-fg-muted">
         {label}
       </div>
       <ul className="grid gap-0.5">{children}</ul>

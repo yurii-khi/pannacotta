@@ -59,14 +59,14 @@ it("marks the selected item as current, from the prop alone, and keys the raised
   expect(drafts).not.toHaveAttribute("aria-current");
   expect(drafts.className).toBe(inbox.className);
   expect(inbox).toHaveClass(
-    "aria-[current=page]:bg-pc-raised",
+    "aria-[current=page]:bg-pc-picked",
     "aria-[current=page]:text-pc-fg",
     "aria-[current=page]:shadow-pc-raised",
     "text-pc-fg-muted",
     "not-aria-[current=page]:not-disabled:hover:text-pc-fg",
   );
   expect(rules).toContain(
-    '.aria-\\[current\\=page\\]\\:bg-pc-raised[aria-current="page"] { background-color: var(--color-pc-raised); }',
+    '.aria-\\[current\\=page\\]\\:bg-pc-picked[aria-current="page"] { background-color: var(--pc-picked, var(--color-pc-raised)); }',
   );
   expect(rules).toContain(
     '.not-aria-\\[current\\=page\\]\\:not-disabled\\:hover\\:bg-pc-inset:not([aria-current="page"]):not(:disabled):hover { background-color: var(--color-pc-inset); }',

@@ -17,7 +17,7 @@ it("is a named group, passing its ref and props to it", () => {
   expect(group).toHaveAttribute("data-track", "view");
   expect(group).toHaveClass(
     "pc-segmented",
-    "bg-pc-fg/10",
+    "bg-pc-faint",
     "shadow-pc-well",
     "forced-colors:border",
   );
@@ -51,14 +51,14 @@ it("makes button segments pressed or not, passing their ref and props to the but
   expect(list.className.endsWith("px-6")).toBe(true);
   expect(list).toHaveClass(
     "pc-button",
-    "bg-pc-raised",
+    "bg-pc-picked",
     "shadow-pc-raised",
     "forced-colors:bg-[Highlight]",
   );
   expect(grid).toHaveClass("text-pc-fg-muted");
-  expect(grid).not.toHaveClass("bg-pc-raised");
+  expect(grid).not.toHaveClass("bg-pc-picked");
   expect(screen.getByRole("button", { name: "Map" })).toHaveClass(
-    "bg-pc-raised",
+    "bg-pc-picked",
     "disabled:cursor-not-allowed",
     "disabled:opacity-50",
   );
@@ -95,7 +95,7 @@ it("marks the current link segment, through an anchor or the consumer's own link
   expect(year).toHaveAttribute("data-router");
   expect(year).toHaveClass(
     "pc-button",
-    "aria-[current=page]:bg-pc-raised",
+    "aria-[current=page]:bg-pc-picked",
     "aria-[current=page]:shadow-pc-raised",
   );
   expect(month).toHaveClass("forced-colors:aria-[current=page]:bg-[Highlight]");

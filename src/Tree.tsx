@@ -243,7 +243,7 @@ export function TreeItem({
       <div
         data-part="row"
         className={cx(
-          "flex items-center gap-2 rounded-pc-md px-2 py-1 text-pc-body transition-colors motion-reduce:transition-none",
+          "flex items-center gap-2 rounded-pc-md pc-tree-row text-pc-body transition-colors motion-reduce:transition-none",
           selected ? selectedMark : "text-pc-fg-muted hover:bg-pc-inset hover:text-pc-fg",
         )}
       >
@@ -282,7 +282,7 @@ export function TreeItem({
           <ul
             role="group"
             hidden={!open}
-            className="grid gap-0.5 border-s border-pc-fg/10 ps-1 pt-0.5"
+            className="grid gap-0.5 border-s border-pc-divider ps-1 pt-0.5"
           >
             {children}
           </ul>
