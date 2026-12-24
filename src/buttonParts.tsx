@@ -17,9 +17,9 @@ export const buttonVariants: Record<ButtonVariant, string> = {
 };
 
 export const buttonSizes: Record<ButtonSize, string> = {
-  sm: "text-pc-label",
-  md: "text-pc-body",
-  lg: "text-[1rem]/[1.5rem]",
+  sm: "pc-button-sm",
+  md: "pc-button-md",
+  lg: "pc-button-lg",
 };
 
 export const selectedMark =

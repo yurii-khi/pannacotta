@@ -342,3 +342,19 @@
   display: inline-flex;
   padding-inline: calc(var(--spacing) * 2);
 }
+
+@utility pc-button-sm {
+  display: inline-flex;
+  @apply text-pc-label;
+}
+
+@utility pc-button-md {
+  display: inline-flex;
+  @apply text-pc-body;
+}
+
+@utility pc-button-lg {
+  display: inline-flex;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}

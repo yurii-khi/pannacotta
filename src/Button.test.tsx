@@ -2,6 +2,7 @@ import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Button } from "./Button";
+import { losingOverrides } from "../test/overrides";
 
 const Icon = () => <svg data-testid="icon" />;
 
@@ -137,4 +138,18 @@ it("keeps a consumer's aria-busy when not loading", () => {
   render(<Button aria-busy>Sync</Button>);
 
   expect(screen.getByRole("button")).toHaveAttribute("aria-busy", "true");
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    (["sm", "md", "lg"] as const).map((size) => (
+      <Button key={size} size={size}>
+        {size}
+      </Button>
+    )),
+  );
+
+  expect(await losingOverrides(screen.getByRole("button", { name: "sm" }))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("button", { name: "md" }))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("button", { name: "lg" }))).toEqual([]);
 });
