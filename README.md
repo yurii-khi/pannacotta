@@ -328,9 +328,9 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   everything inside them.
 
 Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
-dark theme from their trigger's `.dark` ancestor. Their `ref` and other props go to the trigger: handlers, refs and
-`aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value wins. The two
-nest either way; `panelClassName` styles the floating panel.
+dark theme from their trigger's `.dark` ancestor and the reading direction from its nearest `dir`. Their `ref` and
+other props go to the trigger: handlers, refs and `aria-describedby` compose with the trigger's own, and for other
+attributes the trigger's own value wins. The two nest either way; `panelClassName` styles the floating panel.
 
 Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, Toolbar surfaces, the IconRail's pill,
 tone discs, window dots and glass panels keep a one-pixel edge in the system colours, glass turns opaque, and a selected
