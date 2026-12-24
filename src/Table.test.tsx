@@ -680,3 +680,31 @@ it("lays a row header out as its row's first cell, on the row's own colour", () 
     "bg-(--pc-row-fill,var(--color-pc-surface))",
   );
 });
+
+it("lines a number column up on its last digit in either reading direction", () => {
+  render(
+    <table>
+      <thead>
+        <tr>
+          <TableHead align="number" aria-sort="descending">
+            <TableSortButton>Total</TableSortButton>
+          </TableHead>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <TableCell align="number">96.00</TableCell>
+        </tr>
+      </tbody>
+    </table>,
+  );
+
+  for (const cell of [screen.getByRole("columnheader"), screen.getByRole("cell")]) {
+    expect(cell).toHaveClass("text-right", "tabular-nums");
+    expect(cell).not.toHaveAttribute("align");
+  }
+  expect(screen.getByRole("button", { name: "Total" })).toHaveClass(
+    "[.text-right>&]:flex-row-reverse",
+    "[.text-right>&]:[direction:ltr]",
+  );
+});

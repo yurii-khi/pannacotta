@@ -217,15 +217,16 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   `role="grid"` on the Table, so in a plain table let a Checkbox in the row say it; a row with `tabIndex` shows a
   focus ring inside its edge. **TableHead** is a sticky column header (`scope="col"`), or with `scope="row"` a row
   header that looks like a cell and follows its row's colour, and **TableCell** a cell; both take `align` (`start`,
-  `center`, or `end`, which also sets tabular figures for numbers). `sticky="end"` on a column's TableHead and
-  TableCells pins it to the inline end (the right, or the left in right-to-left text), on a surface that follows the
-  row's hover, stripe and selection, so a trailing actions column stays in view while the rest scrolls under it; the
-  pinned cell covers the stretch of a focused row's ring that runs under it. While the pane scrolls and holds nothing
-  else to focus, the table is a tab stop, so the arrow keys can scroll it. The parts carry no data logic, so they
-  render plain arrays and the output of a headless table library alike.
-- **TableSortButton**: the button inside a sortable column's TableHead. Set `aria-sort` (`ascending` or
-  `descending`) on the TableHead and the button shows the matching arrow, before the label when the column is
-  end-aligned; it handles no state, so two-state or three-state sorting is your `onClick`. The column keeps its label
+  `center`, `end`, or `number`, which lines figures up on their last digit, on the right in right-to-left text too).
+  `sticky="end"` on a column's TableHead and TableCells pins it to the inline end (the right, or the left in
+  right-to-left text), on a surface that follows the row's hover, stripe and selection, so a trailing actions column
+  stays in view while the rest scrolls under it; the pinned cell covers the stretch of a focused row's ring that runs
+  under it. While the pane scrolls and holds nothing else to focus, the table is a tab stop, so the arrow keys can
+  scroll it. The parts carry no data logic, so they render plain arrays and the output of a headless table library
+  alike.
+- **TableSortButton**: the button inside a sortable column's TableHead. Set `aria-sort` (`ascending` or `descending`)
+  on the TableHead and the button shows the matching arrow, before the label when the column is aligned to its end or
+  as numbers; it handles no state, so two-state or three-state sorting is your `onClick`. The column keeps its label
   as its name; put a hint for the next step, such as "Sort ascending", in `aria-description`.
 - **Selection column**: a Checkbox in a TableHead and one in each row's first TableCell, each with its own
   `aria-label`; the header one takes `indeterminate` while only some rows are checked. Pass `selected` to the rows it

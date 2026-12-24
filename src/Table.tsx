@@ -4,7 +4,7 @@ import { useScroller } from "./scroller";
 import { Skeleton } from "./Skeleton";
 
 export type TableDensity = "comfortable" | "compact";
-export type TableAlign = "start" | "center" | "end";
+export type TableAlign = "start" | "center" | "end" | "number";
 
 export type TableProps = ComponentPropsWithRef<"table"> & {
   density?: TableDensity | undefined;
@@ -78,6 +78,7 @@ const aligns: Record<TableAlign, string> = {
   start: "text-start",
   center: "text-center",
   end: "text-end tabular-nums",
+  number: "text-right tabular-nums",
 };
 
 const stickyEnd = "sticky end-0 border-s border-pc-fg/10";
@@ -136,7 +137,7 @@ export function TableSortButton({
       type="button"
       {...props}
       className={cx(
-        "pc-table-sort items-center align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse",
+        "pc-table-sort items-center align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse [.text-right>&]:flex-row-reverse [.text-right>&]:[direction:ltr]",
         className,
       )}
     >
