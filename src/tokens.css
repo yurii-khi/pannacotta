@@ -307,6 +307,7 @@
 }
 
 @utility pc-toolbar {
+  display: flex;
   width: fit-content;
   padding: 0.25rem;
   border-radius: calc(infinity* 1px);
@@ -510,4 +511,9 @@
   &:where(:not(:empty)) {
     padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
   }
+}
+
+@utility pc-toolbar-items {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
 }

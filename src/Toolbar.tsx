@@ -88,7 +88,7 @@ export function Toolbar({
         list[next]?.focus();
       }}
       className={cx(
-        "flex gap-1",
+        "pc-toolbar-items",
         orientation === "vertical" ? "flex-col items-stretch" : "items-center",
         surface && "pc-toolbar",
         className,

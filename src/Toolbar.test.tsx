@@ -9,6 +9,7 @@ import { Popover } from "./Popover";
 import { TextField } from "./TextField";
 import { Toolbar } from "./Toolbar";
 import { Tooltip } from "./Tooltip";
+import { losingOverrides } from "../test/overrides";
 
 function Formatting(props: { orientation?: "horizontal" | "vertical" }) {
   return (
@@ -378,9 +379,21 @@ it("wraps items in a raised pill tray when surface is set, yielding to a consume
   const css = build(["pc-toolbar", "w-full", "p-2", "rounded-pc-lg"]).replace(/\s+/g, " ");
 
   expect(css).toMatch(
-    /\.pc-toolbar \{ width: fit-content; padding: 0\.25rem; border-radius: calc\(infinity\* 1px\); background-color: var\(--color-pc-surface\);.*@media \(forced-colors: active\) \{ border: 1px solid CanvasText; \}/,
+    /\.pc-toolbar \{ display: flex; width: fit-content; padding: 0\.25rem; border-radius: calc\(infinity\* 1px\); background-color: var\(--color-pc-surface\);.*@media \(forced-colors: active\) \{ border: 1px solid CanvasText; \}/,
   );
   expect(css).toMatch(/\.pc-toolbar \{.*\.w-full \{/);
   expect(css).toMatch(/\.pc-toolbar \{.*\.rounded-pc-lg \{/);
   expect(css).toMatch(/\.pc-toolbar \{.*\.p-2 \{/);
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <>
+      <Toolbar aria-label="Plain" />
+      <Toolbar surface aria-label="Raised" />
+    </>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("toolbar", { name: "Plain" }))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("toolbar", { name: "Raised" }))).toEqual([]);
 });
