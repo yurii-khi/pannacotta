@@ -353,3 +353,27 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("tree"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("treeitem"))).toEqual([]);
 });
+
+it("opens and closes towards the reading direction", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tree aria-label="Files">
+      <TreeItem value="docs" label="Documents" style={{ direction: "rtl" }}>
+        <TreeItem value="q1" label="Summary" style={{ direction: "rtl" }} />
+      </TreeItem>
+    </Tree>,
+  );
+  const docs = screen.getByRole("treeitem", { name: "Documents" });
+
+  await user.tab();
+  await user.keyboard("{ArrowRight}");
+  expect(docs).toHaveAttribute("aria-expanded", "false");
+  await user.keyboard("{ArrowLeft}");
+  expect(docs).toHaveAttribute("aria-expanded", "true");
+  expect(docs.querySelector('[data-part="toggle"]')).toHaveClass("rotate-90", "rtl:-rotate-90");
+  expect(docs.querySelector('[data-part="toggle"] svg')).toHaveClass("rtl:-scale-x-100");
+  await user.keyboard("{ArrowLeft}");
+  expect(screen.getByRole("treeitem", { name: "Summary" })).toHaveFocus();
+  await user.keyboard("{ArrowRight}{ArrowRight}");
+  expect(docs).toHaveAttribute("aria-expanded", "false");
+});

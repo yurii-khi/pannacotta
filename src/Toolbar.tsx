@@ -2,6 +2,7 @@ import { useMergeRefs } from "@floating-ui/react";
 import { useLayoutEffect, useRef } from "react";
 import type { ComponentPropsWithRef } from "react";
 import { cx } from "./cx";
+import { isRtl } from "./direction";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 
@@ -18,6 +19,7 @@ const focusable = `:is(button, a[href], input, select, textarea, [tabindex]):not
 
 const keys = {
   horizontal: { previous: "ArrowLeft", next: "ArrowRight" },
+  rtl: { previous: "ArrowRight", next: "ArrowLeft" },
   vertical: { previous: "ArrowUp", next: "ArrowDown" },
 };
 
@@ -77,9 +79,11 @@ export function Toolbar({
         const list = items();
         const index = list.indexOf(event.target as HTMLElement);
         if (index < 0) return;
+        const flipped = orientation === "horizontal" && isRtl(event.currentTarget);
+        const arrows = keys[flipped ? "rtl" : orientation];
         const next = {
-          [keys[orientation].previous]: (index - 1 + list.length) % list.length,
-          [keys[orientation].next]: (index + 1) % list.length,
+          [arrows.previous]: (index - 1 + list.length) % list.length,
+          [arrows.next]: (index + 1) % list.length,
           Home: 0,
           End: list.length - 1,
         }[event.key];

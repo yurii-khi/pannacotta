@@ -397,3 +397,25 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("toolbar", { name: "Plain" }))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("toolbar", { name: "Raised" }))).toEqual([]);
 });
+
+it("follows the reading direction with its arrow keys when horizontal", async () => {
+  const user = userEvent.setup();
+  const view = (orientation: "horizontal" | "vertical") => (
+    <Toolbar aria-label="Table" orientation={orientation} style={{ direction: "rtl" }}>
+      <Button>First</Button>
+      <Button>Second</Button>
+      <Button>Third</Button>
+    </Toolbar>
+  );
+  const { rerender } = render(view("horizontal"));
+
+  await user.tab();
+  await user.keyboard("{ArrowLeft}");
+  expect(screen.getByRole("button", { name: "Second" })).toHaveFocus();
+  await user.keyboard("{ArrowRight}{ArrowRight}");
+  expect(screen.getByRole("button", { name: "Third" })).toHaveFocus();
+
+  rerender(view("vertical"));
+  await user.keyboard("{ArrowUp}");
+  expect(screen.getByRole("button", { name: "Second" })).toHaveFocus();
+});

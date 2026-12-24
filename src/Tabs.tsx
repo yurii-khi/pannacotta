@@ -3,6 +3,7 @@ import { createContext, use, useId, useLayoutEffect, useRef, useState } from "re
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import type { RenderLinkTarget } from "./buttonParts";
 import { cx } from "./cx";
+import { isRtl } from "./direction";
 
 type Activation = "automatic" | "manual";
 
@@ -159,9 +160,12 @@ export function Tab({
         const enabled = enabledTabs(event.currentTarget.closest('[role="tablist"]'));
         const index = enabled.indexOf(event.currentTarget);
         if (index < 0) return;
+        const [previousKey, nextKey] = isRtl(event.currentTarget)
+          ? ["ArrowRight", "ArrowLeft"]
+          : ["ArrowLeft", "ArrowRight"];
         const next = {
-          ArrowLeft: (index - 1 + enabled.length) % enabled.length,
-          ArrowRight: (index + 1) % enabled.length,
+          [previousKey]: (index - 1 + enabled.length) % enabled.length,
+          [nextKey]: (index + 1) % enabled.length,
           Home: 0,
           End: enabled.length - 1,
         }[event.key];

@@ -559,3 +559,22 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("tab"))).toEqual([]);
   expect(await losingOverrides(screen.getByRole("link"))).toEqual([]);
 });
+
+it("follows the reading direction with its arrow keys", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tabs defaultValue="a">
+      <TabList aria-label="Account" style={{ direction: "rtl" }}>
+        <Tab value="a">First</Tab>
+        <Tab value="b">Second</Tab>
+        <Tab value="c">Third</Tab>
+      </TabList>
+    </Tabs>,
+  );
+
+  await user.tab();
+  await user.keyboard("{ArrowLeft}");
+  expect(screen.getByRole("tab", { name: "Second" })).toHaveFocus();
+  await user.keyboard("{ArrowRight}{ArrowRight}");
+  expect(screen.getByRole("tab", { name: "Third" })).toHaveFocus();
+});
