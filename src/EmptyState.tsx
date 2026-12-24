@@ -11,10 +11,7 @@ export function EmptyState({ icon, action, className, children, ...props }: Empt
   return (
     <div
       {...props}
-      className={cx(
-        "grid justify-items-center gap-3 px-3 py-8 text-center text-pc-body text-pc-fg-muted",
-        className,
-      )}
+      className={cx("pc-empty-state justify-items-center text-center text-pc-fg-muted", className)}
     >
       {hasContent(icon) && (
         <span aria-hidden="true" className="flex size-8 [&>svg]:size-full">

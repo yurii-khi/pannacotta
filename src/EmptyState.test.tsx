@@ -2,6 +2,7 @@ import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
+import { losingOverrides } from "../test/overrides";
 
 it("centres a quiet line and passes its ref and props on", () => {
   const ref = createRef<HTMLDivElement>();
@@ -51,4 +52,10 @@ it("leaves out the icon and action slots when they are empty", () => {
   );
 
   expect(screen.getByText("Nothing yet.").parentElement?.children).toHaveLength(1);
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(<EmptyState role="status">No ads yet.</EmptyState>);
+
+  expect(await losingOverrides(screen.getByRole("status"))).toEqual([]);
 });

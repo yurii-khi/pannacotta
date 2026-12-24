@@ -389,3 +389,10 @@
   gap: calc(var(--spacing) * 1);
   @apply text-pc-body;
 }
+
+@utility pc-empty-state {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 3);
+  @apply text-pc-body;
+}
