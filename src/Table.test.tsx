@@ -28,8 +28,7 @@ async function rules(classes: string[]) {
   return build(classes).replace(/\s+/g, " ");
 }
 
-const selectedFill =
-  "[--pc-row-fill:var(--pc-picked,color-mix(in_oklab,var(--color-pc-primary)_12%,var(--color-pc-surface)))]";
+const selectedFill = "pc-table-row-selected";
 
 function Invoices({ selected }: { selected?: string }) {
   return (
@@ -238,9 +237,9 @@ it("divides rows with a hairline, none above the first body row", async () => {
 
   expect(screen.getByRole("columnheader", { name: "Client" })).toHaveClass(
     "border-b",
-    "border-pc-divider",
+    "border-pc-fg-tint-line",
   );
-  expect(cell).toHaveClass("border-t", "border-pc-divider");
+  expect(cell).toHaveClass("border-t", "border-pc-fg-tint-line");
   expect(await rules(cell.className.split(" "))).toContain(
     "tbody > tr:first-child > .\\[tbody\\>tr\\:first-child\\>\\&\\]\\:border-t-0 { border-top-style: var(--tw-border-style); border-top-width: 0px; }",
   );
@@ -258,7 +257,7 @@ it("marks a selected row with the selected look, and lights only unselected body
   expect(selected).not.toHaveClass("[tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]");
   expect(other).toHaveAttribute("aria-selected", "false");
   expect(other).toHaveClass("[tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]");
-  expect(other).not.toHaveClass("bg-pc-picked");
+  expect(other).not.toHaveClass("bg-pc-raised-picked");
   expect(header).not.toHaveAttribute("aria-selected");
 
   const css = await rules([...selected.className.split(" "), ...other.className.split(" ")]);
@@ -461,7 +460,7 @@ it("announces the selection, without its actions, from a bar that collapses whil
     "pc-table-selection-bar",
     "has-[>:not(:empty)]:bg-pc-inset",
     "has-[>:not(:empty)]:border",
-    "has-[>:not(:empty)]:border-pc-divider",
+    "has-[>:not(:empty)]:border-pc-fg-tint-line",
     "has-[>:not(:empty)]:shadow-pc-well",
   );
   expect(bar.matches(":has(>:not(:empty))")).toBe(false);
@@ -605,7 +604,7 @@ it("draws skeleton rows hidden from assistive tech, pulsing only when motion is 
     expect(tr.children).toHaveLength(2);
   }
   const block = rows[0]?.querySelector("td > span") as HTMLElement;
-  expect(block).toHaveClass("motion-safe:animate-pulse", "bg-pc-faint");
+  expect(block).toHaveClass("motion-safe:animate-pulse", "bg-pc-fg-tint");
   expect(await rules(block.className.split(" "))).toMatch(
     /@media \(forced-colors: active\) \{ \.forced-colors\\:bg-\\\[GrayText\\\] \{ background-color: GrayText; \}/,
   );

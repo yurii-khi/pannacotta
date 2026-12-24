@@ -94,7 +94,7 @@ export function StatCard({
         </Badge>
       )}
       {hasContent(footer) && (
-        <div className="col-span-full border-t border-pc-divider pt-3 text-pc-body text-pc-fg-muted">
+        <div className="col-span-full border-t border-pc-fg-tint-line pt-3 text-pc-body text-pc-fg-muted">
           {footer}
         </div>
       )}

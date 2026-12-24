@@ -372,9 +372,9 @@ exception is `dark:`, which then follows the `.dark` class.
 - **Neutral scale** `warm-50` … `warm-950`: one warm grey that carries the interface.
 - **Surfaces** `pc-canvas`, `pc-surface`, `pc-inset`, `pc-raised`, and `pc-glass` (translucent).
 - **Scrim** `pc-scrim`, the translucent backdrop of Dialog and Drawer, the same in both themes.
-- **Lines** `pc-line`, and `pc-divider` for the hairlines inside a component.
-- **States** `pc-picked`, the fill of a selected item (`pc-raised` unless a theme sets it), and `pc-faint`, the tint of
-  tracks and skeletons.
+- **Lines** `pc-line`, and `pc-fg-tint-line` for the hairlines inside a component.
+- **States** `pc-raised-picked`, the fill of a selected item (`pc-raised` unless a theme sets it), and `pc-fg-tint`, the
+  tint of tracks and skeletons. These two and `pc-fg-tint-line` are for classes only, not for `var()`.
 - **Text** `pc-fg` and `pc-fg-muted`, at WCAG AA contrast on every surface and on glass over any of them or over a
   signal colour.
 - **Signals** `pc-primary`, `pc-success`, `pc-warning`, `pc-danger`, `pc-info`, each with a `pc-on-*` text colour.
@@ -430,7 +430,8 @@ To write your own, copy `themes/default.css`, rename its `data-pc-theme` and cha
 - `--pc-rail-page: initial` with an empty `--pc-rail-dark` lets the IconRail follow the page; the other way round it
   stays dark. `--pc-rail-tray` is the padding of its tray.
 
-What a theme leaves out keeps the default, or the outer theme's value when it sits inside one. Check its contrast: text
+What a theme leaves out keeps the default, or the outer theme's value when it sits inside one; popovers and tooltips take
+only the nearest theme with them, so make one for use inside another part a full copy. Check its contrast: text
 needs 4.5:1 on every surface and on glass over any of them. To change one value of a shipped theme, set it under the same
 selector in your own CSS, after the import:
 

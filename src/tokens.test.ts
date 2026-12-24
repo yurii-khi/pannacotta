@@ -57,6 +57,48 @@ describe("shadows", () => {
   });
 });
 
+describe("a theme's values", () => {
+  const flat = css.replace(/\s+/g, " ");
+
+  it("reach a component only through variables that no component sets for itself", () => {
+    const shadows = [...css.matchAll(/--shadow-pc-[\w-]+:([^;]+);/g)].map(([, value]) => value);
+    const used = new Set(shadows.join().match(/--pc-[\w-]+/g));
+    const own = flat.slice(flat.indexOf("@utility")).match(/--pc-[\w-]+(?=:)/g);
+
+    expect(used).toContain("--pc-edge");
+    expect(own?.filter((name) => used.has(name))).toEqual([]);
+  });
+
+  it("follow the mode on a part of the page, inside a theme or not", () => {
+    for (const rule of [
+      ":root, .light { --pc-when-light: initial; --pc-when-dark: ; --pc-scheme: light; }",
+      ".dark { --pc-when-light: ; --pc-when-dark: initial; --pc-scheme: dark;",
+      "[data-pc-theme], :where([data-pc-theme]) .dark, :where(.dark, [data-pc-theme]) .light { --color-pc-canvas:",
+      "[data-pc-theme] { --pc-card-radius: var(--radius-pc-xl); font-family: var(--pc-font); }",
+      ":root[data-pc-theme] { font-family: var(--pc-font, var(--default-font-family,",
+    ])
+      expect(flat).toContain(rule);
+  });
+
+  it("shape glass, overlines and the rail", async () => {
+    const { build } = await compile(`${css}\n@tailwind utilities;`);
+    const output = build(["shadow-pc-glass", "pc-overline", "pc-icon-rail-scheme"]);
+
+    expect(output).toContain("calc(var(--pc-depth) * 40px)");
+    expect(output).toContain("text-transform: var(--pc-overline-case);");
+    expect(output).toContain("--pc-when-light: var(--pc-rail-page, var(--pc-page-when-light));");
+  });
+});
+
+it("lets an app's own row fill win on a selected row", async () => {
+  const { build } = await compile(`${css}\n@tailwind utilities;`);
+  const output = build(["[--pc-row-fill:red]", "pc-table-row-selected"]);
+
+  expect(output.indexOf("--pc-row-fill: red")).toBeGreaterThan(
+    output.indexOf(".pc-table-row-selected"),
+  );
+});
+
 describe("spacing that depends on content", () => {
   it("wraps a segmented control only in a narrow container, and collapses an empty table state", async () => {
     const { build } = await compile(`${css}
@@ -100,12 +142,12 @@ describe("button geometry", () => {
     const radius = "min(var(--pc-r), var(--pc-pill))";
 
     for (const block of [
-      "--pc-pill: calc(var(--pc-py) + 0.5lh); --pc-r: var(--pc-pill);",
+      "--pc-py: calc(0.5em * var(--pc-density)); --pc-px: 1em; --pc-pill: calc(var(--pc-py) + 0.5lh); --pc-r: var(--pc-control-radius, var(--pc-pill));",
       "gap: max(var(--pc-py), var(--pc-px) - (1lh - 1cap) / 2); padding: var(--pc-py) var(--pc-px); border-radius: var(--pc-r);",
       "@supports not (width: 1cap) { gap: max(var(--pc-py), var(--pc-px) - (1lh - 0.7em) / 2); }",
-      '& > [data-part="icon"] { --pc-edge: calc(var(--pc-py) - var(--pc-px)); display: inline-flex; flex-shrink: 0; width: 1lh; height: 1lh; }',
-      `& > [data-part="label"] { --pc-edge: calc( ${radius} * ${radius} * (1 - pi / 4) / var(--pc-pill) ); }`,
-      `@supports not (width: calc(1px * 1px / 1px)) { & > [data-part="label"] { --pc-edge: calc((1 - pi / 4) * ${radius}); } }`,
+      '& > [data-part="icon"] { --pc-end: calc(var(--pc-py) - var(--pc-px)); display: inline-flex; flex-shrink: 0; width: 1lh; height: 1lh; }',
+      `& > [data-part="label"] { --pc-end: calc( ${radius} * ${radius} * (1 - pi / 4) / var(--pc-pill) ); }`,
+      `@supports not (width: calc(1px * 1px / 1px)) { & > [data-part="label"] { --pc-end: calc((1 - pi / 4) * ${radius}); } }`,
     ]) {
       expect(output).toContain(block);
     }

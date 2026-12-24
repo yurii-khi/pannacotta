@@ -257,3 +257,21 @@ it("reads in its trigger's direction, and a tooltip likewise", async () => {
   await user.hover(screen.getByRole("button", { name: "Add" }));
   expect(await screen.findByRole("tooltip")).toHaveAttribute("dir", "rtl");
 });
+
+it("follows the page, not a copy of its mode and theme, when both are set on the page itself", async () => {
+  document.body.className = "light";
+  document.body.dataset.pcTheme = "ledger";
+  onTestFinished(() => {
+    document.body.className = "";
+    delete document.body.dataset.pcTheme;
+  });
+  render(
+    <Popover label="Help" defaultOpen trigger={<button type="button">Why?</button>}>
+      Signs you out everywhere.
+    </Popover>,
+  );
+  const help = await screen.findByRole("dialog", { name: "Help" });
+
+  expect(help).not.toHaveClass("light");
+  expect(help).not.toHaveAttribute("data-pc-theme");
+});

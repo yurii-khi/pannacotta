@@ -299,7 +299,7 @@ export function TreeItem({
           <ul
             role="group"
             hidden={!open}
-            className="grid gap-0.5 border-s border-pc-divider ps-1 pt-0.5"
+            className="grid gap-0.5 border-s border-pc-fg-tint-line ps-1 pt-0.5"
           >
             {children}
           </ul>

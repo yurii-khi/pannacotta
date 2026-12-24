@@ -12,7 +12,7 @@ export type ProgressBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "
   };
 
 const fill = "bg-pc-primary shadow-pc-filled forced-colors:bg-[Highlight]";
-const track = "bg-pc-faint shadow-pc-well forced-colors:border forced-colors:bg-[Canvas]";
+const track = "bg-pc-fg-tint shadow-pc-well forced-colors:border forced-colors:bg-[Canvas]";
 
 export function ProgressBar({
   label,

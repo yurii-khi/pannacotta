@@ -24,10 +24,10 @@ export const buttonSizes: Record<ButtonSize, string> = {
 };
 
 export const selectedMark =
-  "bg-pc-picked text-pc-fg shadow-pc-raised forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
+  "bg-pc-raised-picked text-pc-fg shadow-pc-raised forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
 
 export const currentMark =
-  "aria-[current=page]:bg-pc-picked aria-[current=page]:text-pc-fg aria-[current=page]:shadow-pc-raised aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:focus-visible:outline-[CanvasText]";
+  "aria-[current=page]:bg-pc-raised-picked aria-[current=page]:text-pc-fg aria-[current=page]:shadow-pc-raised aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:focus-visible:outline-[CanvasText]";
 
 export const idleMark =
   "text-pc-fg-muted not-aria-[current=page]:not-disabled:hover:bg-pc-inset not-aria-[current=page]:not-disabled:hover:text-pc-fg disabled:cursor-not-allowed disabled:opacity-50";

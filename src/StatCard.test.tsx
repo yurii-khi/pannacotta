@@ -79,7 +79,7 @@ it("draws a divider above the footer that shows on glass, and edges its chip whe
   const css = readFileSync("src/tokens.css", "utf8");
   const { build } = await compile(`${css}\n@tailwind utilities;`);
 
-  expect(divider).toHaveClass("border-t", "border-pc-divider");
+  expect(divider).toHaveClass("border-t", "border-pc-fg-tint-line");
   expect(divider).not.toHaveClass("border-pc-line");
   expect(chip).toHaveClass("forced-color-adjust-auto");
   expect(build(chip.className.split(" ")).replace(/\s+/g, " ")).toMatch(

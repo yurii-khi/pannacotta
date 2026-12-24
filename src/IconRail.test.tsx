@@ -18,7 +18,7 @@ it("is a named navigation landmark holding a list of items", () => {
   render(<Rail />);
   const rail = screen.getByRole("navigation", { name: "Main" });
 
-  expect(rail.querySelector("ul")).toHaveClass("dark");
+  expect(rail.querySelector("ul")).toHaveClass("dark", "pc-icon-rail-scheme");
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
 });
 
@@ -64,7 +64,7 @@ it("marks the selected item as current, its raised look keyed to that mark", () 
   expect(search).not.toHaveAttribute("aria-current");
   expect(home.className).toBe(search.className);
   expect(home).toHaveClass(
-    "aria-[current=page]:bg-pc-picked",
+    "aria-[current=page]:bg-pc-raised-picked",
     "not-aria-[current=page]:not-disabled:hover:bg-pc-inset",
   );
 });

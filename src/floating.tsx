@@ -21,13 +21,17 @@ export type TriggerProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement
 
 export type Trigger = ReactElement<TriggerProps>;
 
-function themeAround(reference: Element) {
-  const mode = reference.closest(".dark, .light");
+function surroundingsOf(reference: Element, host: Element) {
+  const nearer = (selector: string) => {
+    const match = reference.closest(selector);
+    return match === host.closest(selector) ? null : match;
+  };
+  const mode = nearer(".dark, .light");
   const style = getComputedStyle(reference);
   const scheme = style.getPropertyValue("--pc-scheme").trim();
   return {
     mode: mode ? scheme || (mode.matches(".dark") ? "dark" : "light") : undefined,
-    name: reference.closest("[data-pc-theme]")?.getAttribute("data-pc-theme") ?? undefined,
+    name: nearer("[data-pc-theme]")?.getAttribute("data-pc-theme") ?? undefined,
     dir: style.direction,
   };
 }
@@ -52,9 +56,10 @@ export function useFloatingPanel(
     middleware: [offset(gap), flip({ padding: 8 }), shift({ padding: 8 })],
   });
   const reference = floating.elements.domReference;
-  const surroundings = open && reference ? themeAround(reference) : undefined;
-  const { setReference, setFloating } = floating.refs;
   const portalRoot = useContext(PortalRoot);
+  const surroundings =
+    open && reference ? surroundingsOf(reference, portalRoot ?? document.body) : undefined;
+  const { setReference, setFloating } = floating.refs;
   return { ...floating, setReference, setFloating, surroundings, nodeId, portalRoot };
 }
 

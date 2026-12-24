@@ -97,9 +97,12 @@
 }
 
 @theme inline {
-  --color-pc-divider: var(--pc-divider, color-mix(in oklab, var(--color-pc-fg) 10%, transparent));
-  --color-pc-picked: var(--pc-picked, var(--color-pc-raised));
-  --color-pc-faint: var(--pc-faint, color-mix(in oklab, var(--color-pc-fg) 10%, transparent));
+  --color-pc-fg-tint-line: var(
+    --pc-divider,
+    color-mix(in oklab, var(--color-pc-fg) 10%, transparent)
+  );
+  --color-pc-raised-picked: var(--pc-picked, var(--color-pc-raised));
+  --color-pc-fg-tint: var(--pc-faint, color-mix(in oklab, var(--color-pc-fg) 10%, transparent));
 }
 
 @layer base {
@@ -292,7 +295,7 @@
   --pc-py: calc(0.5em * var(--pc-density));
   --pc-px: 1em;
   --pc-pill: calc(var(--pc-py) + 0.5lh);
-  --pc-r: var(--pc-pill);
+  --pc-r: var(--pc-control-radius, var(--pc-pill));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -300,24 +303,20 @@
   padding: var(--pc-py) var(--pc-px);
   border-radius: var(--pc-r);
 
-  &:where([data-pc-theme] *) {
-    --pc-r: var(--pc-control-radius, var(--pc-pill));
-  }
-
   @supports not (width: 1cap) {
     gap: max(var(--pc-py), var(--pc-px) - (1lh - 0.7em) / 2);
   }
 
   & > :first-child {
-    margin-inline-start: var(--pc-edge);
+    margin-inline-start: var(--pc-end);
   }
 
   & > :last-child {
-    margin-inline-end: var(--pc-edge);
+    margin-inline-end: var(--pc-end);
   }
 
   & > [data-part="icon"] {
-    --pc-edge: calc(var(--pc-py) - var(--pc-px));
+    --pc-end: calc(var(--pc-py) - var(--pc-px));
     display: inline-flex;
     flex-shrink: 0;
     width: 1lh;
@@ -330,7 +329,7 @@
   }
 
   & > [data-part="label"] {
-    --pc-edge: calc(
+    --pc-end: calc(
       min(var(--pc-r), var(--pc-pill)) * min(var(--pc-r), var(--pc-pill)) * (1 - pi / 4) /
         var(--pc-pill)
     );
@@ -338,7 +337,7 @@
 
   @supports not (width: calc(1px * 1px / 1px)) {
     & > [data-part="label"] {
-      --pc-edge: calc((1 - pi / 4) * min(var(--pc-r), var(--pc-pill)));
+      --pc-end: calc((1 - pi / 4) * min(var(--pc-r), var(--pc-pill)));
     }
   }
 }
@@ -625,6 +624,14 @@
   display: table;
   width: 100%;
   @apply text-pc-body;
+}
+
+@utility pc-table-row-selected {
+  display: table-row;
+  --pc-row-fill: var(
+    --pc-picked,
+    color-mix(in oklab, var(--color-pc-primary) 12%, var(--color-pc-surface))
+  );
 }
 
 @utility pc-table-head {

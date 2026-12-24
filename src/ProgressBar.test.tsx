@@ -101,7 +101,7 @@ it("draws one segment per step of max, filling each once the value reaches its e
 
   expect(strength).toHaveAttribute("aria-valuenow", "3.7");
   expect(strength).toHaveClass("pc-progress-segmented");
-  expect(strength).not.toHaveClass("bg-pc-faint");
+  expect(strength).not.toHaveClass("bg-pc-fg-tint");
   expect(cells).toHaveLength(5);
   expect(cells.map((cell) => cell.classList.contains("bg-pc-primary"))).toEqual([
     true,
@@ -110,7 +110,7 @@ it("draws one segment per step of max, filling each once the value reaches its e
     false,
     false,
   ]);
-  expect(cells[4]).toHaveClass("flex-1", "bg-pc-faint", "shadow-pc-well", "forced-colors:border");
+  expect(cells[4]).toHaveClass("flex-1", "bg-pc-fg-tint", "shadow-pc-well", "forced-colors:border");
   expect(cells[0]).toHaveClass("forced-colors:border");
   const steps = [...screen.getByRole("progressbar", { name: "Steps" }).children];
   expect(steps).toHaveLength(5);
@@ -124,7 +124,7 @@ it("keeps filled and empty apart under forced colours, and stills its fill for r
   expect(bar).toHaveClass(
     "pc-progress",
     "overflow-hidden",
-    "bg-pc-faint",
+    "bg-pc-fg-tint",
     "shadow-pc-well",
     "forced-colors:border",
     "forced-colors:bg-[Canvas]",
