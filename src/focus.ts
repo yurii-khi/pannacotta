@@ -12,11 +12,10 @@ export function canFocus(element: HTMLElement) {
   );
 }
 
-export function tabStops(root: HTMLElement) {
-  const controls = root.querySelectorAll<HTMLElement>(
-    `:is(${native}, [tabindex]:not(table)):not([tabindex^="-"])`,
-  );
-  return [...controls].filter(canFocus);
+export function firstTabStop(root: HTMLElement) {
+  const stops = `:is(${native}, [tabindex]:not(table)):not([tabindex^="-"])`;
+  for (const stop of root.querySelectorAll<HTMLElement>(stops)) if (canFocus(stop)) return stop;
+  return null;
 }
 
 export const isSkippedByTab = (element: Element | null) =>

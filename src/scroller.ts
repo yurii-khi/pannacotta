@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { tabStops } from "./focus";
+import { firstTabStop } from "./focus";
 
 export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -12,7 +12,7 @@ export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
       const overflows =
         node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth;
       onMeasure?.(node);
-      setNeedsStop(overflows && tabStops(node).length === 0);
+      setNeedsStop(overflows && !firstTabStop(node));
     };
     const sizes = new ResizeObserver(measure);
     const watch = () => {
