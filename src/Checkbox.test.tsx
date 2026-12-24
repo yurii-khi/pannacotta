@@ -98,3 +98,27 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
 
   expect(await losingOverrides(screen.getByRole("checkbox"))).toEqual([]);
 });
+
+it("turns to the danger colour while invalid, checked or not, with a thicker edge when colours are forced", async () => {
+  render(<Checkbox aria-invalid>Accept the terms</Checkbox>);
+  const { build } = await compile(
+    `${readFileSync("src/tokens.css", "utf8")}\n@tailwind utilities;`,
+  );
+  const css = build(screen.getByRole("checkbox").className.split(" ")).replace(/\s+/g, " ");
+  const at = (rule: string) => {
+    expect(css).toContain(rule);
+    return css.indexOf(rule);
+  };
+
+  at(
+    '.aria-invalid\\:border-pc-danger[aria-invalid="true"] { border-color: var(--color-pc-danger); }',
+  );
+  for (const state of ["checked", "indeterminate"]) {
+    expect(
+      at(`.aria-invalid\\:${state}\\:bg-pc-danger[aria-invalid="true"]:${state} {`),
+    ).toBeGreaterThan(at(`.${state}\\:bg-pc-primary:${state} {`));
+  }
+  expect(at('.forced-colors\\:aria-invalid\\:border-2[aria-invalid="true"] {')).toBeGreaterThan(
+    at(".forced-colors\\:checked\\:border:checked {"),
+  );
+});

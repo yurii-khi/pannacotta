@@ -141,7 +141,8 @@ toast({ title: "Draft saved", severity: "success" });
 - **IconButton**: a round, icon-only button whose `label` is required and becomes its accessible name. Same variants
   and sizes; `ghost` by default.
 - **Checkbox**: a native checkbox with a drawn box; its children are the label, or it needs an `aria-label` or
-  `aria-labelledby`. `indeterminate` shows the mixed state and is controlled: pair it with `onChange`.
+  `aria-labelledby`. `indeterminate` shows the mixed state and is controlled: pair it with `onChange`. `aria-invalid`
+  turns the box to the danger colour.
 - **TextField**: a labelled text input; `label` names it, or it needs an `aria-label` or `aria-labelledby`.
   `description` and `error` join its accessible description, and `error` also marks it invalid. `required` adds a marker
   that stays out of the name. `start` and `end` sit inside the field, before and after the input; pressing the field
