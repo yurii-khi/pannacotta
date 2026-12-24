@@ -343,6 +343,31 @@ describe("while a modal is open", () => {
     expect(region().closest("dialog")).toBeNull();
   });
 
+  it("resumes the ones the pointer was on when their modal goes away", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(<Page confirm />);
+    show({ title: "Draft saved", duration: 1000 });
+    await user.hover(toastNamed("Draft saved"));
+
+    rerender(<Page />);
+    elapse(1000);
+    expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+  });
+
+  it("resumes one that lost focus without a word when its modal went away", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(<Page confirm />);
+    show({ title: "Draft saved", duration: 1000 });
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Dismiss" })).toHaveFocus();
+
+    const active = vi.spyOn(document, "activeElement", "get").mockReturnValue(document.body);
+    rerender(<Page />);
+    elapse(1000);
+    active.mockRestore();
+    expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+  });
+
   it("leaves nothing in the modal when the provider unmounts", () => {
     const view = (provided: boolean) => (
       <>

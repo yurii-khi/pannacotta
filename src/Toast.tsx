@@ -178,9 +178,11 @@ export function ToastProvider({
     const section = region.current;
     const origin = home.current;
     if (!section || !origin) return;
-    const unfollow = followModals((modals) =>
-      move(section, modals.findLast((modal) => !section.contains(modal)) ?? origin),
-    );
+    const unfollow = followModals((modals) => {
+      move(section, modals.findLast((modal) => !section.contains(modal)) ?? origin);
+      setHovered(false);
+      setFocused(section.contains(document.activeElement));
+    });
     return () => {
       unfollow();
       move(section, origin);
