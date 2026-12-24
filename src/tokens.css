@@ -272,6 +272,7 @@
   width: min(32rem, 100% - 2rem);
   max-height: calc(100% - 2rem);
   border-radius: var(--pc-card-radius);
+  @apply text-pc-body;
 }
 
 @utility pc-drawer {
@@ -279,6 +280,7 @@
   height: 100%;
   max-height: none;
   border-radius: var(--pc-card-radius);
+  @apply text-pc-body;
 }
 
 @utility pc-window {

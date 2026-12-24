@@ -6,6 +6,7 @@ import { compile } from "tailwindcss";
 import { Dialog, Drawer } from "./Dialog";
 import { Popover } from "./Popover";
 import { Tooltip } from "./Tooltip";
+import { losingOverrides } from "../test/overrides";
 
 function Confirm({
   initial = false,
@@ -186,9 +187,25 @@ it("centres a dialog and pins a drawer to the full height, both giving way to a 
   const css = await rules(["pc-dialog", "pc-drawer", "w-96", "h-40", "rounded-none"]);
 
   expect(css).toMatch(
-    /\.pc-dialog \{ margin: auto; width: min\(32rem, 100% - 2rem\); max-height: calc\(100% - 2rem\); border-radius: var\(--pc-card-radius\); \}/,
+    /\.pc-dialog \{ margin: auto; width: min\(32rem, 100% - 2rem\); max-height: calc\(100% - 2rem\); border-radius: var\(--pc-card-radius\); font-size: [^}]*\}/,
   );
   expect(css).toMatch(
-    /\.pc-drawer \{ width: min\(20rem, 100% - 3rem\); height: 100%; max-height: none; border-radius: var\(--pc-card-radius\); \}.*\.h-40 \{.*\.w-96 \{.*\.rounded-none \{/,
+    /\.pc-drawer \{ width: min\(20rem, 100% - 3rem\); height: 100%; max-height: none; border-radius: var\(--pc-card-radius\); font-size: [^}]*\}.*\.h-40 \{.*\.w-96 \{.*\.rounded-none \{/,
   );
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <>
+      <Dialog open onOpenChange={() => {}} aria-label="Filters">
+        Body
+      </Dialog>
+      <Drawer open onOpenChange={() => {}} aria-label="Menu" closeLabel="Close">
+        Links
+      </Drawer>
+    </>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("dialog", { name: "Filters" }))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("dialog", { name: "Menu" }))).toEqual([]);
 });
