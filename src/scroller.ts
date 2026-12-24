@@ -18,7 +18,8 @@ export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
     };
     const sizes = new ResizeObserver(measure);
     const watch = () => {
-      for (const element of [node, ...node.children]) sizes.observe(element);
+      const pinned = node.querySelectorAll("th[data-pc-pinned]");
+      for (const element of [node, ...node.children, ...pinned]) sizes.observe(element);
       measure();
     };
     const content = new MutationObserver(watch);

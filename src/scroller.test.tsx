@@ -3,6 +3,7 @@ import { Dialog } from "./Dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
 
 let measure: () => void;
+const observe = vi.fn();
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -11,7 +12,7 @@ beforeEach(() => {
       constructor(callback: () => void) {
         measure = callback;
       }
-      observe() {}
+      observe = observe;
       disconnect() {}
     },
   );
@@ -112,9 +113,9 @@ it("keeps focus clear of a pinned column, without a jump for the column itself",
   );
   const { rerender } = render(view("end"));
   const pane = screen.getByRole("table").parentElement as HTMLElement;
-  Object.defineProperty(screen.getByRole("columnheader", { name: "Actions" }), "offsetWidth", {
-    value: 120,
-  });
+  const pinned = screen.getByRole("columnheader", { name: "Actions" });
+  Object.defineProperty(pinned, "offsetWidth", { value: 120 });
+  expect(observe).toHaveBeenCalledWith(pinned);
 
   act(() => measure());
   expect(pane.style.getPropertyValue("--pc-table-pinned")).toBe("120px");

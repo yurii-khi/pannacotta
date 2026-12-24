@@ -28,7 +28,7 @@ export function Table({
     <div className="relative isolate rounded-pc-xl bg-pc-surface text-pc-fg after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:shadow-pc-pane has-[>div>table:focus-visible]:after:outline-2 has-[>div>table:focus-visible]:after:-outline-offset-2 has-[>div>table:focus-visible]:after:outline-pc-primary forced-colors:border">
       <div
         ref={scroller}
-        className="max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:scroll-ms-(--pc-table-pinned) [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)"
+        className="max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)"
       >
         <table
           tabIndex={tabIndex}
