@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
-import { createRef, useState } from "react";
+import { createRef, Suspense, use, useState } from "react";
+import type { ReactNode } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Dialog, Drawer } from "./Dialog";
 import { Popover } from "./Popover";
+import { Tab, TabList, TabPanel, Tabs } from "./Tabs";
 import { Tooltip } from "./Tooltip";
 import { losingOverrides } from "../test/overrides";
 
@@ -91,6 +93,19 @@ it("closes when the consumer sets open to false, without calling back", () => {
   expect(screen.queryByRole("button")).toBeNull();
 });
 
+it("takes over a dialog the browser has opened already", () => {
+  const view = (open: boolean) => (
+    <Dialog open={open} onOpenChange={() => {}} aria-label="Filters">
+      Body
+    </Dialog>
+  );
+  const { rerender } = render(view(false));
+
+  dialog().showModal();
+  rerender(view(true));
+  expect(dialog()).toHaveAttribute("open");
+});
+
 it("passes its ref and props to the dialog, running the consumer's handlers first", () => {
   const ref = createRef<HTMLDialogElement>();
   const onOpenChange = vi.fn();
@@ -141,6 +156,175 @@ it("keeps the title's name when aria-labelledby is passed as undefined", () => {
   );
 
   expect(screen.getByRole("dialog", { name: "Log out?" })).toBe(dialog());
+});
+
+it("starts on the chosen tab, not on the first one, which Tab would skip", () => {
+  const onValueChange = vi.fn();
+  vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
+    this: HTMLDialogElement,
+  ) {
+    this.setAttribute("open", "");
+    this.querySelector("button")?.focus();
+  });
+  render(
+    <Dialog open onOpenChange={() => {}} aria-label="Settings">
+      <Tabs defaultValue="team" onValueChange={onValueChange}>
+        <TabList aria-label="Section">
+          <Tab value="you">You</Tab>
+          <Tab value="team">Team</Tab>
+        </TabList>
+        <TabPanel value="you">Your name</TabPanel>
+        <TabPanel value="team">Members</TabPanel>
+      </Tabs>
+    </Dialog>,
+  );
+
+  expect(screen.getByRole("tab", { name: "Team" })).toHaveFocus();
+  expect(onValueChange).not.toHaveBeenCalled();
+});
+
+describe("with one open inside another", () => {
+  const topLayer: HTMLDialogElement[] = [];
+  const handlers = { onOpenChange: vi.fn(), onBeforeToggle: vi.fn(), onClose: vi.fn() };
+  const openers = new Map<string | null, HTMLElement>();
+  const names = () => topLayer.map((modal) => modal.getAttribute("aria-label"));
+  const nested = (open = true) => (
+    <Dialog open={open} aria-label="Edit" {...handlers}>
+      <Dialog open aria-label="Discard?" {...handlers}>
+        <button type="button">Discard</button>
+      </Dialog>
+    </Dialog>
+  );
+
+  beforeEach(() => {
+    topLayer.length = 0;
+    const toggle = (modal: HTMLDialogElement, newState: string) =>
+      fireEvent(modal, Object.assign(new Event("beforetoggle"), { newState }));
+    vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      openers.set(this.getAttribute("aria-label"), document.activeElement as HTMLElement);
+      toggle(this, "open");
+      this.setAttribute("open", "");
+      topLayer.push(this);
+      const body = this.querySelector("div");
+      if (body) body.tabIndex = -1;
+      body?.focus();
+    });
+    vi.mocked(HTMLDialogElement.prototype.close).mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      toggle(this, "closed");
+      this.removeAttribute("open");
+      topLayer.splice(topLayer.indexOf(this), 1);
+      if (this.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+      openers.get(this.getAttribute("aria-label"))?.focus();
+      fireEvent(this, new Event("close"));
+    });
+  });
+
+  it("keeps the inner one on top when both open at once", () => {
+    render(nested());
+
+    expect(names()).toEqual(["Edit", "Discard?"]);
+    expect(openers.get("Edit")).toBe(document.body);
+    expect(screen.getByRole("button", { name: "Discard" })).toHaveFocus();
+    expect(handlers.onBeforeToggle).not.toHaveBeenCalledWith(
+      expect.objectContaining({ newState: "closed" }),
+    );
+    expect(handlers.onClose).not.toHaveBeenCalled();
+    expect(handlers.onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("closes the inner one first where the browser does not say it is about to close", () => {
+    const { rerender } = render(nested());
+    const closed: (string | null)[] = [];
+    vi.mocked(HTMLDialogElement.prototype.close).mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      this.removeAttribute("open");
+      closed.push(this.getAttribute("aria-label"));
+    });
+
+    rerender(nested(false));
+    expect(closed).toEqual(["Discard?", "Edit"]);
+  });
+
+  describe("while suspended", () => {
+    let resolve = () => {};
+    let loaded: Promise<void>;
+    const Rows = () => {
+      use(loaded);
+      return null;
+    };
+    const page = (loading: boolean, content: ReactNode) => (
+      <Suspense fallback="Loading">
+        {loading && <Rows />}
+        {content}
+      </Suspense>
+    );
+
+    beforeEach(() => {
+      loaded = new Promise<void>((done) => (resolve = done));
+    });
+
+    it("frees the page without a word, and comes back in order", async () => {
+      const { rerender } = render(page(false, nested()));
+      for (const handler of Object.values(handlers)) handler.mockClear();
+
+      await act(async () => rerender(page(true, nested())));
+      expect(screen.getByText("Loading")).toBeInTheDocument();
+      expect(names()).toEqual([]);
+
+      await act(async () => resolve());
+      expect(names()).toEqual(["Edit", "Discard?"]);
+      for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
+    });
+
+    it("still knows the button to give focus back to, though that was hidden too", async () => {
+      const content = (open: boolean) => (
+        <>
+          <button type="button">Rename</button>
+          <Dialog open={open} aria-label="Name" {...handlers}>
+            Body
+          </Dialog>
+        </>
+      );
+      const { rerender } = render(page(false, content(false)));
+      const trigger = screen.getByRole("button", { name: "Rename" });
+      act(() => trigger.focus());
+      rerender(page(false, content(true)));
+
+      await act(async () => rerender(page(true, content(true))));
+      act(() => (document.activeElement as HTMLElement).blur());
+      await act(async () => resolve());
+      expect(names()).toEqual(["Name"]);
+      expect(openers.get("Name")).toBe(trigger);
+    });
+
+    it("speaks again once it is closed", async () => {
+      const content = (open: boolean) => (
+        <Dialog open={open} aria-label="Name" {...handlers}>
+          Body
+        </Dialog>
+      );
+      const { rerender } = render(page(false, content(true)));
+      await act(async () => rerender(page(true, content(false))));
+      await act(async () => resolve());
+      handlers.onBeforeToggle.mockClear();
+
+      act(() => dialog().showModal());
+      expect(handlers.onBeforeToggle).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("closes in the browser too when it goes away while open", () => {
+    const { unmount } = render(nested());
+
+    unmount();
+    expect(names()).toEqual([]);
+    expect(handlers.onOpenChange).not.toHaveBeenCalled();
+  });
 });
 
 it("hosts a popover or tooltip inside it, even one open from the start, so neither is behind the modal", async () => {
@@ -195,6 +379,12 @@ it("centres a dialog and pins a drawer to the full height, both giving way to a 
 
 it("moves an end drawer by its inset, so a consumer's margin keeps it at that edge", async () => {
   expect(await rules(["pc-drawer-end"])).toMatch(/\.pc-drawer-end \{ inset-inline-start: auto;/);
+});
+
+it.each(["start", "end"])("rounds a %s drawer only away from its edge", async (side) => {
+  expect(await rules([`pc-drawer-${side}`])).toContain(
+    `border-radius: var(--pc-card-radius); border-start-${side}-radius: 0; border-end-${side}-radius: 0; }`,
+  );
 });
 
 it("lays an open dialog's body out to scroll, giving way to a consumer's display", async () => {
@@ -271,27 +461,117 @@ it("closes the dialogs inside it, which would keep the page inert unseen", () =>
   expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
 });
 
-it("focuses its first control when the browser would focus its scrolling body", () => {
-  vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
-    this: HTMLDialogElement,
-  ) {
-    this.setAttribute("open", "");
-    const body = this.firstElementChild as HTMLElement;
-    body.tabIndex = -1;
-    body.focus();
-  });
-  render(
-    <Dialog open onOpenChange={() => {}} title="Address">
-      <input aria-label="Street" />
-      <input aria-label="City" />
-    </Dialog>,
-  );
+describe("where focus starts", () => {
+  function browserFocuses(pick: (dialog: HTMLDialogElement) => HTMLElement) {
+    vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementationOnce(function (
+      this: HTMLDialogElement,
+    ) {
+      this.setAttribute("open", "");
+      pick(this).focus();
+    });
+  }
+  const closeButton = (dialog: HTMLElement) => dialog.querySelector("button") as HTMLElement;
 
-  expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  it("is its first control when the browser would focus its scrolling body", () => {
+    browserFocuses((dialog) => {
+      const body = dialog.firstElementChild as HTMLElement;
+      body.tabIndex = -1;
+      return body;
+    });
+    render(
+      <Dialog open onOpenChange={() => {}} title="Address">
+        <input aria-label="Street" />
+        <input aria-label="City" />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  });
+
+  it("is a dialog's first field, not its close button", () => {
+    browserFocuses(closeButton);
+    render(
+      <Dialog open onOpenChange={() => {}} title="Address" closeLabel="Close">
+        <a href="#help">Help</a>
+        <input aria-label="Street" />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  });
+
+  it("is that field when the browser would focus a scrolling body, past hidden ones", () => {
+    browserFocuses((dialog) => {
+      const body = dialog.firstElementChild as HTMLElement;
+      body.tabIndex = -1;
+      return body;
+    });
+    render(
+      <Dialog open onOpenChange={() => {}} title="Address" closeLabel="Close">
+        <input type="file" aria-label="Photo" hidden />
+        <input aria-label="Street" />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  });
+
+  it("stays at the top when the first field is below the fold", () => {
+    browserFocuses(closeButton);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return new DOMRect(0, this.matches("input") ? 900 : 0, 100, 400);
+    });
+    render(
+      <Dialog open onOpenChange={() => {}} title="Terms" closeLabel="Close">
+        <p>Long text</p>
+        <input type="checkbox" aria-label="I agree" />
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  });
+
+  it("stays on the close button without a field, and in a drawer", () => {
+    browserFocuses(closeButton);
+    const { unmount } = render(
+      <Dialog open onOpenChange={() => {}} title="Terms" closeLabel="Close">
+        <button type="button">Accept</button>
+      </Dialog>,
+    );
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+    unmount();
+
+    browserFocuses(closeButton);
+    render(
+      <Drawer open onOpenChange={() => {}} title="Menu" closeLabel="Close">
+        <input aria-label="Search" />
+      </Drawer>,
+    );
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  });
 });
 
 it("dims the page behind it with the scrim token", async () => {
   expect(await rules(["backdrop:bg-pc-scrim"])).toMatch(
     /::backdrop \{ background-color: var\(--color-pc-scrim\); \}/,
   );
+});
+
+it("keeps a footer in view below the content that scrolls", () => {
+  const view = (footer?: string) => (
+    <Dialog open onOpenChange={() => {}} title="Address" footer={footer}>
+      Body
+    </Dialog>
+  );
+  const { rerender } = render(view("Save"));
+  const body = screen.getByText("Body");
+
+  expect(body).toHaveClass("overflow-auto", "rounded-t-[inherit]");
+  expect(body.nextElementSibling).toHaveTextContent("Save");
+  expect(body.nextElementSibling).toHaveClass("flex-wrap", "justify-end");
+  rerender(view());
+  expect(body.nextElementSibling).toBeNull();
+  expect(body).toHaveClass("rounded-[inherit]");
 });
