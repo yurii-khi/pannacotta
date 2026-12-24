@@ -24,23 +24,30 @@ function useFittingText(content: ReactNode) {
   useLayoutEffect(() => {
     const node = text.current;
     if (!node || typeof ResizeObserver === "undefined") return;
+    const line = document.createRange();
+    if (!("getBoundingClientRect" in line)) return;
+    line.selectNodeContents(node);
+    const room = () => node.getBoundingClientRect().width / line.getBoundingClientRect().width;
     const fit = () => {
       let scale = 1;
       const setScale = (next: number) => {
         scale = next;
-        node.style.fontSize = `max(var(--text-pc-title), var(--text-pc-display) * ${scale.toFixed(3)})`;
+        node.style.fontSize = `max(min(var(--text-pc-title), var(--text-pc-display)), var(--text-pc-display) * ${scale.toFixed(3)})`;
       };
       node.style.fontSize = "";
       node.style.overflowWrap = "normal";
-      for (let pass = 0; pass < 3 && node.scrollWidth > node.clientWidth; pass++)
-        setScale((scale * node.clientWidth) / node.scrollWidth);
+      for (let pass = 0; pass < 3 && room() < 1; pass++) setScale(scale * room());
       if (scale < 1) setScale(scale * 0.98);
-      node.style.overflowWrap = "";
+      if (room() < 1) node.style.overflowWrap = "";
     };
     fit();
     const size = new ResizeObserver(fit);
     size.observe(node);
-    return () => size.disconnect();
+    document.fonts?.addEventListener("loadingdone", fit);
+    return () => {
+      size.disconnect();
+      document.fonts?.removeEventListener("loadingdone", fit);
+    };
   }, [content]);
 
   return text;
@@ -75,7 +82,10 @@ export function StatCard({
       >
         {label}
       </div>
-      <div ref={figure} className="col-span-full text-pc-display wrap-break-word tabular-nums">
+      <div
+        ref={figure}
+        className="col-span-full min-h-(--text-pc-display) text-pc-display wrap-break-word tabular-nums"
+      >
         {value}
       </div>
       {hasTrend && (

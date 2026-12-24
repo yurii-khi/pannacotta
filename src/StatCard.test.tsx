@@ -94,45 +94,64 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
 });
 
 describe("a figure wider than its card", () => {
-  let resize: () => void;
+  const observed = new Map<Element, () => void>();
+  const fonts = new EventTarget();
+  let room = 0;
 
   beforeEach(() => {
     vi.stubGlobal(
       "ResizeObserver",
       class {
-        constructor(callback: () => void) {
-          resize = callback;
+        constructor(private readonly callback: () => void) {}
+        observe(node: Element) {
+          observed.set(node, this.callback);
         }
-        observe() {}
-        disconnect() {}
+        disconnect() {
+          observed.clear();
+        }
       },
     );
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      () => new DOMRect(0, 0, room),
+    );
+    Object.assign(Range.prototype, {
+      getBoundingClientRect(this: Range) {
+        const { fontSize } = (this.startContainer as HTMLElement).style;
+        const scale = Number(/([\d.]+)\)$/.exec(fontSize)?.[1] ?? 1);
+        return new DOMRect(0, 0, 200.4 * scale + 20 * (1 - scale));
+      },
+    });
+    Object.assign(document, { fonts });
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(Range.prototype, "getBoundingClientRect");
+    Reflect.deleteProperty(document, "fonts");
+  });
 
-  it("shrinks to fit, and grows back when there is room", () => {
+  it("shrinks until it fits, and grows back when there is room", () => {
+    room = 150;
     render(<StatCard label="Revenue" value="€1,284,000" />);
     const figure = screen.getByText("€1,284,000");
-    const measure = (room: number) => {
-      const wide = () => {
-        if (figure.style.overflowWrap !== "normal") return 0;
-        const scale = Number(/([\d.]+)\)$/.exec(figure.style.fontSize)?.[1] ?? 1);
-        return scale === 1 ? 200 : 200 * scale + 10;
-      };
-      Object.defineProperty(figure, "clientWidth", { configurable: true, value: room });
-      Object.defineProperty(figure, "scrollWidth", {
-        configurable: true,
-        get: () => Math.max(room, wide()),
-      });
-      resize();
-    };
+    const scale = () => Number(/([\d.]+)\)$/.exec(figure.style.fontSize)?.[1] ?? 1);
 
-    measure(150);
-    expect(figure.style.fontSize).toMatch(
-      /^max\(var\(--text-pc-title\), var\(--text-pc-display\) \* 0\.[67]\d+\)$/,
-    );
-    expect(figure.style.overflowWrap).toBe("");
-    measure(240);
+    expect(200.4 * scale() + 20 * (1 - scale())).toBeLessThan(150);
+    expect(scale()).toBeGreaterThan(0.65);
+    expect(figure.style.overflowWrap).toBe("normal");
+
+    room = 240;
+    observed.get(figure)?.();
     expect(figure.style.fontSize).toBe("");
+
+    room = 200;
+    fonts.dispatchEvent(new Event("loadingdone"));
+    expect(scale()).toBeLessThan(1);
+  });
+
+  it("breaks only where even the smallest size is too wide", () => {
+    room = 15;
+    render(<StatCard label="Revenue" value="€1,284,000" />);
+
+    expect(screen.getByText("€1,284,000").style.overflowWrap).toBe("");
   });
 });

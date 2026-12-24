@@ -197,8 +197,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   content inside it the `pc-nested` utility for the concentric radius, the card's radius minus its padding.
 - **StatCard**: a Card that shows a quiet `label`, a large light `value`, an optional `trend` Badge in a signal `tone`
   (`info`, `success`, `warning`, `danger`; put the sign or direction in the text, as colour alone does not carry it)
-  aligned opposite the label so rows stay even, and an optional `footer`, such as a link. It is a group named by its
-  label.
+  aligned opposite the label so rows stay even, and an optional `footer`, such as a link. A `value` too wide for the card shrinks, down to the
+  title size, before it breaks. It is a group named by its label.
 - **Tree**: a tree view named by `aria-label` or `aria-labelledby`. Selection is `defaultSelected`, or `selected` with
   `onSelectedChange`, and expansion `defaultExpanded`, or `expanded` with `onExpandedChange` (the values of the open
   items). Each **TreeItem** has a `value`, a `label`, an optional `icon` and `count`, and child TreeItems; it is named
