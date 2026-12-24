@@ -58,10 +58,17 @@ toast.dismiss = (id?: string) => {
 
 type Host = HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
 
-function move(node: HTMLElement, host: Host) {
+function move(node: HTMLElement, host: Host, ownModals: HTMLDialogElement[] = []) {
   if (node.parentNode === host) return;
-  if (host.moveBefore && host.isConnected && node.isConnected) host.moveBefore(node, null);
-  else host.append(node);
+  if (host.moveBefore && host.isConnected && node.isConnected) {
+    host.moveBefore(node, null);
+    return;
+  }
+  host.append(node);
+  for (const dialog of ownModals) {
+    dialog.open = false;
+    dialog.showModal();
+  }
 }
 
 function ToastAction({
@@ -190,7 +197,11 @@ export function ToastProvider({
     if (!section || !origin) return;
     const unfollow = followModals((modals) => {
       const modal = modals.findLast((other) => !section.contains(other));
-      move(section, modal ?? origin);
+      move(
+        section,
+        modal ?? origin,
+        modals.filter((other) => section.contains(other)),
+      );
       setHost(modal);
       setHovered(false);
       setFocused(section.contains(document.activeElement));

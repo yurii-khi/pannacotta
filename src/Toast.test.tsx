@@ -460,7 +460,7 @@ describe("while a modal is open", () => {
     expect(screen.getByRole("button", { name: "Page" })).toBeInTheDocument();
   });
 
-  it("leaves an outer modal that goes away under a dialog of its own", async () => {
+  it("leaves an outer modal that goes away under a dialog of its own, which stays modal", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     function Details() {
       const [open, setOpen] = useState(false);
@@ -480,7 +480,10 @@ describe("while a modal is open", () => {
     await user.click(screen.getByRole("button", { name: "Details" }));
     expect(modal("Confirm")).toContainElement(region());
 
+    const { showModal } = HTMLDialogElement.prototype;
+    vi.mocked(showModal).mockClear();
     rerender(<Page />);
+    expect(showModal).toHaveBeenCalledOnce();
     expect(region().closest("dialog")).toBeNull();
     expect(region()).toContainElement(modal("Upload details"));
   });
