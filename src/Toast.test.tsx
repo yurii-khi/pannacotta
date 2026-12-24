@@ -356,6 +356,32 @@ describe("while a modal is open", () => {
     expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
   });
 
+  it("stays under a modal opened after a dialog of its own", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    function Details() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Details
+          </button>
+          <Dialog open={open} onOpenChange={setOpen} aria-label="Upload details">
+            Too large
+          </Dialog>
+        </>
+      );
+    }
+    const { rerender } = render(<Page />);
+    show({ title: "Upload failed", description: <Details />, duration: Infinity });
+    await user.click(screen.getByRole("button", { name: "Details" }));
+
+    rerender(<Page confirm />);
+    expect(modal("Confirm")).toContainElement(modal("Upload details"));
+    expect(vi.mocked(HTMLDialogElement.prototype.showModal).mock.contexts.at(-1)).toBe(
+      modal("Confirm"),
+    );
+  });
+
   it("leaves a modal before it closes, so its toasts don't enter again, but not for a popover in it", () => {
     const onBeforeToggle = vi.fn();
     render(

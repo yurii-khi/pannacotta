@@ -6,7 +6,7 @@ import { cx } from "./cx";
 import { isSkippedByTab, tabStops } from "./focus";
 import { joinIds, PortalRoot } from "./floating";
 import { IconButton } from "./IconButton";
-import { closeModal, enterModal, leaveModal } from "./modals";
+import { closeModal, closeQuietly, isQuiet, leaveModal, openModal } from "./modals";
 import { useScroller } from "./scroller";
 import { Close } from "./tone";
 
@@ -51,18 +51,22 @@ function Modal({
   const descriptionId = hasContent(description) ? `${id}-description` : undefined;
 
   useLayoutEffect(() => {
-    if (open && !dialog?.open) {
-      dialog?.showModal();
+    if (!dialog) return;
+    if (!open) {
+      closeModal(dialog);
+      if (dialog.open) dialog.close();
+      return;
+    }
+    openModal(dialog, () => {
       const body = scroller.current;
       const start = document.activeElement;
       if (body && (start === body || (body.contains(start) && isSkippedByTab(start))))
         tabStops(body)[0]?.focus();
-    }
-    if (!open && dialog?.open) dialog.close();
-    if (!open || !dialog) return;
-    enterModal(dialog);
+    });
     return () => leaveModal(dialog);
   }, [open, dialog, scroller]);
+
+  useLayoutEffect(() => () => void (dialog && closeQuietly(dialog)), [dialog]);
 
   return (
     <dialog
@@ -72,14 +76,15 @@ function Modal({
       aria-labelledby={props["aria-labelledby"] ?? titleId}
       aria-describedby={joinIds(descriptionId, props["aria-describedby"])}
       onBeforeToggle={(event) => {
+        if (isQuiet(event.target as Element)) return;
         onBeforeToggle?.(event);
         if (event.target === event.currentTarget && event.newState === "closed")
           closeModal(event.currentTarget);
       }}
       onClose={(event) => {
-        if (event.target !== event.currentTarget) return;
-        onClose?.(event);
+        if (event.target !== event.currentTarget || isQuiet(event.currentTarget)) return;
         if (event.currentTarget.open) return;
+        onClose?.(event);
         closeModal(event.currentTarget);
         if (open) onOpenChange(false);
       }}

@@ -6,7 +6,7 @@ import type { ButtonProps } from "./Button";
 import { IconButton } from "./IconButton";
 import type { IconButtonProps } from "./IconButton";
 import { PortalRoot } from "./floating";
-import { followModals } from "./modals";
+import { followModals, raise } from "./modals";
 import { Close, firstLine, ToneMark } from "./tone";
 import type { DataAttributes, Tone } from "./tone";
 
@@ -58,17 +58,14 @@ toast.dismiss = (id?: string) => {
 
 type Host = HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
 
-function move(node: HTMLElement, host: Host, ownModals: HTMLDialogElement[] = []) {
+function move(node: HTMLElement, host: Host, fallen: HTMLDialogElement[] = []) {
   if (node.parentNode === host) return;
   if (host.moveBefore && host.isConnected && node.isConnected) {
     host.moveBefore(node, null);
     return;
   }
   host.append(node);
-  for (const dialog of ownModals) {
-    dialog.open = false;
-    dialog.showModal();
-  }
+  raise(fallen);
 }
 
 function ToastAction({
@@ -197,11 +194,9 @@ export function ToastProvider({
     if (!section || !origin) return;
     const unfollow = followModals((modals) => {
       const modal = modals.findLast((other) => !section.contains(other));
-      move(
-        section,
-        modal ?? origin,
-        modals.filter((other) => section.contains(other)),
-      );
+      const host = modal ?? origin;
+      const own = modals.findIndex((other) => section.contains(other));
+      move(section, host, own < 0 ? [] : modals.slice(own));
       setHost(modal);
       setHovered(false);
       setFocused(section.contains(document.activeElement));

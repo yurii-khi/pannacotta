@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createRef, useState } from "react";
+import { createRef, Suspense, use, useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
@@ -92,6 +92,19 @@ it("closes when the consumer sets open to false, without calling back", () => {
   expect(screen.queryByRole("button")).toBeNull();
 });
 
+it("takes over a dialog the browser has opened already", () => {
+  const view = (open: boolean) => (
+    <Dialog open={open} onOpenChange={() => {}} aria-label="Filters">
+      Body
+    </Dialog>
+  );
+  const { rerender } = render(view(false));
+
+  dialog().showModal();
+  rerender(view(true));
+  expect(dialog()).toHaveAttribute("open");
+});
+
 it("passes its ref and props to the dialog, running the consumer's handlers first", () => {
   const ref = createRef<HTMLDialogElement>();
   const onOpenChange = vi.fn();
@@ -167,6 +180,102 @@ it("starts on the chosen tab, not on the first one, which Tab would skip", () =>
 
   expect(screen.getByRole("tab", { name: "Team" })).toHaveFocus();
   expect(onValueChange).not.toHaveBeenCalled();
+});
+
+describe("with one open inside another", () => {
+  const topLayer: HTMLDialogElement[] = [];
+  const handlers = { onOpenChange: vi.fn(), onBeforeToggle: vi.fn(), onClose: vi.fn() };
+  const names = () => topLayer.map((modal) => modal.getAttribute("aria-label"));
+  const nested = (open = true) => (
+    <Dialog open={open} aria-label="Edit" {...handlers}>
+      <Dialog open aria-label="Discard?" {...handlers}>
+        <button type="button">Discard</button>
+      </Dialog>
+    </Dialog>
+  );
+
+  beforeEach(() => {
+    topLayer.length = 0;
+    const toggle = (modal: HTMLDialogElement, newState: string) =>
+      fireEvent(modal, Object.assign(new Event("beforetoggle"), { newState }));
+    vi.mocked(HTMLDialogElement.prototype.showModal).mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      toggle(this, "open");
+      this.setAttribute("open", "");
+      topLayer.push(this);
+      const body = this.querySelector("div");
+      if (body) body.tabIndex = -1;
+      body?.focus();
+    });
+    vi.mocked(HTMLDialogElement.prototype.close).mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      toggle(this, "closed");
+      this.removeAttribute("open");
+      topLayer.splice(topLayer.indexOf(this), 1);
+      fireEvent(this, new Event("close"));
+    });
+  });
+
+  it("keeps the inner one on top when both open at once", () => {
+    render(nested());
+
+    expect(names()).toEqual(["Edit", "Discard?"]);
+    expect(screen.getByRole("button", { name: "Discard" })).toHaveFocus();
+    expect(handlers.onBeforeToggle).not.toHaveBeenCalledWith(
+      expect.objectContaining({ newState: "closed" }),
+    );
+    expect(handlers.onClose).not.toHaveBeenCalled();
+    expect(handlers.onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("closes the inner one first where the browser does not say it is about to close", () => {
+    const { rerender } = render(nested());
+    const closed: (string | null)[] = [];
+    vi.mocked(HTMLDialogElement.prototype.close).mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      this.removeAttribute("open");
+      closed.push(this.getAttribute("aria-label"));
+    });
+
+    rerender(nested(false));
+    expect(closed).toEqual(["Discard?", "Edit"]);
+  });
+
+  it("frees the page while suspended, without a word, and comes back in order", async () => {
+    let resolve = () => {};
+    const loaded = new Promise<void>((done) => (resolve = done));
+    const Rows = () => {
+      use(loaded);
+      return null;
+    };
+    const view = (loading: boolean) => (
+      <Suspense fallback="Loading">
+        {loading && <Rows />}
+        {nested()}
+      </Suspense>
+    );
+    const { rerender } = render(view(false));
+    for (const handler of Object.values(handlers)) handler.mockClear();
+
+    await act(async () => rerender(view(true)));
+    expect(screen.getByText("Loading")).toBeInTheDocument();
+    expect(names()).toEqual([]);
+
+    await act(async () => resolve());
+    expect(names()).toEqual(["Edit", "Discard?"]);
+    for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("closes in the browser too when it goes away while open", () => {
+    const { unmount } = render(nested());
+
+    unmount();
+    expect(names()).toEqual([]);
+    expect(handlers.onOpenChange).not.toHaveBeenCalled();
+  });
 });
 
 it("hosts a popover or tooltip inside it, even one open from the start, so neither is behind the modal", async () => {
