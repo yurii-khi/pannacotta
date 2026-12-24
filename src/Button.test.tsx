@@ -154,6 +154,20 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("button", { name: "lg" }))).toEqual([]);
 });
 
+it.each(["primary", "secondary", "ghost", "danger"] as const)(
+  "lights up a %s button only while it can be pressed",
+  (variant) => {
+    render(<Button variant={variant}>Save</Button>);
+    const lit = [...screen.getByRole("button").classList].filter((name) =>
+      /:(hover|active):/.test(name),
+    );
+
+    expect(lit).not.toEqual([]);
+    for (const name of lit)
+      expect(name).toMatch(/^enabled:not-aria-busy:not-aria-disabled:(hover|active):/);
+  },
+);
+
 it("dims and stops lighting up while aria-disabled, but not while loading", () => {
   render(
     <>

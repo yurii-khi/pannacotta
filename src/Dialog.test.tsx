@@ -332,6 +332,12 @@ it("moves an end drawer by its inset, so a consumer's margin keeps it at that ed
   expect(await rules(["pc-drawer-end"])).toMatch(/\.pc-drawer-end \{ inset-inline-start: auto;/);
 });
 
+it.each(["start", "end"])("rounds a %s drawer only away from its edge", async (side) => {
+  expect(await rules([`pc-drawer-${side}`])).toContain(
+    `border-radius: var(--pc-card-radius); border-start-${side}-radius: 0; border-end-${side}-radius: 0; }`,
+  );
+});
+
 it("lays an open dialog's body out to scroll, giving way to a consumer's display", async () => {
   const css = await rules(["pc-dialog", "pc-drawer", "hidden"]);
   const column = String.raw`&:where\(\[open\]\) \{ display: flex; flex-direction: column; \}`;

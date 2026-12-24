@@ -58,6 +58,8 @@ it("makes a table a tab stop only while its pane scrolls and holds nothing to fo
   expect(pane.parentElement).toHaveClass(
     "after:z-20",
     "has-[>div>table:focus-visible]:after:outline-2",
+    "has-[>div>table:focus-visible]:after:-outline-offset-2",
+    "has-[>div>table:focus-visible]:after:outline-pc-primary",
   );
 
   rerender(<Orders action />);
