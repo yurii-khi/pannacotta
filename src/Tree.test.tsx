@@ -369,15 +369,37 @@ it("opens and closes towards the reading direction", async () => {
   expect(docs).toHaveAttribute("aria-expanded", "false");
   await user.keyboard("{ArrowLeft}");
   expect(docs).toHaveAttribute("aria-expanded", "true");
-  expect(docs.querySelector('[data-part="toggle"]')).toHaveClass(
-    "rotate-90",
-    "[&:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*)]:-rotate-90",
-  );
-  expect(docs.querySelector('[data-part="toggle"] svg')).toHaveClass(
-    "[&:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*)]:-scale-x-100",
-  );
   await user.keyboard("{ArrowLeft}");
   expect(screen.getByRole("treeitem", { name: "Summary" })).toHaveFocus();
   await user.keyboard("{ArrowRight}{ArrowRight}");
   expect(docs).toHaveAttribute("aria-expanded", "false");
+});
+
+it.each([
+  ["a left-to-right page", undefined, undefined, false],
+  ["a right-to-left page", "rtl", undefined, true],
+  ["a right-to-left tree", "ltr", "rtl", true],
+  ["a left-to-right tree in a right-to-left page", "rtl", "ltr", false],
+])("points its chevrons the way %s reads", (_, page, tree, flipped) => {
+  render(
+    <div dir={page}>
+      <Tree aria-label="Files" dir={tree} defaultExpanded={["docs"]}>
+        <TreeItem value="docs" label="Documents">
+          <TreeItem value="q1" label="Summary" />
+        </TreeItem>
+      </Tree>
+    </div>,
+  );
+  const toggle = screen
+    .getByRole("treeitem", { name: "Documents" })
+    .querySelector('[data-part="toggle"]');
+
+  for (const [element, turn] of [
+    [toggle, "-rotate-90"],
+    [toggle?.firstElementChild, "-scale-x-100"],
+  ] as const) {
+    const turned = [...(element?.classList ?? [])].find((name) => name.endsWith(`]:${turn}`));
+    const selector = turned?.slice(2, turned.indexOf("]:")).replaceAll("_", " ");
+    expect(element?.matches(selector ?? "")).toBe(flipped);
+  }
 });
