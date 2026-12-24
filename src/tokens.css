@@ -323,6 +323,7 @@
   }
 }
 
+/* Tailwind sorts utilities by the property that comes first in its own order: display puts one before a consumer's class. */
 @utility pc-alert {
   display: flex;
   gap: calc(var(--spacing) * 2);
@@ -330,7 +331,6 @@
 }
 
 @utility pc-alert-band {
-  display: flex;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
   border-radius: var(--radius-pc-lg);
 }
@@ -370,20 +370,17 @@
 }
 
 @utility pc-checkbox {
-  display: block;
   width: calc(var(--spacing) * 4);
   height: calc(var(--spacing) * 4);
   border-radius: var(--radius-pc-sm);
 }
 
 @utility pc-input {
-  display: block;
   min-width: 0;
   padding-block: calc(var(--spacing) * 1.5);
 }
 
 @utility pc-select {
-  display: block;
   padding-block: calc(var(--spacing) * 1.5);
   padding-inline: calc(var(--spacing) * 3) calc(var(--spacing) * 9);
   border-radius: var(--radius-pc-md);
@@ -430,14 +427,12 @@
 }
 
 @utility pc-page-size {
-  display: block;
   padding-block: calc(var(--spacing) * 0.5);
   padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 1);
   border-radius: var(--radius-pc-sm);
 }
 
 @utility pc-popover {
-  display: block;
   min-width: calc(var(--spacing) * 48);
   padding: calc(var(--spacing) * 3);
   border-radius: var(--radius-pc-lg);
@@ -445,7 +440,6 @@
 }
 
 @utility pc-tooltip {
-  display: block;
   max-width: calc(var(--spacing) * 64);
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
   border-radius: var(--radius-pc-md);
@@ -478,7 +472,6 @@
 }
 
 @utility pc-table-head {
-  position: sticky;
   padding: var(--pc-table-head-py) calc(var(--spacing) * 3);
   @apply text-pc-label;
 }
@@ -489,7 +482,6 @@
 }
 
 @utility pc-table-caption {
-  display: table-caption;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
   @apply text-pc-label;
 }
@@ -501,7 +493,6 @@
 }
 
 @utility pc-table-state {
-  display: block;
   padding: calc(var(--spacing) * 6) calc(var(--spacing) * 3);
   @apply text-pc-body;
 }

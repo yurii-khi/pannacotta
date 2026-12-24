@@ -80,7 +80,7 @@ export function TableHead({ align = "start", sticky, className, ...props }: Tabl
       scope="col"
       {...props}
       className={cx(
-        "pc-table-head sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface font-medium text-pc-fg-muted [&>label]:align-top",
+        "sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface pc-table-head font-medium text-pc-fg-muted [&>label]:align-top",
         aligns[align],
         sticky && stickyEnd,
         className,

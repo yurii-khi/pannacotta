@@ -61,7 +61,6 @@ function parse(css: string): Rule[] {
   return rules;
 }
 
-/** The size, spacing, radius and text classes that would not beat the element's own when added to it. */
 export async function losingOverrides(element: Element | null | undefined) {
   if (!element) throw new Error("No element to override");
   const own = new Set(element.classList);
