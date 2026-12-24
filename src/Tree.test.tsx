@@ -414,6 +414,7 @@ describe("when the focused item is removed", () => {
             <TreeItem key={value} value={value} label={value} />
           ))}
         </TreeItem>
+        <TreeItem value="music" label="music" />
       </Tree>
     </>
   );
@@ -441,6 +442,37 @@ describe("when the focused item is removed", () => {
     await vi.waitFor(() => expect(item("docs")).toHaveAttribute("tabindex", "0"));
     expect(document.body).toHaveFocus();
   });
+});
+
+it("leaves focus in a field while the emptied tree fills again", async () => {
+  const view = (values: string[]) => (
+    <>
+      <input aria-label="Search" />
+      <Tree aria-label="Files">
+        {values.map((value) => (
+          <TreeItem key={value} value={value} label={value} />
+        ))}
+      </Tree>
+    </>
+  );
+  const { rerender } = render(view(["a"]));
+  act(() => item("a").focus());
+  rerender(view([]));
+  act(() => screen.getByRole("textbox").focus());
+
+  rerender(view(["b"]));
+  await vi.waitFor(() => expect(item("b")).toHaveAttribute("tabindex", "0"));
+  expect(screen.getByRole("textbox")).toHaveFocus();
+});
+
+it("moves focus to the parent when the focused item is collapsed away behind another window", () => {
+  const { rerender } = render(<Files expanded={["docs", "reports"]} />);
+  act(() => item("Q1 summary").focus());
+
+  fireEvent.blur(item("Q1 summary"));
+  rerender(<Files expanded={[]} />);
+
+  expect(item("Documents 3")).toHaveFocus();
 });
 
 it("stays on an open branch that holds no items yet", async () => {

@@ -203,7 +203,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   `onSelectedChange`, and expansion `defaultExpanded`, or `expanded` with `onExpandedChange` (the values of the open
   items). Each **TreeItem** has a `value`, a `label`, an optional `icon` and `count`, and child TreeItems; it is named
   by its label and count. The tree is one tab stop, on the last focused item, else the selected one, else the first; a
-  hidden one passes the stop to its nearest shown ancestor. Up and down move between the shown items, right opens an
+  hidden one passes the stop, and focus, to its nearest shown ancestor, and a removed one to the next item of its
+  branch, else the one before. Up and down move between the shown items, right opens an
   item or moves into it, left closes it or moves to its parent (swapped in right-to-left text), Home and End jump to
   the ends, and a typed letter jumps to the next item starting with it. Enter, Space or a click on the row selects;
   focus alone does not, and a click on the chevron only opens or closes. Closed children stay mounted but `hidden`.

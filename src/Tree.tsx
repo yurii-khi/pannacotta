@@ -85,17 +85,23 @@ export function Tree({
   const active = useRef<HTMLElement | null>(null);
   const hasFocus = useRef(false);
   const order = useRef<HTMLElement[]>([]);
+  const branch = useRef<HTMLElement | null>(null);
   const listRef = useMergeRefs([list, ref]);
 
   const rove = () => {
     const node = list.current;
     if (!node) return;
     const items = [...node.querySelectorAll<HTMLElement>(visible)];
-    const hadFocus = hasFocus.current;
+    const focus = document.activeElement;
+    const hadFocus =
+      active.current !== null &&
+      (focus === active.current || (hasFocus.current && focus === document.body));
     const earlier = order.current.slice(0, order.current.indexOf(active.current as HTMLElement));
     const before = items.indexOf(earlier.findLast((item) => items.includes(item)) as HTMLElement);
     const removed = hadFocus && active.current?.isConnected === false;
-    const neighbour = removed ? (items[before + 1] ?? items[before]) : null;
+    const after = items[before + 1];
+    const sibling = after && parentItem(after) === branch.current;
+    const neighbour = removed ? (sibling ? after : (items[before] ?? after)) : null;
     order.current = items;
     const starts = [
       neighbour ?? active.current,
@@ -108,6 +114,7 @@ export function Tree({
       }
     }
     stop ??= items[0] ?? null;
+    branch.current = stop && parentItem(stop);
     for (const item of node.querySelectorAll<HTMLElement>('[role="treeitem"]')) {
       item.tabIndex = item === stop ? 0 : -1;
     }
