@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 const focusable =
   'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, summary, [tabindex]:not([tabindex="-1"], table)';
 
-export function useScroller() {
+export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
   const scroller = useRef<HTMLDivElement>(null);
   const [needsStop, setNeedsStop] = useState(false);
 
@@ -13,6 +13,7 @@ export function useScroller() {
     const measure = () => {
       const overflows =
         node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth;
+      onMeasure?.(node);
       setNeedsStop(overflows && !node.querySelector(focusable));
     };
     const sizes = new ResizeObserver(measure);
@@ -21,13 +22,17 @@ export function useScroller() {
       measure();
     };
     const content = new MutationObserver(watch);
-    content.observe(node, { childList: true, subtree: true });
+    content.observe(node, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["data-pc-pinned"],
+    });
     watch();
     return () => {
       sizes.disconnect();
       content.disconnect();
     };
-  }, []);
+  }, [onMeasure]);
 
   return { scroller, tabIndex: needsStop ? 0 : undefined };
 }

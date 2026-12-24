@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { Dialog } from "./Dialog";
-import { Table, TableBody, TableCell, TableRow } from "./Table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
 
 let measure: () => void;
 
@@ -74,4 +74,44 @@ it("does without ResizeObserver, as in a server or a bare test page", () => {
   render(<Orders />);
 
   expect(screen.getByRole("table")).not.toHaveAttribute("tabindex");
+});
+
+it("keeps focus clear of a pinned column, without a jump for the column itself", async () => {
+  const view = (pinned: "end" | undefined) => (
+    <Table aria-label="Orders">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Order</TableHead>
+          <TableHead sticky={pinned}>Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>
+            <a href="#3100">#3100</a>
+          </TableCell>
+          <TableCell sticky={pinned}>
+            <button type="button">Refund</button>
+          </TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+  const { rerender } = render(view("end"));
+  const pane = screen.getByRole("table").parentElement as HTMLElement;
+  Object.defineProperty(screen.getByRole("columnheader", { name: "Actions" }), "offsetWidth", {
+    value: 120,
+  });
+
+  act(() => measure());
+  expect(pane.style.getPropertyValue("--pc-table-pinned")).toBe("120px");
+  expect(pane).toHaveClass(
+    "scroll-pe-(--pc-table-pinned)",
+    "[&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)",
+  );
+  expect(screen.getByRole("link").closest("[data-pc-pinned]")).toBeNull();
+  expect(screen.getByRole("button").closest("[data-pc-pinned]")).not.toBeNull();
+
+  rerender(view(undefined));
+  await vi.waitFor(() => expect(pane.style.getPropertyValue("--pc-table-pinned")).toBe(""));
 });

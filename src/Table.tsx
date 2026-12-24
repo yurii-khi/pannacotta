@@ -11,19 +11,24 @@ export type TableProps = ComponentPropsWithRef<"table"> & {
   striped?: boolean | undefined;
 };
 
+function measurePinned(pane: HTMLElement) {
+  const pinned = pane.querySelector<HTMLElement>("[data-pc-pinned]");
+  pane.style.setProperty("--pc-table-pinned", pinned && `${pinned.offsetWidth}px`);
+}
+
 export function Table({
   density = "comfortable",
   striped = false,
   className,
   ...props
 }: TableProps) {
-  const { scroller, tabIndex } = useScroller();
+  const { scroller, tabIndex } = useScroller(measurePinned);
 
   return (
     <div className="relative isolate rounded-pc-xl bg-pc-surface text-pc-fg after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:shadow-pc-pane forced-colors:border">
       <div
         ref={scroller}
-        className="max-h-(--pc-table-max-height) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] has-[>table:focus-visible]:outline-2 has-[>table:focus-visible]:-outline-offset-2 has-[>table:focus-visible]:outline-pc-primary"
+        className="max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] has-[>table:focus-visible]:outline-2 has-[>table:focus-visible]:-outline-offset-2 has-[>table:focus-visible]:outline-pc-primary [&_[data-pc-pinned]_*]:scroll-ms-(--pc-table-pinned) [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)"
       >
         <table
           tabIndex={tabIndex}
@@ -98,13 +103,21 @@ export function TableHead({ align = "start", sticky, className, ...props }: Tabl
           aligns[align],
           sticky && stickyEnd,
         );
-  return <th scope="col" {...props} className={cx(look, className)} />;
+  return (
+    <th scope="col" {...props} data-pc-pinned={sticky && ""} className={cx(look, className)} />
+  );
 }
 
 export type TableCellProps = Omit<ComponentPropsWithRef<"td">, "align"> & CellOptions;
 
 export function TableCell({ align, sticky, className, ...props }: TableCellProps) {
-  return <td {...props} className={cx(cellLook({ align, sticky }), className)} />;
+  return (
+    <td
+      {...props}
+      data-pc-pinned={sticky && ""}
+      className={cx(cellLook({ align, sticky }), className)}
+    />
+  );
 }
 
 export function TableCaption({ className, ...props }: ComponentPropsWithRef<"caption">) {
