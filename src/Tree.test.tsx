@@ -442,3 +442,19 @@ describe("when the focused item is removed", () => {
     expect(document.body).toHaveFocus();
   });
 });
+
+it("stays on an open branch that holds no items yet", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tree aria-label="Files" defaultExpanded={["docs"]}>
+      <TreeItem value="docs" label="Documents">
+        <li>Loading</li>
+      </TreeItem>
+      <TreeItem value="music" label="Music" />
+    </Tree>,
+  );
+
+  await user.tab();
+  await user.keyboard("{ArrowRight}");
+  expect(item("Documents")).toHaveFocus();
+});

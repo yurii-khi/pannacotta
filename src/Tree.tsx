@@ -239,7 +239,7 @@ export function TreeItem({
         else if (event.key === "End") target = items.at(-1);
         else if (event.key === openKey) {
           if (!branch) return;
-          if (open) target = items[index + 1];
+          if (open) target = item.querySelector<HTMLElement>(visible);
           else state.setOpen(value, true);
         } else if (event.key === closeKey) {
           if (open) state.setOpen(value, false);
