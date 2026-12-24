@@ -578,3 +578,22 @@ it("follows the reading direction with its arrow keys", async () => {
   await user.keyboard("{ArrowRight}{ArrowRight}");
   expect(screen.getByRole("tab", { name: "Third" })).toHaveFocus();
 });
+
+it("keeps to its list's reading direction on a tab of another direction", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tabs defaultValue="a">
+      <TabList aria-label="Account" style={{ direction: "rtl" }}>
+        <Tab value="a">First</Tab>
+        <Tab value="b" style={{ direction: "ltr" }}>
+          API
+        </Tab>
+        <Tab value="c">Third</Tab>
+      </TabList>
+    </Tabs>,
+  );
+
+  await user.tab();
+  await user.keyboard("{ArrowLeft}{ArrowLeft}");
+  expect(screen.getByRole("tab", { name: "Third" })).toHaveFocus();
+});

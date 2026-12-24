@@ -157,10 +157,11 @@ export function Tab({
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-        const enabled = enabledTabs(event.currentTarget.closest('[role="tablist"]'));
+        const list = event.currentTarget.closest('[role="tablist"]');
+        const enabled = enabledTabs(list);
         const index = enabled.indexOf(event.currentTarget);
-        if (index < 0) return;
-        const [previousKey, nextKey] = inlineArrows(event.currentTarget);
+        if (!list || index < 0) return;
+        const [previousKey, nextKey] = inlineArrows(list);
         const next = {
           [previousKey]: (index - 1 + enabled.length) % enabled.length,
           [nextKey]: (index + 1) % enabled.length,
