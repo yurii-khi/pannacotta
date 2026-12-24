@@ -417,3 +417,16 @@
   display: grid;
   gap: calc(var(--spacing) * 1);
 }
+
+@utility pc-pagination {
+  display: flex;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  @apply text-pc-label;
+}
+
+@utility pc-page-size {
+  display: block;
+  padding-block: calc(var(--spacing) * 0.5);
+  padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 1);
+  border-radius: var(--radius-pc-sm);
+}

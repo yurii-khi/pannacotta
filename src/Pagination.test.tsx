@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Pagination, PaginationButton, PaginationLink, PaginationPageSize } from "./Pagination";
+import { losingOverrides } from "../test/overrides";
 
 const tokens = readFileSync("src/tokens.css", "utf8");
 
@@ -170,4 +171,17 @@ it("labels its page-size select and passes the select its ref and other props, '
   );
   await user.selectOptions(select, "all");
   expect(onChange).toHaveBeenCalledWith("all");
+});
+
+it("gives way to a consumer's size, spacing, radius and text classes", async () => {
+  render(
+    <Pagination aria-label="Pages">
+      <PaginationButton>Next</PaginationButton>
+      <PaginationPageSize label="Rows" />
+    </Pagination>,
+  );
+
+  expect(await losingOverrides(screen.getByRole("navigation"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("button"))).toEqual([]);
+  expect(await losingOverrides(screen.getByRole("combobox"))).toEqual([]);
 });
