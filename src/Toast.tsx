@@ -5,6 +5,7 @@ import { Button } from "./Button";
 import type { ButtonProps } from "./Button";
 import { IconButton } from "./IconButton";
 import type { IconButtonProps } from "./IconButton";
+import { PortalRoot } from "./floating";
 import { followModals } from "./modals";
 import { Close, firstLine, ToneMark } from "./tone";
 import type { DataAttributes, Tone } from "./tone";
@@ -179,6 +180,7 @@ export function ToastProvider({
   const home = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
+  const [host, setHost] = useState<HTMLElement>();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
 
@@ -187,7 +189,9 @@ export function ToastProvider({
     const origin = home.current;
     if (!section || !origin) return;
     const unfollow = followModals((modals) => {
-      move(section, modals.findLast((modal) => !section.contains(modal)) ?? origin);
+      const modal = modals.findLast((other) => !section.contains(other));
+      move(section, modal ?? origin);
+      setHost(modal);
       setHovered(false);
       setFocused(section.contains(document.activeElement));
     });
@@ -258,8 +262,10 @@ export function ToastProvider({
           aria-label={label}
           className="pointer-events-none fixed end-0 bottom-0 z-50 flex max-h-screen w-full flex-col gap-2 overflow-y-auto p-4 sm:w-auto"
         >
-          <LiveRegion role="alert">{items(true)}</LiveRegion>
-          <LiveRegion role="status">{items(false)}</LiveRegion>
+          <PortalRoot value={host}>
+            <LiveRegion role="alert">{items(true)}</LiveRegion>
+            <LiveRegion role="status">{items(false)}</LiveRegion>
+          </PortalRoot>
         </section>
       </div>
     </>

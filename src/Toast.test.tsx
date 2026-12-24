@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dialog, Drawer } from "./Dialog";
+import { Popover } from "./Popover";
 import { toast, ToastProvider } from "./Toast";
 import type { ToastOptions, ToastProviderProps } from "./Toast";
 
@@ -416,6 +417,25 @@ describe("while a modal is open", () => {
     expect(modal("Confirm")).toContainElement(toastNamed("Row deleted"));
     await user.click(screen.getByRole("button", { name: "Undo" }));
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("opens a toast's popover inside the modal, not behind it", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<Page confirm />);
+    show({
+      title: "Upload failed",
+      description: (
+        <Popover label="Reason" trigger={<button type="button">Why?</button>}>
+          Too large
+        </Popover>
+      ),
+      duration: Infinity,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Why?" }));
+    expect(modal("Confirm")).toContainElement(
+      await screen.findByRole("dialog", { name: "Reason" }),
+    );
   });
 
   it("stays put for a dialog of its own", async () => {
