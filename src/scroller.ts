@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-export const focusable =
-  'a[href], button:enabled, input:enabled:not([type="hidden"]), select:enabled, textarea:enabled, summary, [tabindex]:not([tabindex="-1"], table)';
+export const field = 'input:enabled:not([type="hidden"]), select:enabled, textarea:enabled';
+
+export const focusable = `a[href], button:enabled, ${field}, summary, [tabindex]:not([tabindex="-1"], table)`;
 
 export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
   const scroller = useRef<HTMLDivElement>(null);

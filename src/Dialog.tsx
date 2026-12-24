@@ -1,12 +1,12 @@
 import { useMergeRefs } from "@floating-ui/react";
-import { useId, useLayoutEffect, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
 import { joinIds, PortalRoot } from "./floating";
 import { IconButton } from "./IconButton";
 import { closeModal, enterModal, leaveModal } from "./modals";
-import { focusable, useScroller } from "./scroller";
+import { field, focusable, useScroller } from "./scroller";
 import { Close } from "./tone";
 
 type Heading =
@@ -29,7 +29,12 @@ export type DialogProps = ModalProps & { description?: ReactNode };
 
 export type DrawerProps = ModalProps & { closeLabel: string; side?: "start" | "end" | undefined };
 
+function focusFirst(body: HTMLElement, selector: string) {
+  body.querySelector<HTMLElement>(selector)?.focus();
+}
+
 function Modal({
+  fieldFirst = false,
   open,
   onOpenChange,
   title,
@@ -41,9 +46,10 @@ function Modal({
   onBeforeToggle,
   onClose,
   ...props
-}: ModalProps & { description?: ReactNode }) {
+}: DialogProps & { fieldFirst?: boolean }) {
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const dialogRef = useMergeRefs([ref, setDialog]);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const { scroller, tabIndex } = useScroller();
   const id = useId();
   const titleId = hasContent(title) ? `${id}-title` : undefined;
@@ -53,13 +59,15 @@ function Modal({
     if (open && !dialog?.open) {
       dialog?.showModal();
       const body = scroller.current;
-      if (body === document.activeElement) body?.querySelector<HTMLElement>(focusable)?.focus();
+      const focused = document.activeElement;
+      if (body && focused === body) focusFirst(body, focusable);
+      if (body && fieldFirst && focused === closeButton.current) focusFirst(body, field);
     }
     if (!open && dialog?.open) dialog.close();
     if (!open || !dialog) return;
     enterModal(dialog);
     return () => leaveModal(dialog);
-  }, [open, dialog, scroller]);
+  }, [open, dialog, scroller, fieldFirst]);
 
   return (
     <dialog
@@ -100,6 +108,7 @@ function Modal({
               )}
               {closeLabel && (
                 <IconButton
+                  ref={closeButton}
                   label={closeLabel}
                   icon={<Close />}
                   size="sm"
@@ -122,7 +131,7 @@ function Modal({
 }
 
 export function Dialog({ className, ...props }: DialogProps) {
-  return <Modal {...props} className={cx("pc-dialog", className)} />;
+  return <Modal fieldFirst {...props} className={cx("pc-dialog", className)} />;
 }
 
 export function Drawer({ side = "start", className, ...props }: DrawerProps) {
