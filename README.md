@@ -15,6 +15,9 @@ Install a tagged release tarball from GitHub:
 npm install https://github.com/yurii-khi/pannacotta/releases/download/v0.1.0/pannacotta-0.1.0.tgz
 ```
 
+npm 12 refuses tarball URLs by default: add `--allow-remote=root` to the command, and `allow-remote=root` to your
+`.npmrc` for later installs.
+
 Requires React 19 and Tailwind CSS v4. Tailwind setups with a `prefix()` are not supported.
 
 ## Use
