@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-export const focusable =
-  'a[href], button:enabled, input:enabled:not([type="hidden"]), select:enabled, textarea:enabled, summary, [tabindex]:not([tabindex="-1"], table)';
+import { firstTabStop } from "./focus";
 
 export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -14,7 +12,7 @@ export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
       const overflows =
         node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth;
       onMeasure?.(node);
-      setNeedsStop(overflows && !node.querySelector(focusable));
+      setNeedsStop(overflows && !firstTabStop(node));
     };
     const sizes = new ResizeObserver(measure);
     const watch = () => {
@@ -26,7 +24,7 @@ export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
     content.observe(node, {
       childList: true,
       subtree: true,
-      attributeFilter: ["disabled", "data-pc-pinned"],
+      attributeFilter: ["disabled", "hidden", "inert", "open", "tabindex", "data-pc-pinned"],
     });
     watch();
     return () => {

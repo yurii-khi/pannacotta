@@ -40,10 +40,12 @@ export function useFloatingPanel(
     whileElementsMounted: autoUpdate,
     middleware: [offset(gap), flip({ padding: 8 }), shift({ padding: 8 })],
   });
-  const dark = open && floating.elements.domReference?.closest(".dark") != null;
+  const trigger = open ? floating.elements.domReference : undefined;
+  const dark = trigger?.closest(".dark") != null;
+  const dir = trigger ? getComputedStyle(trigger).direction : undefined;
   const { setReference, setFloating } = floating.refs;
   const portalRoot = useContext(PortalRoot);
-  return { ...floating, setReference, setFloating, dark, nodeId, portalRoot };
+  return { ...floating, setReference, setFloating, dark, dir, nodeId, portalRoot };
 }
 
 export function joinIds(...ids: (string | undefined)[]) {
