@@ -157,6 +157,18 @@ describe("shadows", () => {
   });
 });
 
+describe("spacing that depends on content", () => {
+  it("wraps a segmented control only in a narrow container", async () => {
+    const { build } = await compile(`${css}
+@tailwind utilities;`);
+    const output = build(["pc-segmented"]).replace(/\s+/g, " ");
+
+    expect(output).toMatch(
+      /\.pc-segmented \{ display: inline-flex; flex-wrap: wrap; flex-shrink: 0; width: max-content; max-width: 100%;/,
+    );
+  });
+});
+
 describe("motion", () => {
   it("animates entry only when the user has not asked for reduced motion", async () => {
     const { build } = await compile(`${css}\n@tailwind utilities;`);

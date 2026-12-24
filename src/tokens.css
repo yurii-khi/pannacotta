@@ -471,6 +471,10 @@
 
 @utility pc-segmented {
   display: inline-flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  width: max-content;
+  max-width: 100%;
   gap: calc(var(--spacing) * 0.5);
   padding: calc(var(--spacing) * 0.5);
   border-radius: calc(infinity* 1px);
