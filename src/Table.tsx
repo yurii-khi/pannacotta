@@ -72,37 +72,32 @@ const stickyEnd = "sticky end-0 border-s border-pc-fg/10";
 
 type CellOptions = { align?: TableAlign | undefined; sticky?: "end" | undefined };
 
+function cellLook({ align = "start", sticky }: CellOptions) {
+  return cx(
+    "pc-table-cell border-t border-pc-fg/10 [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
+    aligns[align],
+    sticky && `${stickyEnd} bg-(--pc-row-fill,var(--color-pc-surface))`,
+  );
+}
+
 export type TableHeadProps = Omit<ComponentPropsWithRef<"th">, "align"> & CellOptions;
 
 export function TableHead({ align = "start", sticky, className, ...props }: TableHeadProps) {
-  return (
-    <th
-      scope="col"
-      {...props}
-      className={cx(
-        "sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface pc-table-head font-medium text-pc-fg-muted [&>label]:align-top",
-        aligns[align],
-        sticky && stickyEnd,
-        className,
-      )}
-    />
-  );
+  const look =
+    props.scope === "row"
+      ? cx(cellLook({ align, sticky }), "font-medium")
+      : cx(
+          "sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface pc-table-head font-medium text-pc-fg-muted [&>label]:align-top",
+          aligns[align],
+          sticky && stickyEnd,
+        );
+  return <th scope="col" {...props} className={cx(look, className)} />;
 }
 
 export type TableCellProps = Omit<ComponentPropsWithRef<"td">, "align"> & CellOptions;
 
-export function TableCell({ align = "start", sticky, className, ...props }: TableCellProps) {
-  return (
-    <td
-      {...props}
-      className={cx(
-        "pc-table-cell border-t border-pc-fg/10 [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
-        aligns[align],
-        sticky && `${stickyEnd} bg-(--pc-row-fill,var(--color-pc-surface))`,
-        className,
-      )}
-    />
-  );
+export function TableCell({ align, sticky, className, ...props }: TableCellProps) {
+  return <td {...props} className={cx(cellLook({ align, sticky }), className)} />;
 }
 
 export function TableCaption({ className, ...props }: ComponentPropsWithRef<"caption">) {

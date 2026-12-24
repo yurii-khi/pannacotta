@@ -122,7 +122,7 @@ it("passes each part's ref and other props to its own element", () => {
   expect(refs.table.current).toHaveClass("min-w-96", "border-separate");
   expect(refs.caption.current).toHaveClass("sr-only", "pc-table-caption");
   expect(refs.th.current).toHaveAttribute("scope", "row");
-  expect(refs.th.current).toHaveClass("w-24", "pc-table-head");
+  expect(refs.th.current).toHaveClass("w-24", "pc-table-cell");
   expect(refs.tr.current).toHaveAttribute("tabindex", "0");
   expect(refs.tr.current).toHaveClass("h-12");
   expect(refs.td.current).toHaveAttribute("colspan", "2");
@@ -649,17 +649,30 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("cell"))).toEqual([]);
 });
 
-it("highlights a row header with its selected row when colours are forced", () => {
+it("lays a row header out as its row's first cell, on the row's own colour", () => {
   render(
     <table>
       <tbody>
         <TableRow selected>
           <TableHead scope="row">Ada</TableHead>
+          <TableCell>Oslo</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableHead scope="row" sticky="end">
+            Ben
+          </TableHead>
         </TableRow>
       </tbody>
     </table>,
   );
+  const ada = screen.getByRole("rowheader", { name: "Ada" });
 
-  expect(screen.getByRole("row").className).toContain("forced-colors:[&>.sticky]:[background:");
-  expect(screen.getByRole("rowheader")).toHaveClass("sticky");
+  expect(ada).toHaveClass(...screen.getByRole("cell").classList, "font-medium");
+  expect(ada).not.toHaveClass("sticky");
+  expect(ada.className).not.toMatch(/\bbg-|text-pc-fg-muted|pc-table-head|top-0/);
+  expect(screen.getByRole("rowheader", { name: "Ben" })).toHaveClass(
+    "sticky",
+    "end-0",
+    "bg-(--pc-row-fill,var(--color-pc-surface))",
+  );
 });
