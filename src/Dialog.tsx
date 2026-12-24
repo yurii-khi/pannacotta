@@ -3,10 +3,11 @@ import { useId, useLayoutEffect, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
+import { tabStops } from "./focus";
 import { joinIds, PortalRoot } from "./floating";
 import { IconButton } from "./IconButton";
 import { closeModal, enterModal, leaveModal } from "./modals";
-import { focusable, useScroller } from "./scroller";
+import { useScroller } from "./scroller";
 import { Close } from "./tone";
 
 type Heading =
@@ -53,7 +54,7 @@ function Modal({
     if (open && !dialog?.open) {
       dialog?.showModal();
       const body = scroller.current;
-      if (body === document.activeElement) body?.querySelector<HTMLElement>(focusable)?.focus();
+      if (body && body === document.activeElement) tabStops(body)[0]?.focus();
     }
     if (!open && dialog?.open) dialog.close();
     if (!open || !dialog) return;

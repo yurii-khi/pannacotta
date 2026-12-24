@@ -63,10 +63,47 @@ it("makes a table a tab stop only while its pane scrolls and holds nothing to fo
   rerender(<Orders action />);
   await vi.waitFor(() => expect(table).not.toHaveAttribute("tabindex"));
 
+  screen.getByRole("button").hidden = true;
+  await vi.waitFor(() => expect(table).toHaveAttribute("tabindex", "0"));
+  screen.getByRole("button", { hidden: true }).hidden = false;
+  await vi.waitFor(() => expect(table).not.toHaveAttribute("tabindex"));
+
   rerender(<Orders action busy />);
   await vi.waitFor(() => expect(table).toHaveAttribute("tabindex", "0"));
   overflow(pane, 100);
   expect(table).not.toHaveAttribute("tabindex");
+});
+
+it.each([
+  ["a hidden button", <button key="hidden" type="button" hidden />],
+  ["a button Tab skips", <button key="skipped" type="button" tabIndex={-1} />],
+  ["an inert link", <a key="inert" href="#3100" inert aria-label="Open" />],
+  [
+    "a disabled fieldset",
+    <fieldset key="fieldset" disabled>
+      <input aria-label="Name" />
+    </fieldset>,
+  ],
+  [
+    "a closed dialog",
+    <Dialog key="dialog" open={false} onOpenChange={() => {}} aria-label="Edit">
+      <button type="button">Save</button>
+    </Dialog>,
+  ],
+])("keeps a scrolling table a tab stop when all it holds is %s", (_, content) => {
+  render(
+    <Table aria-label="Orders">
+      <TableBody>
+        <TableRow>
+          <TableCell>{content}</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>,
+  );
+  const table = screen.getByRole("table", { name: "Orders" });
+
+  overflow(table.parentElement as HTMLElement, 300);
+  expect(table).toHaveAttribute("tabindex", "0");
 });
 
 it("makes a dialog's body a tab stop while it scrolls and holds nothing to focus", () => {

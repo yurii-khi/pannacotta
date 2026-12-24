@@ -1,9 +1,10 @@
 import { useMergeRefs } from "@floating-ui/react";
-import { createContext, use, useId, useLayoutEffect, useRef, useState } from "react";
+import { createContext, use, useId, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import type { RenderLinkTarget } from "./buttonParts";
 import { cx } from "./cx";
 import { inlineArrows } from "./direction";
+import { reachable, useRove } from "./focus";
 
 type Activation = "automatic" | "manual";
 
@@ -72,40 +73,22 @@ export function Tabs({
   );
 }
 
-function enabledTabs(list: Element | null) {
-  return [
-    ...(list?.querySelectorAll<HTMLButtonElement>(
-      '[role="tab"]:enabled:not([hidden], :scope [hidden] *)',
-    ) ?? []),
-  ];
-}
+const tabs = '[role="tab"]:not([hidden], :scope [hidden] *)';
 
 export function TabList({ className, ref, ...props }: TabListProps) {
   useTabs("TabList");
   const list = useRef<HTMLDivElement>(null);
   const listRef = useMergeRefs([ref, list]);
 
-  useLayoutEffect(() => {
-    const rove = () => {
-      const enabled = enabledTabs(list.current);
-      const stop =
-        enabled.find((tab) => tab.getAttribute("aria-selected") === "true") ?? enabled[0];
-      for (const tab of enabled) {
-        const tabIndex = tab === stop ? 0 : -1;
-        if (tab.tabIndex !== tabIndex) tab.tabIndex = tabIndex;
-      }
-    };
-    rove();
-    const observer = new MutationObserver(rove);
-    if (list.current) {
-      observer.observe(list.current, {
-        childList: true,
-        subtree: true,
-        attributeFilter: ["disabled", "aria-selected", "hidden"],
-      });
+  const rove = () => {
+    const enabled = list.current ? reachable(list.current, tabs) : [];
+    const stop = enabled.find((tab) => tab.getAttribute("aria-selected") === "true") ?? enabled[0];
+    for (const tab of list.current?.querySelectorAll<HTMLElement>(tabs) ?? []) {
+      const tabIndex = tab === stop ? 0 : -1;
+      if (tab.tabIndex !== tabIndex) tab.tabIndex = tabIndex;
     }
-    return () => observer.disconnect();
-  });
+  };
+  useRove(list, rove, ["disabled", "aria-selected", "hidden"]);
 
   return (
     <div
@@ -157,10 +140,11 @@ export function Tab({
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-        const list = event.currentTarget.closest('[role="tablist"]');
-        const enabled = enabledTabs(list);
+        const list = event.currentTarget.closest<HTMLElement>('[role="tablist"]');
+        if (!list) return;
+        const enabled = reachable(list, tabs);
         const index = enabled.indexOf(event.currentTarget);
-        if (!list || index < 0) return;
+        if (index < 0) return;
         const [previousKey, nextKey] = inlineArrows(list);
         const next = {
           [previousKey]: (index - 1 + enabled.length) % enabled.length,

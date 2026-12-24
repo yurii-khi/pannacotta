@@ -1,0 +1,45 @@
+import { useLayoutEffect } from "react";
+import type { RefObject } from "react";
+
+const native = 'a[href], button, input:not([type="hidden"]), select, textarea, summary';
+
+export function canFocus(element: HTMLElement) {
+  return (
+    !element.matches(":disabled") &&
+    !element.closest("[inert]") &&
+    (element.checkVisibility?.({ visibilityProperty: true }) ??
+      !element.closest("[hidden], dialog:not([open])"))
+  );
+}
+
+export function tabStops(root: HTMLElement) {
+  const controls = root.querySelectorAll<HTMLElement>(
+    `:is(${native}, [tabindex]:not(table)):not([tabindex^="-"])`,
+  );
+  return [...controls].filter(canFocus);
+}
+
+export function reachable(root: HTMLElement, selector: string) {
+  const items = [...root.querySelectorAll<HTMLElement>(selector)];
+  return items.filter(canFocus(root) ? canFocus : (item) => !item.matches(":disabled"));
+}
+
+export function useRove(
+  root: RefObject<HTMLElement | null>,
+  rove: () => void,
+  attributeFilter: string[],
+) {
+  useLayoutEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    rove();
+    const content = new MutationObserver(rove);
+    content.observe(node, { childList: true, subtree: true, attributeFilter });
+    const size = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(rove);
+    size?.observe(node);
+    return () => {
+      content.disconnect();
+      size?.disconnect();
+    };
+  });
+}
