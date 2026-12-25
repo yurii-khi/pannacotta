@@ -156,13 +156,15 @@ export function TableHead({ align = "start", sticky, className, ...props }: Tabl
 
 export type TableCellProps = Omit<ComponentPropsWithRef<"td">, "align"> & CellOptions;
 
-export function TableCell({ align, sticky, className, ...props }: TableCellProps) {
+export function TableCell({ align, sticky, className, children, ...props }: TableCellProps) {
   return (
     <td
       {...props}
       data-pc-pinned={sticky && ""}
       className={cx(cellLook({ align, sticky }), className)}
-    />
+    >
+      {align === "number" ? <bdi dir="ltr">{children}</bdi> : children}
+    </td>
   );
 }
 
@@ -182,7 +184,7 @@ export function TableSortButton({
       type="button"
       {...props}
       className={cx(
-        "pc-table-sort items-center align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse [.text-right>&:not(:where([dir=rtl]_*):not([dir=rtl]_[dir=ltr]_*))]:flex-row-reverse",
+        "pc-table-sort items-center align-top hover:text-pc-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary [.text-end>&]:flex-row-reverse [.text-right>&]:relative [.text-right>&]:pl-4",
         className,
       )}
     >
@@ -193,7 +195,7 @@ export function TableSortButton({
         stroke="currentColor"
         strokeWidth="2"
         aria-hidden="true"
-        className="invisible size-3 shrink-0 [th[aria-sort=ascending]_&]:visible [th[aria-sort=descending]_&]:visible [th[aria-sort=descending]_&]:rotate-180"
+        className="invisible size-3 shrink-0 [.text-right>*>&]:absolute [.text-right>*>&]:inset-y-0 [.text-right>*>&]:left-0 [.text-right>*>&]:my-auto [th[aria-sort=ascending]_&]:visible [th[aria-sort=descending]_&]:visible [th[aria-sort=descending]_&]:rotate-180"
       >
         <path d="M8 13V3M4 7l4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
