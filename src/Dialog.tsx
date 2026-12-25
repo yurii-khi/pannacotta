@@ -24,12 +24,16 @@ type ModalProps = Omit<
     onOpenChange: (open: boolean) => void;
     closeLabel?: string | undefined;
     footer?: ReactNode;
-    children: ReactNode;
+    children?: ReactNode;
   };
 
 export type DialogProps = ModalProps & { description?: ReactNode };
 
-export type DrawerProps = ModalProps & { closeLabel: string; side?: "start" | "end" | undefined };
+export type DrawerProps = ModalProps & {
+  closeLabel: string;
+  side?: "start" | "end" | undefined;
+  children: ReactNode;
+};
 
 const field = 'input:not([type="hidden"]), select, textarea';
 

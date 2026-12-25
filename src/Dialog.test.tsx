@@ -620,6 +620,21 @@ it("dims the page behind it with the scrim token", async () => {
   );
 });
 
+it("asks a question with a description and a footer alone", () => {
+  render(
+    <Dialog
+      open
+      onOpenChange={() => {}}
+      title="Delete it?"
+      description="It cannot be brought back."
+      footer={<button>Delete</button>}
+    />,
+  );
+
+  expect(dialog()).toHaveAccessibleDescription("It cannot be brought back.");
+  expect(screen.getByRole("button", { name: "Delete" })).toBeVisible();
+});
+
 it("keeps a footer in view below the content that scrolls", () => {
   const view = (footer?: string) => (
     <Dialog open onOpenChange={() => {}} title="Address" footer={footer}>
