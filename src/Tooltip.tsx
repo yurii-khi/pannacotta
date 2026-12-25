@@ -11,9 +11,9 @@ import {
 import type { OpenChangeReason } from "@floating-ui/react";
 import { cloneElement, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { cx } from "./cx";
-import { joinIds, useFloatingPanel, withFloatingTree } from "./floating";
-import type { FloatingPlacement, Trigger, TriggerProps } from "./floating";
+import { cx } from "./cx.js";
+import { joinIds, useFloatingPanel, withFloatingTree } from "./floating.js";
+import type { FloatingPlacement, Trigger, TriggerProps } from "./floating.js";
 
 export type TooltipProps = Omit<TriggerProps, "content" | "children"> & {
   content: ReactNode;

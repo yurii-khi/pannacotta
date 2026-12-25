@@ -1,9 +1,9 @@
 import { useId } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { Badge } from "./Badge";
-import { currentMark, hasContent, idleMark } from "./buttonParts";
-import type { RenderLinkTarget } from "./buttonParts";
-import { cx } from "./cx";
+import { Badge } from "./Badge.js";
+import { currentMark, hasContent, idleMark } from "./buttonParts.js";
+import type { RenderLinkTarget } from "./buttonParts.js";
+import { cx } from "./cx.js";
 
 type Target =
   | (Omit<ComponentPropsWithRef<"a">, "children"> & { href: string; render?: undefined })
