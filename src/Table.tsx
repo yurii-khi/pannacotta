@@ -1,5 +1,7 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 import { cx } from "./cx";
+import { GridTable, RowSelectedContext, useGridRow } from "./grid";
+import type { GridProps } from "./grid";
 import { useScroller } from "./scroller";
 import { Skeleton } from "./Skeleton";
 
@@ -12,19 +14,32 @@ export type TableProps = ComponentPropsWithRef<"table"> & {
   fill?: boolean | undefined;
 };
 
+export type TableGridProps = TableProps & GridProps & { role: "grid" };
+
 function measurePinned(pane: HTMLElement) {
   const pinned = pane.querySelector<HTMLElement>("[data-pc-pinned]");
   pane.style.setProperty("--pc-table-pinned", pinned && `${pinned.offsetWidth}px`);
 }
 
-export function Table({
+export const Table: ((props: TableGridProps) => ReactElement) &
+  ((props: TableProps) => ReactElement) = ({
   density = "comfortable",
   striped = false,
   fill = false,
+  selected,
+  onSelectedChange,
+  selectionFollowsFocus,
   className,
   ...props
-}: TableProps) {
+}: TableProps & GridProps) => {
   const { scroller, tabIndex } = useScroller(measurePinned);
+  const table = {
+    tabIndex,
+    ...props,
+    "data-pc-density": density,
+    "data-pc-striped": striped || undefined,
+    className: cx("pc-table border-separate border-spacing-0 outline-none", className),
+  };
 
   return (
     <div
@@ -40,17 +55,20 @@ export function Table({
           fill && "min-h-0 flex-1",
         )}
       >
-        <table
-          tabIndex={tabIndex}
-          {...props}
-          data-pc-density={density}
-          data-pc-striped={striped || undefined}
-          className={cx("pc-table border-separate border-spacing-0 outline-none", className)}
-        />
+        {props.role === "grid" ? (
+          <GridTable
+            {...table}
+            selected={selected}
+            onSelectedChange={onSelectedChange}
+            selectionFollowsFocus={selectionFollowsFocus}
+          />
+        ) : (
+          <table {...table} />
+        )}
       </div>
     </div>
   );
-}
+};
 
 export function TableHeader(props: ComponentPropsWithRef<"thead">) {
   return <thead {...props} />;
@@ -66,9 +84,24 @@ export function TableFooter({ className, ...props }: ComponentPropsWithRef<"tfoo
 
 export type TableRowProps = Omit<ComponentPropsWithRef<"tr">, "aria-selected"> & {
   selected?: boolean | undefined;
+  value?: string | undefined;
 };
 
-export function TableRow({ selected, className, ...props }: TableRowProps) {
+export function TableRow({ value, ...props }: TableRowProps) {
+  return value === undefined ? plainRow(props) : <GridRow {...props} value={value} />;
+}
+
+function GridRow({ value, selected, ...props }: TableRowProps & { value: string }) {
+  const { inGrid, row } = useGridRow(value);
+  const current = selected ?? row.selected;
+  return (
+    <RowSelectedContext value={inGrid ? Boolean(current) : null}>
+      {plainRow({ ...row, ...props, selected: current })}
+    </RowSelectedContext>
+  );
+}
+
+function plainRow({ selected, className, ...props }: Omit<TableRowProps, "value">) {
   return (
     <tr
       {...props}
