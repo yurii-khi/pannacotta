@@ -65,7 +65,8 @@ describe("default.css", () => {
     for (const [, name, value] of mapping.matchAll(
       /var\(--pc-(?!when-)([\w-]+)-dark, (.+)\)\);/g,
     )) {
-      const expected = name === "scrim" ? "theme(--color-pc-scrim)" : dark.get(`pc-${name}`);
+      const expected =
+        name === "scrim" ? "theme(--color-pc-scrim, initial)" : dark.get(`pc-${name}`);
       expect(value, name).toBe(expected);
     }
   });

@@ -461,7 +461,14 @@ selector in your own CSS, after the import:
 ```
 
 A colour you change in your own `@theme` shows in the default look, and in the light
-mode of a theme that leaves it out.
+mode of a theme that leaves it out, but not under `default`, which repeats the library's own values.
+
+These names are the library's: `--color-warm-*`, everything with `pc-` in it, the `data-pc-` attributes and the `.pc-light`
+class. Setting `--color-pc-*` changes a colour everywhere. Setting your own `--color-warm-*` changes the dark surfaces and
+text too, or is overwritten if it comes before the tokens. Leave `--color-pc-raised-picked`, `--color-pc-fg-tint` and
+`--color-pc-fg-tint-line` out of your `@theme`, where they would freeze every theme and mode on one value: give a theme its
+`picked`, `faint` and `divider` instead. If you reset Tailwind's palette with `--color-*: initial`, do it before the tokens
+are imported, or theirs go with it.
 
 ## Develop
 

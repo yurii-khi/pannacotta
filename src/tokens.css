@@ -171,55 +171,82 @@
   [data-pc-theme],
   :where([data-pc-theme]) .dark,
   :where(.dark, [data-pc-theme]) .pc-light {
-    --color-pc-canvas: var(--pc-when-light, var(--pc-canvas-light, theme(--color-pc-canvas)))
+    --color-pc-canvas: var(
+        --pc-when-light,
+        var(--pc-canvas-light, theme(--color-pc-canvas, initial))
+      )
       var(--pc-when-dark, var(--pc-canvas-dark, var(--color-warm-950)));
-    --color-pc-surface: var(--pc-when-light, var(--pc-surface-light, theme(--color-pc-surface)))
+    --color-pc-surface: var(
+        --pc-when-light,
+        var(--pc-surface-light, theme(--color-pc-surface, initial))
+      )
       var(--pc-when-dark, var(--pc-surface-dark, var(--color-warm-900)));
-    --color-pc-inset: var(--pc-when-light, var(--pc-inset-light, theme(--color-pc-inset)))
+    --color-pc-inset: var(--pc-when-light, var(--pc-inset-light, theme(--color-pc-inset, initial)))
       var(--pc-when-dark, var(--pc-inset-dark, var(--color-warm-950)));
-    --color-pc-raised: var(--pc-when-light, var(--pc-raised-light, theme(--color-pc-raised)))
+    --color-pc-raised: var(
+        --pc-when-light,
+        var(--pc-raised-light, theme(--color-pc-raised, initial))
+      )
       var(--pc-when-dark, var(--pc-raised-dark, var(--color-warm-800)));
-    --color-pc-glass: var(--pc-when-light, var(--pc-glass-light, theme(--color-pc-glass)))
+    --color-pc-glass: var(--pc-when-light, var(--pc-glass-light, theme(--color-pc-glass, initial)))
       var(--pc-when-dark, var(--pc-glass-dark, oklch(0.27 0.008 60 / 0.88)));
-    --color-pc-scrim: var(--pc-when-light, var(--pc-scrim-light, theme(--color-pc-scrim)))
-      var(--pc-when-dark, var(--pc-scrim-dark, theme(--color-pc-scrim)));
-    --color-pc-line: var(--pc-when-light, var(--pc-line-light, theme(--color-pc-line)))
+    --color-pc-scrim: var(--pc-when-light, var(--pc-scrim-light, theme(--color-pc-scrim, initial)))
+      var(--pc-when-dark, var(--pc-scrim-dark, theme(--color-pc-scrim, initial)));
+    --color-pc-line: var(--pc-when-light, var(--pc-line-light, theme(--color-pc-line, initial)))
       var(--pc-when-dark, var(--pc-line-dark, var(--color-warm-800)));
-    --color-pc-fg: var(--pc-when-light, var(--pc-fg-light, theme(--color-pc-fg)))
+    --color-pc-fg: var(--pc-when-light, var(--pc-fg-light, theme(--color-pc-fg, initial)))
       var(--pc-when-dark, var(--pc-fg-dark, var(--color-warm-50)));
-    --color-pc-fg-muted: var(--pc-when-light, var(--pc-fg-muted-light, theme(--color-pc-fg-muted)))
+    --color-pc-fg-muted: var(
+        --pc-when-light,
+        var(--pc-fg-muted-light, theme(--color-pc-fg-muted, initial))
+      )
       var(--pc-when-dark, var(--pc-fg-muted-dark, var(--color-warm-400)));
-    --color-pc-primary: var(--pc-when-light, var(--pc-primary-light, theme(--color-pc-primary)))
+    --color-pc-primary: var(
+        --pc-when-light,
+        var(--pc-primary-light, theme(--color-pc-primary, initial))
+      )
       var(--pc-when-dark, var(--pc-primary-dark, oklch(0.72 0.12 262)));
     --color-pc-on-primary: var(
         --pc-when-light,
-        var(--pc-on-primary-light, theme(--color-pc-on-primary))
+        var(--pc-on-primary-light, theme(--color-pc-on-primary, initial))
       )
       var(--pc-when-dark, var(--pc-on-primary-dark, oklch(0.18 0.03 262)));
-    --color-pc-success: var(--pc-when-light, var(--pc-success-light, theme(--color-pc-success)))
+    --color-pc-success: var(
+        --pc-when-light,
+        var(--pc-success-light, theme(--color-pc-success, initial))
+      )
       var(--pc-when-dark, var(--pc-success-dark, oklch(0.72 0.13 152)));
     --color-pc-on-success: var(
         --pc-when-light,
-        var(--pc-on-success-light, theme(--color-pc-on-success))
+        var(--pc-on-success-light, theme(--color-pc-on-success, initial))
       )
       var(--pc-when-dark, var(--pc-on-success-dark, oklch(0.18 0.03 152)));
-    --color-pc-warning: var(--pc-when-light, var(--pc-warning-light, theme(--color-pc-warning)))
+    --color-pc-warning: var(
+        --pc-when-light,
+        var(--pc-warning-light, theme(--color-pc-warning, initial))
+      )
       var(--pc-when-dark, var(--pc-warning-dark, oklch(0.8 0.14 75)));
     --color-pc-on-warning: var(
         --pc-when-light,
-        var(--pc-on-warning-light, theme(--color-pc-on-warning))
+        var(--pc-on-warning-light, theme(--color-pc-on-warning, initial))
       )
       var(--pc-when-dark, var(--pc-on-warning-dark, oklch(0.2 0.04 60)));
-    --color-pc-danger: var(--pc-when-light, var(--pc-danger-light, theme(--color-pc-danger)))
+    --color-pc-danger: var(
+        --pc-when-light,
+        var(--pc-danger-light, theme(--color-pc-danger, initial))
+      )
       var(--pc-when-dark, var(--pc-danger-dark, oklch(0.7 0.16 27)));
     --color-pc-on-danger: var(
         --pc-when-light,
-        var(--pc-on-danger-light, theme(--color-pc-on-danger))
+        var(--pc-on-danger-light, theme(--color-pc-on-danger, initial))
       )
       var(--pc-when-dark, var(--pc-on-danger-dark, oklch(0.18 0.03 27)));
-    --color-pc-info: var(--pc-when-light, var(--pc-info-light, theme(--color-pc-info)))
+    --color-pc-info: var(--pc-when-light, var(--pc-info-light, theme(--color-pc-info, initial)))
       var(--pc-when-dark, var(--pc-info-dark, oklch(0.72 0.1 232)));
-    --color-pc-on-info: var(--pc-when-light, var(--pc-on-info-light, theme(--color-pc-on-info)))
+    --color-pc-on-info: var(
+        --pc-when-light,
+        var(--pc-on-info-light, theme(--color-pc-on-info, initial))
+      )
       var(--pc-when-dark, var(--pc-on-info-dark, oklch(0.18 0.03 232)));
     --pc-divider: var(--pc-when-light, var(--pc-divider-light))
       var(--pc-when-dark, var(--pc-divider-dark));

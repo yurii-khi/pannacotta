@@ -117,6 +117,11 @@ describe("spacing that depends on content", () => {
   });
 });
 
+it.each(["--color-*", "--color-pc-primary"])("builds in an app that resets %s", async (name) => {
+  const { build } = await compile(`${css}\n@theme { ${name}: initial; }\n@tailwind utilities;`);
+  expect(build(["pc-button"])).toContain(".pc-button");
+});
+
 describe("motion", () => {
   it("animates entry only when the user has not asked for reduced motion", async () => {
     const { build } = await compile(`${css}\n@tailwind utilities;`);
