@@ -328,7 +328,7 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
 - **SegmentedControl**: a pill of choices in a `role="group"` named by `aria-label` or `aria-labelledby`. Each
   **Segment** is a button, or a link with `href` or through `render` (as on NavItem). `selected` sets `aria-pressed` on
   a button (`"false"` on the rest) and `aria-current="page"` on a link, and the raised look follows; you keep which one
-  is selected. Each segment is its own tab stop. It wraps where its container is too narrow for one line. Link segments that differ only in search params meet the same router
+  is selected. Each segment is its own tab stop. It wraps where its container is too narrow for one line; in a flex row beside something else, give the row `flex-wrap`. Link segments that differ only in search params meet the same router
   matching as TabNav: tune the router's rule until it marks only the current one.
 - **Dialog**: a modal on the native `<dialog>`, shown while `open` is true; `title` names it from a heading, or it
   needs an `aria-label` or `aria-labelledby`, and `description` describes it. `footer` holds your buttons at the end

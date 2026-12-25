@@ -502,6 +502,10 @@
   padding: calc(var(--spacing) * 0.5);
   border-radius: calc(var(--spacing) * 0.5 + 0.5em + 0.5lh);
   @apply text-pc-body;
+
+  @media (width < 24rem) {
+    flex-shrink: 1;
+  }
 }
 
 @utility pc-tab-list {
