@@ -1,10 +1,10 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { hasContent } from "./buttonParts";
-import { cx } from "./cx";
-import { IconButton } from "./IconButton";
-import type { IconButtonProps } from "./IconButton";
-import { Close, firstLine, ToneMark } from "./tone";
-import type { DataAttributes, Tone } from "./tone";
+import { hasContent } from "./buttonParts.js";
+import { cx } from "./cx.js";
+import { IconButton } from "./IconButton.js";
+import type { IconButtonProps } from "./IconButton.js";
+import { Close, firstLine, ToneMark } from "./tone.js";
+import type { DataAttributes, Tone } from "./tone.js";
 
 export type AlertTone = Tone;
 

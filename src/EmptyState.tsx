@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { hasContent } from "./buttonParts";
-import { cx } from "./cx";
+import { hasContent } from "./buttonParts.js";
+import { cx } from "./cx.js";
 
 export type EmptyStateProps = ComponentPropsWithRef<"div"> & {
   icon?: ReactNode;

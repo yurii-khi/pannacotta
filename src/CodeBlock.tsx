@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode, RefObject } from "react";
-import { Button } from "./Button";
-import { cx } from "./cx";
-import { useScroller } from "./scroller";
+import { Button } from "./Button.js";
+import { cx } from "./cx.js";
+import { useScroller } from "./scroller.js";
 
 export type CodeBlockCopy = {
   label: string;
