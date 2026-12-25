@@ -488,7 +488,7 @@ describe("selection by ticking", () => {
     expect(selected()).toEqual(["Ayr", "Ely"]);
   });
 
-  it("does the same with the keys, and ticks again once the row is ticked", async () => {
+  it("does the same with the keys, and ticks a row again only by itself", async () => {
     const user = userEvent.setup();
     render(<Cities />);
     focus(row("Bath"));
@@ -498,6 +498,8 @@ describe("selection by ticking", () => {
     await user.keyboard("{Shift>}{ArrowUp}{/Shift}");
     expect(selected()).toEqual(["Ayr", "Derby", "Ely"]);
     await user.keyboard(" {Shift>}{ArrowUp}{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Cork", "Derby", "Ely"]);
+    await user.keyboard(" {Shift>}{ArrowDown}{/Shift}");
     expect(selected()).toEqual(["Ayr", "Bath", "Cork", "Derby", "Ely"]);
   });
 
@@ -530,6 +532,37 @@ describe("selection by ticking", () => {
     render(<Cities />);
     fireEvent.keyDown(row("Ayr"), { ...init, ctrlKey: true });
     expect(selected()).toHaveLength(count);
+  });
+
+  it("keeps every unticked row out of a range, not only the last one", async () => {
+    const user = userEvent.setup();
+    render(<Cities initial={cities} />);
+    focus(row("Bath"));
+
+    await user.keyboard(" {ArrowDown}{ArrowDown} {ArrowUp}{ArrowUp}{Shift>}{ArrowUp}{/Shift}");
+    expect(selected()).toEqual(["Cork", "Ely"]);
+    await user.keyboard("{End}{Shift>}{Home}{/Shift}");
+    expect(selected()).toEqual(["Cork", "Ely"]);
+  });
+
+  it("forgets what was unticked with select all and with Escape", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    focus(row("Bath"));
+
+    await user.keyboard("  {Control>}a{/Control}{Escape}{Shift>}{ArrowDown}{/Shift}");
+    expect(selected()).toEqual(["Bath", "Cork"]);
+  });
+
+  it("goes on with a range begun by the keys on a Shift click", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    focus(row("Bath"));
+
+    await user.keyboard("{Shift>}{ArrowDown}");
+    await user.click(tick("Ely"));
+    await user.keyboard("{/Shift}");
+    expect(selected()).toEqual(["Bath", "Cork", "Derby", "Ely"]);
   });
 });
 

@@ -204,6 +204,7 @@ type Range = {
   result: Set<string>;
   end: string;
   unticks: boolean;
+  out: Set<string>;
 };
 
 const sameValues = (a: Set<string>, b: Set<string>) =>
@@ -280,7 +281,7 @@ export function GridTable({
   const [selection] = useState(() => createSelection(selected));
   const range = useRef<Range | null>(null);
   const picked = useRef<string | null>(null);
-  const unticked = useRef<{ values: Set<string>; left: number } | null>(null);
+  const unticked = useRef({ values: new Set<string>(), left: 0 });
   const pressedAt = useRef([0, 0]);
   const [tabStop] = useState(() => createTabStop(selection));
 
@@ -290,12 +291,21 @@ export function GridTable({
 
   const choose = (values: Iterable<string>) => onSelectedChange?.([...values]);
 
+  const forgetUnticked = () => {
+    unticked.current = { values: new Set(), left: 0 };
+  };
+
+  const untickedIn = (now: Set<string>) => {
+    if (now.size === 0 && unticked.current.left > 0) forgetUnticked();
+    return new Set([...unticked.current.values].filter((value) => !now.has(value)));
+  };
+
   const pick = (row: Row) => {
     if (!canSelect(row)) return;
     const value = valueOf(row);
     range.current = null;
     picked.current = value;
-    unticked.current = null;
+    forgetUnticked();
     if (selection.get()?.size !== 1 || !selection.get()?.has(value)) choose([value]);
   };
 
@@ -303,18 +313,17 @@ export function GridTable({
     if (!canSelect(row)) return;
     const next = new Set(selection.get());
     const value = valueOf(row);
+    const values = untickedIn(next);
     range.current = null;
     picked.current = value;
-    unticked.current = next.delete(value) ? { values: new Set([value]), left: next.size } : null;
-    if (!unticked.current) next.add(value);
+    if (next.delete(value)) values.add(value);
+    else {
+      next.add(value);
+      values.delete(value);
+    }
+    unticked.current = { values, left: next.size };
     choose(next);
   };
-
-  const isUnticked = (value: string, now: Set<string>) =>
-    unticked.current !== null &&
-    unticked.current.values.has(value) &&
-    !now.has(value) &&
-    (now.size > 0 || unticked.current.left === 0);
 
   const extend = (node: HTMLTableElement, to: Row, from: string) => {
     const rows = valueRowsOf(node);
@@ -327,10 +336,11 @@ export function GridTable({
       sameValues(range.current.result, now) &&
       range.current;
     const start = values.includes(from) ? from : valueOf(to);
-    const { anchor, base, unticks } = going || {
+    const { anchor, base, unticks, out } = going || {
       anchor: start,
       base: new Set(now),
-      unticks: isUnticked(start, now),
+      unticks: untickedIn(now).has(start),
+      out: untickedIn(now),
     };
     const ends = [values.indexOf(anchor), values.indexOf(valueOf(to))];
     const span = new Set(
@@ -341,9 +351,9 @@ export function GridTable({
     );
     const result = unticks
       ? new Set([...base].filter((value) => !span.has(value)))
-      : new Set([...base, ...span]);
-    range.current = { anchor, base, result, end: valueOf(to), unticks };
-    if (unticks) unticked.current = { values: span.add(anchor), left: result.size };
+      : new Set([...base, ...[...span].filter((value) => !out.has(value))]);
+    range.current = { anchor, base, result, end: valueOf(to), unticks, out };
+    if (unticks) unticked.current = { values: new Set([...out, ...span]), left: result.size };
     choose(result);
   };
 
@@ -366,8 +376,10 @@ export function GridTable({
       else toggle(row);
     } else if (event.ctrlKey || event.metaKey) {
       if (!isLetterA(event)) return false;
+      forgetUnticked();
       choose(new Set([...values, ...valueRowsOf(node).filter(canSelect).map(valueOf)]));
     } else if (event.key === "Escape" && !selectionFollowsFocus && values.size > 0) {
+      forgetUnticked();
       choose([]);
     } else return false;
     return true;
