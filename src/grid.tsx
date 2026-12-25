@@ -28,6 +28,12 @@ const isValueRow = (row: Element | undefined): row is Row => Boolean(row?.matche
 const valueRowsOf = (table: HTMLTableElement) =>
   [...table.rows].filter(isValueRow).filter(canFocusIn(table));
 
+const canSelect = (row: Row) =>
+  !row.matches('[aria-disabled="true"]') &&
+  ![...row.querySelectorAll("[data-pc-row-checkbox]:disabled")].some(
+    (checkbox) => checkbox.closest(valueRow) === row,
+  );
+
 const stopsOf = (row: Row): HTMLElement[] =>
   canFocusIn(row.parentElement as HTMLElement)(row)
     ? [
@@ -270,6 +276,7 @@ export function GridTable({
   const choose = (values: Iterable<string>) => onSelectedChange?.([...values]);
 
   const pick = (row: Row) => {
+    if (!canSelect(row)) return;
     const value = valueOf(row);
     range.current = null;
     picked.current = value;
@@ -277,6 +284,7 @@ export function GridTable({
   };
 
   const toggle = (row: Row) => {
+    if (!canSelect(row)) return;
     const next = new Set(selection.get());
     range.current = null;
     picked.current = valueOf(row);
@@ -285,7 +293,8 @@ export function GridTable({
   };
 
   const extend = (node: HTMLTableElement, to: Row, from: string) => {
-    const values = valueRowsOf(node).map(valueOf);
+    const rows = valueRowsOf(node);
+    const values = rows.map(valueOf);
     const now = selection.get() ?? new Set();
     const going =
       range.current &&
@@ -297,7 +306,12 @@ export function GridTable({
       base: new Set(now),
     };
     const ends = [values.indexOf(anchor), values.indexOf(valueOf(to))];
-    const span = values.slice(Math.min(...ends), Math.max(...ends) + 1);
+    const span = new Set(
+      rows
+        .slice(Math.min(...ends), Math.max(...ends) + 1)
+        .filter(canSelect)
+        .map(valueOf),
+    );
     const result = new Set([...base, ...span]);
     range.current = { anchor, base, result };
     choose(result);
@@ -317,7 +331,7 @@ export function GridTable({
       else toggle(row);
     } else if (event.ctrlKey || event.metaKey) {
       if (event.key.toLowerCase() !== "a") return false;
-      choose(new Set([...values, ...valueRowsOf(node).map(valueOf)]));
+      choose(new Set([...values, ...valueRowsOf(node).filter(canSelect).map(valueOf)]));
     } else if (event.key === "Escape" && !selectionFollowsFocus && values.size > 0) {
       choose([]);
     } else return false;

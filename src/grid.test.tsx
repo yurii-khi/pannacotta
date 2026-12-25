@@ -413,6 +413,50 @@ describe("selection by ticking", () => {
     await user.click(row("Bath"));
     expect(selected()).toEqual(["Bath"]);
   });
+
+  it("passes over a disabled row, and one whose checkbox is disabled", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const view = (follows: boolean) => (
+      <Table
+        role="grid"
+        aria-label="Cities"
+        selected={[]}
+        onSelectedChange={onChange}
+        selectionFollowsFocus={follows}
+      >
+        <TableBody>
+          {cities.map((name) => (
+            <TableRow key={name} value={name} aria-disabled={name === "Bath"}>
+              <TableCell>
+                <TableRowCheckbox aria-label={`Select ${name}`} disabled={name === "Cork"} />
+                <button>Open {name}</button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    );
+    const { rerender } = render(view(false));
+
+    for (const name of ["Bath", "Cork"]) {
+      focus(row(name));
+      expect(row(name)).toHaveFocus();
+      await user.keyboard(" {Control>}");
+      await user.click(row(name));
+      await user.keyboard("{/Control}");
+    }
+    await user.click(tick("Bath"));
+    rerender(view(true));
+    await user.click(row("Bath"));
+    expect(onChange).not.toHaveBeenCalled();
+
+    await user.keyboard("{Control>}a{/Control}");
+    expect(onChange).toHaveBeenLastCalledWith(["Ayr", "Derby", "Ely"]);
+    focus(row("Ayr"));
+    await user.keyboard("{Shift>}{End}{/Shift}");
+    expect(onChange).toHaveBeenLastCalledWith(["Ayr", "Derby", "Ely"]);
+  });
 });
 
 describe("selection that follows focus", () => {

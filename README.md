@@ -273,6 +273,7 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   `selected` lists the values of the selected rows, those on other pages included, and turns selection on. The arrows
   only move; Space, a **TableRowCheckbox** or a Ctrl or Command click toggles a row, Shift with the arrows, Space or a
   click extends a range and keeps what was selected, Ctrl or Command and A adds every row shown, and Escape clears.
+  A row with `aria-disabled`, or with a `disabled` TableRowCheckbox, is reached by the arrows but selected by nothing.
   With `selectionFollowsFocus`, as in a file list without checkboxes, a click or an arrow key selects that row alone,
   Ctrl or Command with an arrow moves without selecting, and Escape is left to you. Only rows whose selection changes
   render again, so in a table of thousands wrap the rows in `memo`.
