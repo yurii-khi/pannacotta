@@ -1,14 +1,14 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { hasContent } from "./buttonParts";
-import { cx } from "./cx";
-import { canBeTabStop, canFocus, tabStops } from "./focus";
-import { joinIds, PortalRoot } from "./floating";
-import { IconButton } from "./IconButton";
-import { closeModal, closeQuietly, isQuiet, leaveModal, openModal } from "./modals";
-import { useScroller } from "./scroller";
-import { Close } from "./tone";
+import { hasContent } from "./buttonParts.js";
+import { cx } from "./cx.js";
+import { canBeTabStop, canFocus, tabStops } from "./focus.js";
+import { joinIds, PortalRoot } from "./floating.js";
+import { IconButton } from "./IconButton.js";
+import { closeModal, closeQuietly, isQuiet, leaveModal, openModal } from "./modals.js";
+import { useScroller } from "./scroller.js";
+import { Close } from "./tone.js";
 
 type Heading =
   | { title: ReactNode; "aria-label"?: undefined; "aria-labelledby"?: undefined }
