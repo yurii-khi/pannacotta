@@ -577,12 +577,12 @@ describe("where focus starts", () => {
     expect(screen.getByRole("treeitem", { name: "Sent" })).toHaveFocus();
   });
 
-  it("stays at the top when the first field is below the fold", () => {
+  it.each([380, 900])("stays at the top when most of the first field is below the fold", (top) => {
     browserFocuses(closeButton);
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
       this: HTMLElement,
     ) {
-      return new DOMRect(0, this.matches("input") ? 900 : 0, 100, 400);
+      return new DOMRect(0, this.matches("input") ? top : 0, 100, this.matches("input") ? 60 : 400);
     });
     render(
       <Dialog open onOpenChange={() => {}} title="Terms" closeLabel="Close">

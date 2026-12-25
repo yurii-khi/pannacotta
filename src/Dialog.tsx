@@ -38,8 +38,9 @@ export type DrawerProps = ModalProps & {
 const field = 'input:not([type="hidden"]), select, textarea';
 
 function focusFirst(body: HTMLElement, first: HTMLElement | undefined) {
-  const fold = body.getBoundingClientRect().bottom;
-  if (first && first.getBoundingClientRect().top <= fold) first.focus();
+  if (!first) return;
+  const { top, height } = first.getBoundingClientRect();
+  if (top + height / 2 <= body.getBoundingClientRect().bottom) first.focus();
 }
 
 function Modal({
