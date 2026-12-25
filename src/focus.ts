@@ -2,6 +2,7 @@ import { useLayoutEffect } from "react";
 import type { RefObject } from "react";
 
 const native = 'a[href], button, input:not([type="hidden"]), select, textarea, summary';
+const roving = 'tr, [role="treeitem"]';
 
 export function canFocus(element: HTMLElement) {
   return (
@@ -12,15 +13,15 @@ export function canFocus(element: HTMLElement) {
   );
 }
 
-export function firstTabStop(root: HTMLElement, selector = "*") {
-  const stops = `:is(${native}, [tabindex]:not(table)):not([tabindex^="-"])`;
-  for (const stop of root.querySelectorAll<HTMLElement>(stops))
-    if (stop.matches(selector) && canFocus(stop)) return stop;
-  return null;
-}
+export const tabStops = (root: HTMLElement) => [
+  ...root.querySelectorAll<HTMLElement>(
+    `:is(${native}, [tabindex]:not(table)):not([tabindex^="-"])`,
+  ),
+];
 
-export const isSkippedByTab = (element: Element | null) =>
-  Boolean(element?.matches(`:is(${native})[tabindex^="-"]`));
+export const firstTabStop = (root: HTMLElement) => tabStops(root).find(canFocus);
+
+export const canBeTabStop = (element: Element) => element.matches(`:is(${native}, ${roving})`);
 
 export function reachable(root: HTMLElement, selector: string) {
   const items = [...root.querySelectorAll<HTMLElement>(selector)];

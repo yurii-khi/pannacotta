@@ -1,6 +1,6 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { createContext, use, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { ComponentPropsWithRef, KeyboardEvent } from "react";
+import type { ComponentPropsWithRef, KeyboardEvent, MouseEvent } from "react";
 import { Checkbox } from "./Checkbox";
 import type { CheckboxProps } from "./Checkbox";
 import { cx } from "./cx";
@@ -18,6 +18,7 @@ type Row = HTMLTableRowElement;
 type Selection = ReturnType<typeof createSelection>;
 
 const pageStep = 10;
+const dragDistance = 4;
 const valueRow = "tr[data-pc-row]";
 
 const canFocusIn = (root: HTMLElement) =>
@@ -27,6 +28,12 @@ const valueOf = (row: Row) => row.dataset.pcRow ?? "";
 const isValueRow = (row: Element | undefined): row is Row => Boolean(row?.matches(valueRow));
 const valueRowsOf = (table: HTMLTableElement) =>
   [...table.rows].filter(isValueRow).filter(canFocusIn(table));
+
+const canSelect = (row: Row) =>
+  !row.matches('[aria-disabled="true"]') &&
+  ![...row.querySelectorAll("[data-pc-row-checkbox]:disabled")].some(
+    (checkbox) => checkbox.closest(valueRow) === row,
+  );
 
 const stopsOf = (row: Row): HTMLElement[] =>
   canFocusIn(row.parentElement as HTMLElement)(row)
@@ -45,7 +52,7 @@ const rowIn = (table: HTMLTableElement, target: Element) => {
 
 function clickedRow(table: HTMLTableElement, target: Element) {
   const hit = target.closest(`${valueRow}, dialog, label, ${editable}, ${focusable}`) ?? undefined;
-  return isValueRow(hit) && rowIn(table, hit) ? hit : null;
+  return isValueRow(hit) && rowIn(table, hit) === hit ? hit : null;
 }
 
 function endsTextSelection(row: Row) {
@@ -124,7 +131,10 @@ function createTabStop(selection: Selection) {
     const { item, row } = last;
     const usable = canFocusIn(node);
     if (node.contains(item) && usable(item)) return item;
-    if (node.contains(row) && usable(row)) return stopsOf(row)[0];
+    const inRow = node.contains(row) && usable(row) && stopsOf(row)[0];
+    if (inRow) return inRow;
+    const same = isValueRow(row) && rows.find((other) => valueOf(other) === valueOf(row));
+    if (same) return same;
     const index = order.indexOf(row);
     const near = [...order.slice(index + 1), ...order.slice(0, Math.max(0, index)).reverse()];
     return near.find((other) => rows.includes(other)) ?? rows[0];
@@ -137,7 +147,7 @@ function createTabStop(selection: Selection) {
     const next = heir(table, rows) ?? [...table.rows].flatMap(stopsOf)[0] ?? null;
     const row = next?.closest("tr");
     if (last && next && row && isValueRow(row)) last = { item: next, row };
-    order = rows;
+    order = [...table.rows];
     setStop(next);
     for (const item of table.querySelectorAll<HTMLElement>(focusable)) {
       if (item !== next && item.tabIndex !== -1) item.tabIndex = -1;
@@ -180,13 +190,23 @@ function createTabStop(selection: Selection) {
       setStop(item);
     },
     blurred: (target: HTMLElement) => {
-      if (target.ownerDocument.activeElement !== target) hasFocus = false;
+      if (target.ownerDocument.activeElement !== target && canFocus(target)) hasFocus = false;
       if (target === stop && !canFocus(target)) settle();
     },
   };
 }
 
-type Range = { anchor: string; base: Set<string>; result: Set<string> };
+const isLetterA = ({ key, code }: KeyboardEvent) =>
+  /^[a-z]$/i.test(key) ? key.toLowerCase() === "a" : code === "KeyA";
+
+type Range = {
+  anchor: string;
+  base: Set<string>;
+  result: Set<string>;
+  end: string;
+  unticks: boolean;
+  out: Set<string>;
+};
 
 const sameValues = (a: Set<string>, b: Set<string>) =>
   a.size === b.size && [...a].every((value) => b.has(value));
@@ -217,7 +237,10 @@ function destination(
     const rows = valueRowsOf(table);
     return inRow(rows[Math.max(0, Math.min(rows.indexOf(row) + by, rows.length - 1))]);
   };
-  const end = (index: number) => (target === row ? valueRowsOf(table) : stopsOf(row)).at(index);
+  const end = (index: number) =>
+    (target === row || event.ctrlKey || event.metaKey ? valueRowsOf(table) : stopsOf(row)).at(
+      index,
+    );
 
   switch (event.key) {
     case back:
@@ -259,6 +282,8 @@ export function GridTable({
   const [selection] = useState(() => createSelection(selected));
   const range = useRef<Range | null>(null);
   const picked = useRef<string | null>(null);
+  const unticked = useRef({ values: new Set<string>(), left: 0 });
+  const pressedAt = useRef([0, 0]);
   const [tabStop] = useState(() => createTabStop(selection));
 
   useLayoutEffect(() => selection.set(selected), [selection, selected]);
@@ -267,43 +292,80 @@ export function GridTable({
 
   const choose = (values: Iterable<string>) => onSelectedChange?.([...values]);
 
+  const forgetUnticked = () => {
+    unticked.current = { values: new Set(), left: 0 };
+  };
+
+  const untickedIn = (now: Set<string>) => {
+    if (now.size === 0 && unticked.current.left > 0) forgetUnticked();
+    return new Set([...unticked.current.values].filter((value) => !now.has(value)));
+  };
+
   const pick = (row: Row) => {
+    if (!canSelect(row)) return;
     const value = valueOf(row);
     range.current = null;
     picked.current = value;
+    forgetUnticked();
     if (selection.get()?.size !== 1 || !selection.get()?.has(value)) choose([value]);
   };
 
   const toggle = (row: Row) => {
+    if (!canSelect(row)) return;
     const next = new Set(selection.get());
+    const value = valueOf(row);
+    const values = untickedIn(next);
     range.current = null;
-    picked.current = valueOf(row);
-    if (!next.delete(picked.current)) next.add(picked.current);
+    picked.current = value;
+    if (next.delete(value)) values.add(value);
+    else {
+      next.add(value);
+      values.delete(value);
+    }
+    unticked.current = { values, left: next.size };
     choose(next);
   };
 
   const extend = (node: HTMLTableElement, to: Row, from: string) => {
-    const values = valueRowsOf(node).map(valueOf);
+    const rows = valueRowsOf(node);
+    const values = rows.map(valueOf);
     const now = selection.get() ?? new Set();
     const going =
       range.current &&
       values.includes(range.current.anchor) &&
+      [range.current.anchor, range.current.end].includes(from) &&
       sameValues(range.current.result, now) &&
       range.current;
-    const { anchor, base } = going || {
-      anchor: values.includes(from) ? from : valueOf(to),
+    const start = values.includes(from) ? from : valueOf(to);
+    const { anchor, base, unticks, out } = going || {
+      anchor: start,
       base: new Set(now),
+      unticks: untickedIn(now).has(start),
+      out: untickedIn(now),
     };
     const ends = [values.indexOf(anchor), values.indexOf(valueOf(to))];
-    const span = values.slice(Math.min(...ends), Math.max(...ends) + 1);
-    const result = new Set([...base, ...span]);
-    range.current = { anchor, base, result };
+    const span = new Set(
+      rows
+        .slice(Math.min(...ends), Math.max(...ends) + 1)
+        .filter(canSelect)
+        .map(valueOf),
+    );
+    const result = unticks
+      ? new Set([...base].filter((value) => !span.has(value)))
+      : new Set([...base, ...[...span].filter((value) => !out.has(value))]);
+    range.current = { anchor, base, result, end: valueOf(to), unticks, out };
+    if (unticks) unticked.current = { values: new Set([...out, ...span]), left: result.size };
     choose(result);
   };
 
   const extendFromPicked = (node: HTMLTableElement, to: Row) => {
     const stop = tabStop.current()?.closest("tr");
-    extend(node, to, picked.current ?? (stop ? valueOf(stop) : ""));
+    extend(node, to, range.current?.anchor ?? picked.current ?? (stop ? valueOf(stop) : ""));
+  };
+
+  const wasDragged = ({ clientX, clientY }: MouseEvent) => {
+    const [x = 0, y = 0] = pressedAt.current;
+    return Math.hypot(clientX - x, clientY - y) > dragDistance;
   };
 
   const selectByKey = (event: KeyboardEvent<HTMLTableElement>, row: Row) => {
@@ -314,9 +376,11 @@ export function GridTable({
       if (event.shiftKey) extendFromPicked(node, row);
       else toggle(row);
     } else if (event.ctrlKey || event.metaKey) {
-      if (event.key.toLowerCase() !== "a") return false;
-      choose(new Set([...values, ...valueRowsOf(node).map(valueOf)]));
+      if (!isLetterA(event)) return false;
+      forgetUnticked();
+      choose(new Set([...values, ...valueRowsOf(node).filter(canSelect).map(valueOf)]));
     } else if (event.key === "Escape" && !selectionFollowsFocus && values.size > 0) {
+      forgetUnticked();
       choose([]);
     } else return false;
     return true;
@@ -355,6 +419,7 @@ export function GridTable({
     },
     onMouseDown: (event) => {
       onMouseDown?.(event);
+      pressedAt.current = [event.clientX, event.clientY];
       if (event.defaultPrevented || !event.shiftKey || !selection.get()) return;
       if (clickedRow(event.currentTarget, event.target as Element)) event.preventDefault();
     },
@@ -366,14 +431,15 @@ export function GridTable({
         extendFromPicked(event.currentTarget, row);
         row.focus();
       } else if (event.ctrlKey || event.metaKey) toggle(row);
-      else if (selectionFollowsFocus && !endsTextSelection(row)) pick(row);
+      else if (selectionFollowsFocus && !(wasDragged(event) && endsTextSelection(row))) pick(row);
     },
     onChange: (event) => {
       onChange?.(event);
       const target = event.target as Element;
       const row = rowIn(event.currentTarget, target);
       if (!row || !selection.get() || !target.matches("[data-pc-row-checkbox]")) return;
-      if ((event.nativeEvent as MouseEvent).shiftKey) {
+      if (target.closest(valueRow) !== row) return;
+      if ((event.nativeEvent as globalThis.MouseEvent).shiftKey) {
         extendFromPicked(event.currentTarget, row);
       } else toggle(row);
     },

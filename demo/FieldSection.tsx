@@ -1,4 +1,4 @@
-import { DateField, SearchField, Select, TextField } from "../src";
+import { DateField, SearchField, Select, TextArea, TextField } from "../src";
 import { Section } from "./Section";
 
 const day = (offset: number) => {
@@ -45,6 +45,19 @@ export function FieldSection() {
           step={0.01}
           defaultValue={1200}
           className="text-end tabular-nums"
+        />
+        <TextArea
+          label="Note"
+          rows={3}
+          placeholder="Ring twice, then wait"
+          description="Printed on the parcel label."
+        />
+        <TextArea
+          label="Description"
+          rows={3}
+          required
+          defaultValue="Oak table, seats six."
+          error="Say what state it is in."
         />
         <DateField
           label="Publish on"
