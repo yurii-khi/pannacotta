@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { compile } from "tailwindcss";
 
 const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
@@ -96,6 +96,11 @@ describe.each([
     expect(contrast(t(text), over([red, green, blue, 0.12], t("surface")))).toBeGreaterThanOrEqual(
       4.5,
     );
+  });
+
+  it.each(textOn(solidSurfaces))("%s in a code block on %s", (text, bg) => {
+    const [red, green, blue] = t("fg");
+    expect(contrast(t(text), over([red, green, blue, 0.05], t(bg)))).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(signals.map((signal) => [`on-${signal}`, signal]))("%s on %s", (text, fill) => {
@@ -221,4 +226,17 @@ describe("forced colours", () => {
       "@media (forced-colors: active) { border: 1px solid CanvasText; background-color: Canvas; backdrop-filter: none; }",
     );
   });
+});
+
+it("has a rule for every pc class the components put on", async () => {
+  const { build } = await compile(`${css}\n@tailwind utilities;`);
+  const sources = readdirSync("src").filter((file) => /^(?!.*\.test).*\.tsx$/.test(file));
+  const classes = new Set(
+    sources.flatMap((file) =>
+      readFileSync(`src/${file}`, "utf8").match(/(?<=["\s])pc-[a-z-]+(?=["\s])/g),
+    ),
+  );
+  const missing = [...classes].filter((name) => name && !build([name]).includes(`.${name}`));
+
+  expect(missing).toEqual([]);
 });
