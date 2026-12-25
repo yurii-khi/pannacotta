@@ -91,6 +91,13 @@ describe.each([
     expect(contrast(t(text), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(["fg", "fg-muted", "danger"])("%s on a selected table row", (text) => {
+    const [red, green, blue] = t("primary");
+    expect(contrast(t(text), over([red, green, blue, 0.12], t("surface")))).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  });
+
   it.each(signals.map((signal) => [`on-${signal}`, signal]))("%s on %s", (text, fill) => {
     expect(contrast(t(text), t(fill))).toBeGreaterThanOrEqual(4.5);
   });
@@ -147,6 +154,19 @@ describe("shadows", () => {
       expect(value(".dark"), variable).toBeDefined();
       expect(value(".dark"), variable).not.toBe(value(":root"));
     }
+  });
+});
+
+describe("spacing that depends on content", () => {
+  it("wraps a segmented control only in a narrow container, and collapses an empty table state", async () => {
+    const { build } = await compile(`${css}
+@tailwind utilities;`);
+    const output = build(["pc-segmented", "pc-table-state"]).replace(/\s+/g, " ");
+
+    expect(output).toMatch(
+      /\.pc-segmented \{ display: inline-flex; flex-wrap: wrap; flex-shrink: 0; width: max-content; max-width: 100%;[^}]* \+ 0\.5lh\);/,
+    );
+    expect(output).toMatch(/\.pc-table-state \{ [^&]*&:where\(:not\(:empty\)\) \{ padding:/);
   });
 });
 

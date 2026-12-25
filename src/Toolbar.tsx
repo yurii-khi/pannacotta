@@ -1,8 +1,9 @@
 import { useMergeRefs } from "@floating-ui/react";
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import type { ComponentPropsWithRef } from "react";
 import { cx } from "./cx";
 import { inlineArrows } from "./direction";
+import { reachable, useRove } from "./focus";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 
@@ -15,7 +16,7 @@ export type ToolbarProps = Omit<ComponentPropsWithRef<"div">, "aria-label" | "ar
 const editable =
   'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=image], [type=hidden])';
 
-const focusable = `:is(button, a[href], input, select, textarea, [tabindex]):not([aria-hidden="true"], [data-floating-ui-focus-guard], [hidden], :scope [hidden] *, :scope [data-pc-field] *, :scope [role=tablist] *, input[type=hidden], ${editable})`;
+const focusable = `:is(button, a[href], input, select, textarea, [tabindex]):not([aria-hidden="true"], [data-floating-ui-focus-guard], [hidden], :scope [hidden] *, :scope dialog *, :scope [data-pc-field] *, :scope [role=tablist] *, input[type=hidden], ${editable})`;
 
 export function Toolbar({
   orientation = "horizontal",
@@ -30,30 +31,18 @@ export function Toolbar({
   const active = useRef<HTMLElement | null>(null);
   const rootRef = useMergeRefs([ref, root]);
 
-  const candidates = () => [...(root.current?.querySelectorAll<HTMLElement>(focusable) ?? [])];
-  const items = () => candidates().filter((item) => !item.matches(":disabled"));
+  const items = () => (root.current ? reachable(root.current, focusable) : []);
 
   const rove = () => {
     const list = items();
     if (!active.current || !list.includes(active.current)) active.current = list[0] ?? null;
-    for (const item of candidates()) {
+    for (const item of root.current?.querySelectorAll<HTMLElement>(focusable) ?? []) {
       const tabIndex = item === active.current ? 0 : -1;
       if (item.tabIndex !== tabIndex) item.tabIndex = tabIndex;
     }
   };
 
-  useLayoutEffect(() => {
-    rove();
-    const observer = new MutationObserver(rove);
-    if (root.current) {
-      observer.observe(root.current, {
-        childList: true,
-        subtree: true,
-        attributeFilter: ["disabled", "tabindex", "hidden"],
-      });
-    }
-    return () => observer.disconnect();
-  });
+  useRove(root, rove, ["disabled", "tabindex", "hidden"]);
 
   return (
     <div

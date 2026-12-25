@@ -15,7 +15,7 @@ export default function TableStateRowExample() {
       <TableHeader>
         <TableRow>
           <TableHead>Part</TableHead>
-          <TableHead align="end">Count</TableHead>
+          <TableHead align="number">Count</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

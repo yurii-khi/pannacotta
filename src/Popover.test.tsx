@@ -213,3 +213,21 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
 
   expect(await losingOverrides(await screen.findByRole("dialog"))).toEqual([]);
 });
+
+it("reads in its trigger's direction, and a tooltip likewise", async () => {
+  const user = userEvent.setup();
+  render(
+    <div style={{ direction: "rtl" }}>
+      <Popover label="Filters" defaultOpen trigger={<button type="button">Filter</button>}>
+        Body
+      </Popover>
+      <Tooltip content="Add a row" delay={0}>
+        <button type="button">Add</button>
+      </Tooltip>
+    </div>,
+  );
+
+  expect(await screen.findByRole("dialog", { name: "Filters" })).toHaveAttribute("dir", "rtl");
+  await user.hover(screen.getByRole("button", { name: "Add" }));
+  expect(await screen.findByRole("tooltip")).toHaveAttribute("dir", "rtl");
+});

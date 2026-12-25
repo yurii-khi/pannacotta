@@ -154,6 +154,20 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("button", { name: "lg" }))).toEqual([]);
 });
 
+it.each(["primary", "secondary", "ghost", "danger"] as const)(
+  "lights up a %s button only while it can be pressed",
+  (variant) => {
+    render(<Button variant={variant}>Save</Button>);
+    const lit = [...screen.getByRole("button").classList].filter((name) =>
+      /:(hover|active):/.test(name),
+    );
+
+    expect(lit).not.toEqual([]);
+    for (const name of lit)
+      expect(name).toMatch(/^enabled:not-aria-busy:not-aria-disabled:(hover|active):/);
+  },
+);
+
 it("dims and stops lighting up while aria-disabled, but not while loading", () => {
   render(
     <>
@@ -172,4 +186,12 @@ it("dims and stops lighting up while aria-disabled, but not while loading", () =
   expect(screen.getByRole("button", { name: "Save" }).className).not.toMatch(
     /(^|\s)enabled:not-aria-busy:(hover|active):/,
   );
+});
+
+it("moves a secondary button's hover towards the text colour, so it shows on any surface", () => {
+  render(<Button>Cancel</Button>);
+  const hover =
+    "enabled:not-aria-busy:not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--color-pc-raised)_95%,var(--color-pc-fg))]";
+
+  expect(screen.getByRole("button")).toHaveClass("bg-pc-raised", hover);
 });

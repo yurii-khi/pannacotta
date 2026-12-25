@@ -116,7 +116,7 @@ export const families: Record<string, Partial<Record<ComponentName, Entry>>> = {
     Segment: { says: "One choice; pressed when it is the current one.", keys: pressOrFollow },
     Tabs: { says: "Holds which tab is selected; its tabs and panels pair up by value." },
     TabList: { says: "The row of tabs, one tab stop for all of them.", keys: tabKeys },
-    Tab: { says: "One tab; it is selected as soon as it takes focus.", keys: tabKeys },
+    Tab: { says: "One tab; the arrow keys or a click select it.", keys: tabKeys },
     TabPanel: { says: "What a tab shows; hidden panels stay mounted and keep their state." },
   },
   Data: {
@@ -142,9 +142,9 @@ export const families: Record<string, Partial<Record<ComponentName, Entry>>> = {
     TableHeader: { says: "The group of header rows, which stays in view." },
     TableBody: { says: "The group of data rows." },
     TableFooter: { says: "The group of closing rows, such as a total." },
-    TableRow: { says: "A row that lights on hover and is raised while selected." },
+    TableRow: { says: "A row that lights on hover and is tinted while selected." },
     TableHead: { says: 'The header of a column, or of a row with scope="row".' },
-    TableCell: { says: "One cell; aligned to the end it sets figures in line." },
+    TableCell: { says: "One cell; aligned as numbers, its figures line up." },
     TableSortButton: {
       says: "The button in a sortable header; its arrow follows the column’s aria-sort.",
       keys: press,

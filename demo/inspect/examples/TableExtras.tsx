@@ -17,7 +17,7 @@ export default function TableExtrasExample() {
       <TableHeader>
         <TableRow>
           <TableHead>Part</TableHead>
-          <TableHead align="end">Price</TableHead>
+          <TableHead align="number">Price</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody data-inspect="TableSkeletonRows">
@@ -26,7 +26,7 @@ export default function TableExtrasExample() {
       <TableFooter data-inspect="TableFooter">
         <TableRow>
           <TableCell>Total so far</TableCell>
-          <TableCell align="end">€ 64.00</TableCell>
+          <TableCell align="number">€ 64.00</TableCell>
         </TableRow>
       </TableFooter>
     </Table>

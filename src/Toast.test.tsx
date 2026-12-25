@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, use, useEffect, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -356,6 +356,44 @@ describe("while a modal is open", () => {
     expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
   });
 
+  it("keeps waiting for the pointer when the browser reports the close later", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { rerender } = render(<Page confirm />);
+    show({ title: "Draft saved", duration: 1000 });
+
+    fireEvent(modal("Confirm"), Object.assign(new Event("beforetoggle"), { newState: "closed" }));
+    await user.hover(toastNamed("Draft saved"));
+    rerender(<Page />);
+    elapse(1000);
+    expect(screen.getByText("Draft saved")).toBeInTheDocument();
+  });
+
+  it("stays under a modal opened after a dialog of its own", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    function Details() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Details
+          </button>
+          <Dialog open={open} onOpenChange={setOpen} aria-label="Upload details">
+            Too large
+          </Dialog>
+        </>
+      );
+    }
+    const { rerender } = render(<Page />);
+    show({ title: "Upload failed", description: <Details />, duration: Infinity });
+    await user.click(screen.getByRole("button", { name: "Details" }));
+
+    rerender(<Page confirm />);
+    expect(modal("Confirm")).toContainElement(modal("Upload details"));
+    expect(vi.mocked(HTMLDialogElement.prototype.showModal).mock.contexts.at(-1)).toBe(
+      modal("Confirm"),
+    );
+  });
+
   it("leaves a modal before it closes, so its toasts don't enter again, but not for a popover in it", () => {
     const onBeforeToggle = vi.fn();
     render(
@@ -386,6 +424,55 @@ describe("while a modal is open", () => {
     elapse(1000);
     active.mockRestore();
     expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+  });
+
+  it("sits in the inner one of two opened at once", () => {
+    render(
+      <ToastProvider>
+        <Dialog open onOpenChange={() => {}} aria-label="Edit">
+          <Dialog open onOpenChange={() => {}} aria-label="Discard?">
+            Body
+          </Dialog>
+        </Dialog>
+      </ToastProvider>,
+    );
+
+    expect(modal("Discard?")).toContainElement(region());
+  });
+
+  it("forgets the modal, and the pointer, while the app is suspended", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    let resolve = () => {};
+    const loaded = new Promise<void>((done) => (resolve = done));
+    const Rows = () => {
+      use(loaded);
+      return null;
+    };
+    const view = (confirm: boolean, loading: boolean) => (
+      <Suspense fallback="Loading">
+        <Page confirm={confirm} />
+        {loading && <Rows />}
+      </Suspense>
+    );
+    const { rerender } = render(view(true, false));
+    show({ title: "Draft saved", duration: 1000 });
+    show({
+      title: "Upload failed",
+      duration: Infinity,
+      description: (
+        <Popover label="Why" trigger={<button type="button">Why?</button>}>
+          Too large
+        </Popover>
+      ),
+    });
+    await user.hover(toastNamed("Draft saved"));
+
+    await act(async () => rerender(view(false, true)));
+    await act(async () => resolve());
+    elapse(1000);
+    expect(screen.queryByText("Draft saved")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Why?" }));
+    expect((await screen.findByText("Too large")).closest("dialog")).toBeNull();
   });
 
   it("leaves nothing in the modal when the provider unmounts", () => {
@@ -560,4 +647,72 @@ it("has its live regions on the page before a toast raised on load arrives", () 
 
   render(app, { container, hydrate: true });
   expect(status).toHaveTextContent("Welcome back");
+});
+
+it("gives focus back to where a mouse click on a toast took it from", async () => {
+  const user = setup();
+  show({ title: "First", duration: Infinity, action: { label: "Undo" } });
+  show({ title: "Second", duration: 1000 });
+  const page = screen.getByRole("button", { name: "Page" });
+  page.focus();
+
+  await user.click(screen.getByRole("button", { name: "Undo" }));
+  expect(page).toHaveFocus();
+  fireEvent.pointerLeave(screen.getByRole("region"));
+  elapse(1000);
+  expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+});
+
+it("forgets where focus came from once it leaves the toasts", async () => {
+  const user = setup();
+  show({ title: "Draft saved", duration: Infinity });
+  const page = screen.getByRole("button", { name: "Page" });
+  await user.tab();
+  await user.tab();
+  await user.tab({ shift: true });
+  page.blur();
+
+  await user.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(page).not.toHaveFocus();
+});
+
+it("gives focus back past a popover it opened, from the keyboard and the mouse", async () => {
+  const user = setup();
+  const page = screen.getByRole("button", { name: "Page" });
+  const why = (
+    <Popover label="Reason" trigger={<button type="button">Why?</button>}>
+      <button type="button">Got it</button>
+    </Popover>
+  );
+  const openAndClose = async () => {
+    page.focus();
+    await user.tab();
+    await user.keyboard("{Enter}");
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Got it" })).toHaveFocus());
+    await user.keyboard("{Escape}");
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Why?" })).toHaveFocus());
+  };
+
+  show({ title: "Upload failed", description: why, duration: Infinity });
+  await openAndClose();
+  await user.tab();
+  await user.keyboard("{Enter}");
+  expect(page).toHaveFocus();
+
+  show({ title: "Upload failed", description: why, duration: Infinity });
+  await openAndClose();
+  await user.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(page).toHaveFocus();
+});
+
+it("gives focus back in a browser whose buttons take none from a click", async () => {
+  const user = setup();
+  show({ title: "Draft saved", duration: Infinity });
+  const page = screen.getByRole("button", { name: "Page" });
+  const dismiss = screen.getByRole("button", { name: "Dismiss" });
+  page.focus();
+  dismiss.addEventListener("click", () => dismiss.blur(), { capture: true });
+
+  await user.click(dismiss);
+  expect(page).toHaveFocus();
 });

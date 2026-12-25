@@ -145,15 +145,18 @@ export function Workshop({ roomy }: { roomy: boolean }) {
             </div>
             {adding && <NewRepair onSave={add} onCancel={closeForm} />}
             <div>
-              <TableSelectionBar data-inspect="TableSelectionBar" className="not-empty:mb-4">
-                {picked.length > 0 && (
-                  <>
-                    <span className="me-auto">{picked.length} selected</span>
+              <TableSelectionBar
+                data-inspect="TableSelectionBar"
+                className="not-empty:mb-4"
+                actions={
+                  picked.length > 0 && (
                     <Button data-inspect="Button/collected" size="sm" onClick={collect}>
                       Mark as collected
                     </Button>
-                  </>
-                )}
+                  )
+                }
+              >
+                {picked.length > 0 && `${picked.length} selected`}
               </TableSelectionBar>
               {shown.length > 0 ? (
                 <RepairTable

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRef, useEffect, useState } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Tree, TreeItem } from "./Tree";
@@ -237,7 +237,7 @@ it("keeps one tab stop when the selected item is collapsed away or the focused i
 
   await user.click(screen.getByText("Music"));
   rerender(<Files selected="q1" expanded={["docs"]} music={false} />);
-  expect(stops()).toEqual([item("Reports")]);
+  expect(stops()).toEqual([item("Photos")]);
 });
 
 function Late({ change }: { change: "hide" | "remove" | "rename" }) {
@@ -402,4 +402,91 @@ it.each([
     const selector = turned?.slice(2, turned.indexOf("]:")).replaceAll("_", " ");
     expect(element?.matches(selector ?? "")).toBe(flipped);
   }
+});
+
+describe("when the focused item is removed", () => {
+  const view = (values: string[]) => (
+    <>
+      <button type="button">Elsewhere</button>
+      <Tree aria-label="Files" defaultExpanded={["docs"]}>
+        <TreeItem value="docs" label="docs">
+          {values.map((value) => (
+            <TreeItem key={value} value={value} label={value} />
+          ))}
+        </TreeItem>
+        <TreeItem value="music" label="music" />
+      </Tree>
+    </>
+  );
+  const item = (name: string) => screen.getByRole("treeitem", { name });
+
+  it.each([
+    ["the next one", ["a", "b", "c"], "b", ["a", "c"], "c"],
+    ["the one before the last", ["a", "b"], "b", ["a"], "a"],
+    ["the first that replaces it", ["loading"], "loading", ["x", "y"], "x"],
+    ["the parent of the only one", ["a"], "a", [], "docs"],
+  ])("focuses %s", async (_, before, focused, after, next) => {
+    const { rerender } = render(view(before));
+    act(() => item(focused).focus());
+
+    rerender(view(after));
+    await vi.waitFor(() => expect(item(next)).toHaveFocus());
+  });
+
+  it("leaves focus alone once it has left the tree", async () => {
+    const { rerender } = render(view(["a", "b"]));
+    act(() => item("a").focus());
+    act(() => item("a").blur());
+
+    rerender(view(["b"]));
+    await vi.waitFor(() => expect(item("docs")).toHaveAttribute("tabindex", "0"));
+    expect(document.body).toHaveFocus();
+  });
+});
+
+it("leaves focus in a field while the emptied tree fills again", async () => {
+  const view = (values: string[]) => (
+    <>
+      <input aria-label="Search" />
+      <Tree aria-label="Files">
+        {values.map((value) => (
+          <TreeItem key={value} value={value} label={value} />
+        ))}
+      </Tree>
+    </>
+  );
+  const { rerender } = render(view(["a"]));
+  act(() => item("a").focus());
+  rerender(view([]));
+  act(() => screen.getByRole("textbox").focus());
+
+  rerender(view(["b"]));
+  await vi.waitFor(() => expect(item("b")).toHaveAttribute("tabindex", "0"));
+  expect(screen.getByRole("textbox")).toHaveFocus();
+});
+
+it("moves focus to the parent when the focused item is collapsed away behind another window", () => {
+  const { rerender } = render(<Files expanded={["docs", "reports"]} />);
+  act(() => item("Q1 summary").focus());
+
+  fireEvent.blur(item("Q1 summary"));
+  rerender(<Files expanded={[]} />);
+
+  expect(item("Documents 3")).toHaveFocus();
+});
+
+it("stays on an open branch that holds no items yet", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tree aria-label="Files" defaultExpanded={["docs"]}>
+      <TreeItem value="docs" label="Documents">
+        <li>Loading</li>
+      </TreeItem>
+      <TreeItem value="music" label="Music" />
+    </Tree>,
+  );
+
+  await user.tab();
+  await user.keyboard("{ArrowRight}");
+  expect(item("Documents")).toHaveFocus();
 });
