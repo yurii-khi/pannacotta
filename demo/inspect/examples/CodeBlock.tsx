@@ -7,7 +7,7 @@ export default function CodeBlockExample() {
       label="Install"
       copy={{ label: "Copy", copied: "Copied", failed: "Not copied" }}
     >
-      npm install pannacotta
+      npm install react@19 tailwindcss@4
     </CodeBlock>
   );
 }

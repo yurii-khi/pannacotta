@@ -10,9 +10,9 @@ import {
 } from "@floating-ui/react";
 import { cloneElement, useState } from "react";
 import type { ReactNode } from "react";
-import { cx } from "./cx";
-import { joinIds, useFloatingPanel, withFloatingTree } from "./floating";
-import type { FloatingPlacement, Trigger, TriggerProps } from "./floating";
+import { cx } from "./cx.js";
+import { joinIds, useFloatingPanel, withFloatingTree } from "./floating.js";
+import type { FloatingPlacement, Trigger, TriggerProps } from "./floating.js";
 
 type Name =
   | { label: string; "aria-labelledby"?: undefined }

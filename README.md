@@ -112,7 +112,7 @@ import {
 </Popover>
 <TextField label="Email" description="We never share it." error={emailError} required />
 <TextArea label="Note" rows={3} />
-<CodeBlock label="Install" copy={{ label: "Copy", copied: "Copied", failed: "Not copied" }}>npm install pannacotta</CodeBlock>
+<CodeBlock label="Install" copy={{ label: "Copy", copied: "Copied", failed: "Not copied" }}>npm install react@19 tailwindcss@4</CodeBlock>
 <Tabs defaultValue="overview">
   <TabList aria-label="Account">
     <Tab value="overview">Overview</Tab>
@@ -291,8 +291,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   adds no height to the row.
 - **TableSelectionBar**: a bar beside the Table for the "select all" step: once a page is fully selected, put its
   message inside, a `status` region, and a "Select all" or "Clear selection" Button in `actions`. Keep it mounted so
-  the change is announced; it collapses while empty, so move focus out of it, for example to the header checkbox,
-  before clearing it.
+  the change is announced; it collapses while both are empty, so give `actions` the same condition as the message, and
+  move focus out of it, for example to the header checkbox, before clearing it.
 - **TableState**: one line saying what the table holds: a `status` for an empty or loading table, an `alert` with
   `error`; keep it mounted and change its text so the change is announced. Put it beside the Table, or across the body in a **TableStateRow** (`colSpan`, the visible column count).
   **TableSkeletonRows** draws `rows` × `columns` placeholder rows, hidden from assistive tech, that pulse only when
@@ -460,14 +460,17 @@ npm run dev
 `npm run dev` serves the demo pages; `npm test`, `npm run lint` and `npm run typecheck` check the code, and
 `npm run licenses` checks the licences of the runtime dependencies. After `npm run build`,
 `npm run typecheck:consumer` checks that the published types work in a consumer with `strict` and
-`exactOptionalPropertyTypes`.
+`exactOptionalPropertyTypes`, under `moduleResolution` `bundler` and `nodenext`.
 
 ## Releasing
 
-Run `npm run licenses`, bump `version` in `package.json` and `package-lock.json`, commit and push `main`, then push a
-matching `vX.Y.Z` tag (for example `git push origin main && git tag v0.1.0 && git push origin v0.1.0`). The release
-workflow runs the checks, builds and packs the tarball, and creates the GitHub Release with `pannacotta-<version>.tgz`
-attached.
+Run `npm run licenses`, then bump the version: `npm version X.Y.Z --no-git-tag-version` changes `package.json` and
+`package-lock.json`, and the tarball line under [Install](#install) is changed by hand. Commit and push `main`, then
+push a matching tag (`git tag vX.Y.Z && git push origin vX.Y.Z`). The release workflow runs the checks, builds and packs
+the tarball, and creates the GitHub Release with `pannacotta-<version>.tgz` attached.
+
+The workflow generates the release notes from GitHub alone. When users have something to change, replace them with notes
+written by hand: `gh release edit vX.Y.Z --notes-file <file>`.
 
 ## Licence
 

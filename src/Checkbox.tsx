@@ -1,7 +1,7 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { useLayoutEffect, useRef } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { cx } from "./cx";
+import { cx } from "./cx.js";
 
 type Name =
   | { children: ReactNode }

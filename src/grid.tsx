@@ -1,12 +1,12 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { createContext, use, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent, MouseEvent } from "react";
-import { Checkbox } from "./Checkbox";
-import type { CheckboxProps } from "./Checkbox";
-import { cx } from "./cx";
-import { inlineArrows } from "./direction";
-import { canFocus } from "./focus";
-import { editable, focusable } from "./Toolbar";
+import { Checkbox } from "./Checkbox.js";
+import type { CheckboxProps } from "./Checkbox.js";
+import { cx } from "./cx.js";
+import { inlineArrows } from "./direction.js";
+import { canFocus } from "./focus.js";
+import { editable, focusable } from "./Toolbar.js";
 
 export type GridProps = {
   selected?: string[] | undefined;

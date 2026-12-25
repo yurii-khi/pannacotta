@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "./Button";
-import type { ButtonProps } from "./Button";
-import { IconButton } from "./IconButton";
-import type { IconButtonProps } from "./IconButton";
-import { PortalRoot } from "./floating";
-import { followModals, raise } from "./modals";
-import { Close, firstLine, ToneMark } from "./tone";
-import type { DataAttributes, Tone } from "./tone";
+import { Button } from "./Button.js";
+import type { ButtonProps } from "./Button.js";
+import { IconButton } from "./IconButton.js";
+import type { IconButtonProps } from "./IconButton.js";
+import { PortalRoot } from "./floating.js";
+import { followModals, raise } from "./modals.js";
+import { Close, firstLine, ToneMark } from "./tone.js";
+import type { DataAttributes, Tone } from "./tone.js";
 
 export type ToastSeverity = Tone;
 

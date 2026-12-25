@@ -1,8 +1,8 @@
 import type { ComponentPropsWithRef, MouseEvent, ReactElement, ReactNode } from "react";
-import { buttonBase, buttonSizes, buttonVariants, hasContent, IconSlot } from "./buttonParts";
-import type { ButtonSize, ButtonVariant, RenderLinkTarget } from "./buttonParts";
-import { cx } from "./cx";
-import { Spinner } from "./Spinner";
+import { buttonBase, buttonSizes, buttonVariants, hasContent, IconSlot } from "./buttonParts.js";
+import type { ButtonSize, ButtonVariant, RenderLinkTarget } from "./buttonParts.js";
+import { cx } from "./cx.js";
+import { Spinner } from "./Spinner.js";
 
 type ButtonOptions = {
   children?: ReactNode;

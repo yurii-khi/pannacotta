@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
-import { cx } from "./cx";
+import { cx } from "./cx.js";
 
 export type SpinnerProps = Omit<ComponentPropsWithRef<"svg">, "children" | "role"> & {
   label?: string | undefined;
