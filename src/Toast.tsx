@@ -183,6 +183,7 @@ export function ToastProvider({
   const home = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
+  const inside = useRef<Event>(undefined);
   const [host, setHost] = useState<HTMLElement>();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -220,7 +221,7 @@ export function ToastProvider({
       "pointerdown",
       () => {
         const from = document.activeElement as HTMLElement | null;
-        if (!section.contains(from)) returnTo.current = from;
+        if (from !== document.body && !section.contains(from)) returnTo.current = from;
       },
       { signal },
     );
@@ -240,12 +241,23 @@ export function ToastProvider({
       },
       { signal },
     );
+    for (const type of ["focusin", "pointerdown"])
+      document.addEventListener(
+        type,
+        (event) => {
+          if (event !== inside.current) returnTo.current = null;
+        },
+        { signal },
+      );
     return () => controller.abort();
   }, []);
 
   useEffect(() => {
     setFocused(region.current?.contains(document.activeElement) ?? false);
-    if (current.length === 0) setHovered(false);
+    if (current.length === 0) {
+      setHovered(false);
+      returnTo.current = null;
+    }
   }, [current]);
 
   const handOff = (item: HTMLElement, byKeyboard: boolean) => {
@@ -283,6 +295,12 @@ export function ToastProvider({
         <section
           ref={region}
           aria-label={label}
+          onFocusCapture={(event) => {
+            inside.current = event.nativeEvent;
+          }}
+          onPointerDownCapture={(event) => {
+            inside.current = event.nativeEvent;
+          }}
           className="pointer-events-none fixed end-0 bottom-0 z-50 flex max-h-screen w-full flex-col gap-2 overflow-y-auto p-4 sm:w-auto"
         >
           <PortalRoot value={host}>
