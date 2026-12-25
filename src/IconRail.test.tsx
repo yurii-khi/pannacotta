@@ -30,7 +30,7 @@ it("shows its tooltips in the page's own mode when a theme lets the rail follow 
 
   await user.hover(search);
 
-  expect(await screen.findByRole("tooltip")).toHaveClass("light");
+  expect(await screen.findByRole("tooltip")).toHaveClass("pc-light");
 });
 
 it("names each item by its label once, with the tooltip showing the same text", async () => {

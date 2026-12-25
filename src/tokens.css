@@ -132,7 +132,7 @@
 
   /* An empty --pc-when-* drops its half of each value below; an unset one lets the fallback through. */
   :root,
-  .light {
+  .pc-light {
     --pc-when-light: initial;
     --pc-when-dark: ;
     --pc-scheme: light;
@@ -170,7 +170,7 @@
 
   [data-pc-theme],
   :where([data-pc-theme]) .dark,
-  :where(.dark, [data-pc-theme]) .light {
+  :where(.dark, [data-pc-theme]) .pc-light {
     --color-pc-canvas: var(--pc-when-light, var(--pc-canvas-light, theme(--color-pc-canvas)))
       var(--pc-when-dark, var(--pc-canvas-dark, var(--color-warm-950)));
     --color-pc-surface: var(--pc-when-light, var(--pc-surface-light, theme(--color-pc-surface)))

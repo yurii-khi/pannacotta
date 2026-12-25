@@ -26,11 +26,12 @@ function surroundingsOf(reference: Element, host: Element) {
     const match = reference.closest(selector);
     return match === host.closest(selector) ? null : match;
   };
-  const mode = nearer(".dark, .light");
+  const mode = nearer(".dark, .pc-light");
   const style = getComputedStyle(reference);
   const scheme = style.getPropertyValue("--pc-scheme").trim();
+  const isDark = scheme ? scheme === "dark" : mode?.matches(".dark");
   return {
-    mode: mode ? scheme || (mode.matches(".dark") ? "dark" : "light") : undefined,
+    mode: mode ? (isDark ? "dark" : "pc-light") : undefined,
     name: nearer("[data-pc-theme]")?.getAttribute("data-pc-theme") ?? undefined,
     dir: style.direction,
   };

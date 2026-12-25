@@ -169,7 +169,7 @@ it("takes the nearest mode and theme from its trigger's surroundings", async () 
   const user = userEvent.setup();
   render(
     <div className="dark" data-pc-theme="sorbet">
-      <div className="light" data-pc-theme="ledger">
+      <div className="pc-light" data-pc-theme="ledger">
         <Tooltip content="Saves your draft">
           <button>Save</button>
         </Tooltip>
@@ -180,7 +180,7 @@ it("takes the nearest mode and theme from its trigger's surroundings", async () 
   await user.tab();
   const tooltip = await screen.findByRole("tooltip");
 
-  expect(tooltip).toHaveClass("light");
+  expect(tooltip).toHaveClass("pc-light");
   expect(tooltip).not.toHaveClass("dark");
   expect(tooltip).toHaveAttribute("data-pc-theme", "ledger");
 });

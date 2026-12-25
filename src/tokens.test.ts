@@ -69,11 +69,16 @@ describe("a theme's values", () => {
     expect(own?.filter((name) => used.has(name))).toEqual([]);
   });
 
+  it("answer to no class of the app's but dark", () => {
+    const own = flat.slice(0, flat.indexOf("@utility")).match(/(?<=[\s(,])\.[a-z][\w-]*/g);
+    expect(new Set(own)).toEqual(new Set([".dark", ".pc-light"]));
+  });
+
   it("follow the mode on a part of the page, inside a theme or not", () => {
     for (const rule of [
-      ":root, .light { --pc-when-light: initial; --pc-when-dark: ; --pc-scheme: light; }",
+      ":root, .pc-light { --pc-when-light: initial; --pc-when-dark: ; --pc-scheme: light; }",
       ".dark { --pc-when-light: ; --pc-when-dark: initial; --pc-scheme: dark;",
-      "[data-pc-theme], :where([data-pc-theme]) .dark, :where(.dark, [data-pc-theme]) .light { --color-pc-canvas:",
+      "[data-pc-theme], :where([data-pc-theme]) .dark, :where(.dark, [data-pc-theme]) .pc-light { --color-pc-canvas:",
       "[data-pc-theme] { --pc-card-radius: var(--radius-pc-xl); font-family: var(--pc-font); }",
       ":root[data-pc-theme] { font-family: var(--pc-font, var(--default-font-family,",
     ])

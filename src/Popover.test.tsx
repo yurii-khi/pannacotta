@@ -236,7 +236,7 @@ it("leaves its panel unmarked outside a theme", async () => {
   await user.click(screen.getByRole("button", { name: "Filter" }));
   const dialog = await screen.findByRole("dialog", { name: "Filters" });
 
-  expect(dialog).not.toHaveClass("dark", "light");
+  expect(dialog).not.toHaveClass("dark", "pc-light");
   expect(dialog).not.toHaveAttribute("data-pc-theme");
 });
 
@@ -259,7 +259,7 @@ it("reads in its trigger's direction, and a tooltip likewise", async () => {
 });
 
 it("follows the page, not a copy of its mode and theme, when both are set on the page itself", async () => {
-  document.body.className = "light";
+  document.body.className = "pc-light";
   document.body.dataset.pcTheme = "ledger";
   onTestFinished(() => {
     document.body.className = "";
@@ -272,6 +272,6 @@ it("follows the page, not a copy of its mode and theme, when both are set on the
   );
   const help = await screen.findByRole("dialog", { name: "Help" });
 
-  expect(help).not.toHaveClass("light");
+  expect(help).not.toHaveClass("pc-light");
   expect(help).not.toHaveAttribute("data-pc-theme");
 });

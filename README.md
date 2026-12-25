@@ -345,7 +345,7 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   everything inside them.
 
 Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
-nearest `.dark` or `.light`, the nearest `data-pc-theme` and the reading direction from around their trigger. Their `ref`
+nearest `.dark` or `.pc-light`, the nearest `data-pc-theme` and the reading direction from around their trigger. Their `ref`
 and other props go to the trigger: handlers, refs and `aria-describedby` compose with the trigger's own, and for other
 attributes the trigger's own value wins. The two nest either way; `panelClassName` styles the floating panel.
 
@@ -409,7 +409,7 @@ the angle. The `pc-glass` utility adds the backdrop blur and shadow, and falls b
 `prefers-reduced-transparency` or where `backdrop-filter` is unsupported.
 
 Dark mode follows a `.dark` class on any ancestor, usually `<html>`: the `pc-` colours except `pc-scrim`, and the
-shadows, switch under it, the neutral scale stays fixed. A `.light` class inside it switches back, except for your own
+shadows, switch under it, the neutral scale stays fixed. A `.pc-light` class inside it switches back, except for your own
 `dark:` classes, which still apply there. Setting `color-scheme` is left to your app.
 
 ## Themes
@@ -432,7 +432,7 @@ A theme is a file of values. Import the ones you use after the tokens, and name 
 - **sorbet**: saturated violet glass, round and roomy, lit from the left.
 - **default**: the library's own look as a theme file, for a part of a page that sits inside another theme.
 
-Each theme has a light and a dark mode, chosen by the nearest `.light` or `.dark`. Themes and modes nest either way
+Each theme has a light and a dark mode, chosen by the nearest `.pc-light` or `.dark`. Themes and modes nest either way
 round.
 
 To write your own, copy `themes/default.css`, rename its `data-pc-theme` and change the values:
