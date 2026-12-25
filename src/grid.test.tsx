@@ -200,6 +200,18 @@ describe("moving", () => {
     expect(bath).not.toHaveAttribute("aria-selected");
     expect(screen.getByRole("grid")).not.toHaveAttribute("aria-multiselectable");
   });
+
+  it("goes to the first and last row from a control with Ctrl or Command and Home or End", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    focus(button("Open Cork"));
+
+    await user.keyboard("{Control>}{End}{/Control}");
+    expect(row("Ely")).toHaveFocus();
+    focus(button("Open Cork"));
+    await user.keyboard("{Meta>}{Home}{/Meta}");
+    expect(row("Ayr")).toHaveFocus();
+  });
 });
 
 describe("the tab stop", () => {
@@ -507,6 +519,16 @@ describe("selection by ticking", () => {
     await user.click(tick("Derby"));
     await user.keyboard("{/Shift}");
     expect(selected()).toEqual(["Bath", "Cork", "Derby"]);
+  });
+
+  it.each([
+    ["a Russian layout", { key: "\u0444", code: "KeyA" }, 5],
+    ["a French one", { key: "a", code: "KeyQ" }, 5],
+    ["not the A key's place on a French one", { key: "q", code: "KeyA" }, 0],
+  ])("selects all by the letter on %s", (_, init, count) => {
+    render(<Cities />);
+    fireEvent.keyDown(row("Ayr"), { ...init, ctrlKey: true });
+    expect(selected()).toHaveLength(count);
   });
 });
 

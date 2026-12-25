@@ -194,6 +194,9 @@ function createTabStop(selection: Selection) {
   };
 }
 
+const isLetterA = ({ key, code }: KeyboardEvent) =>
+  /^[a-z]$/i.test(key) ? key.toLowerCase() === "a" : code === "KeyA";
+
 type Range = {
   anchor: string;
   base: Set<string>;
@@ -231,7 +234,10 @@ function destination(
     const rows = valueRowsOf(table);
     return inRow(rows[Math.max(0, Math.min(rows.indexOf(row) + by, rows.length - 1))]);
   };
-  const end = (index: number) => (target === row ? valueRowsOf(table) : stopsOf(row)).at(index);
+  const end = (index: number) =>
+    (target === row || event.ctrlKey || event.metaKey ? valueRowsOf(table) : stopsOf(row)).at(
+      index,
+    );
 
   switch (event.key) {
     case back:
@@ -352,7 +358,7 @@ export function GridTable({
       if (event.shiftKey) extendFromPicked(node, row);
       else toggle(row);
     } else if (event.ctrlKey || event.metaKey) {
-      if (event.key.toLowerCase() !== "a") return false;
+      if (!isLetterA(event)) return false;
       choose(new Set([...values, ...valueRowsOf(node).filter(canSelect).map(valueOf)]));
     } else if (event.key === "Escape" && !selectionFollowsFocus && values.size > 0) {
       choose([]);

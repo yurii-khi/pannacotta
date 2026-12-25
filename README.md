@@ -245,8 +245,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   logic, so they render plain arrays and the output of a headless table library alike.
 - **Table as a grid**: with `role="grid"` on the Table and a unique `value` on each TableRow, the table is one tab stop
   and the arrow keys move in it. Up and down step through the rows and the header's controls, left and right go from a
-  row into its links, buttons and checkboxes and back (swapped in right-to-left text), Home and End jump to the ends,
-  and Page Up and Page Down move ten rows. The stop stays with its row through sorting, filtering and paging; when the
+  row into its links, buttons and checkboxes and back (swapped in right-to-left text), Home and End jump to the ends
+  (inside a row to its own, unless Ctrl or Command is held), and Page Up and Page Down move ten rows. The stop stays with its row through sorting, filtering and paging; when the
   row goes, the stop and the focus pass to its neighbour. Text fields and selects in a row keep their own tab stop and
   keys. Your `onKeyDown`, `onMouseDown` and `onClick` run first, and `preventDefault()` in them keeps a key or click for
   yourself: Page Up and Page Down to turn pages, or Enter to open a row. A row is read out by its cells; give it
