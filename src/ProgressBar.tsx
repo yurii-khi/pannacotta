@@ -1,8 +1,8 @@
 import { useId } from "react";
 import type { ComponentPropsWithRef } from "react";
-import { hasContent } from "./buttonParts";
-import { cx } from "./cx";
-import type { FieldName } from "./TextField";
+import { hasContent } from "./buttonParts.js";
+import { cx } from "./cx.js";
+import type { FieldName } from "./TextField.js";
 
 export type ProgressBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "role"> &
   FieldName & {

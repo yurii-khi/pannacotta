@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
-import { buttonBase, buttonSizes } from "./buttonParts";
-import type { RenderLink } from "./buttonParts";
-import { cx } from "./cx";
+import { buttonBase, buttonSizes } from "./buttonParts.js";
+import type { RenderLink } from "./buttonParts.js";
+import { cx } from "./cx.js";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 

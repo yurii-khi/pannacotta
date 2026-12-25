@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { cx } from "./cx";
-import { Field, wellLook } from "./Field";
-import type { FieldName } from "./TextField";
+import { cx } from "./cx.js";
+import { Field, wellLook } from "./Field.js";
+import type { FieldName } from "./TextField.js";
 
 export type SelectProps = Omit<ComponentPropsWithRef<"select">, "multiple" | "size"> &
   FieldName & {
