@@ -13,10 +13,10 @@ export type ToolbarProps = Omit<ComponentPropsWithRef<"div">, "aria-label" | "ar
     surface?: boolean | undefined;
   };
 
-const editable =
+export const editable =
   'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=image], [type=hidden])';
 
-const focusable = `:is(button, a[href], input, select, textarea, [tabindex]):not([aria-hidden="true"], [data-floating-ui-focus-guard], [hidden], :scope [hidden] *, :scope dialog *, :scope [data-pc-field] *, :scope [role=tablist] *, input[type=hidden], ${editable})`;
+export const focusable = `:is(button, a[href], summary, input, select, textarea, [tabindex]):not([aria-hidden="true"], [data-floating-ui-focus-guard], [hidden], :scope [hidden] *, :scope dialog *, :scope [data-pc-field] *, :scope [role=tablist] *, input[type=hidden], ${editable})`;
 
 export function Toolbar({
   orientation = "horizontal",

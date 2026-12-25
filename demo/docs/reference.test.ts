@@ -16,12 +16,16 @@ function props(part: string) {
 
 it("lists only the props a component adds to its element", () => {
   expect(Object.keys(props("Button"))).toEqual([
+    "children",
     "variant",
     "size",
     "iconStart",
     "iconEnd",
     "loading",
+    "href",
+    "render",
   ]);
+  expect(Object.keys(props("Table"))).toContain("selectionFollowsFocus");
   expect(props("TableBody")).toEqual({});
 });
 

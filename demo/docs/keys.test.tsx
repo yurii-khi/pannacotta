@@ -18,6 +18,9 @@ const strokes: Record<string, string> = {
   Enter: "{Enter}",
   Space: " ",
   "A–Z": "o",
+  "Shift ↑": "{Shift>}{ArrowUp}{/Shift}",
+  "Shift ↓": "{Shift>}{ArrowDown}{/Shift}",
+  "Ctrl A": "{Control>}a{/Control}",
 };
 
 const moves = [
@@ -39,9 +42,20 @@ const moves = [
   ["Tree", "Home", "treeitem", "Tenmoku", "Glazes 2"],
   ["Tree", "End", "treeitem", "Shino", "Orders"],
   ["Tree", "A–Z", "treeitem", "Shino", "Orders"],
+  ["TableGrid", "↓", "row", "Contract.pdf", "Invoice.pdf"],
+  ["TableGrid", "↑", "row", "Sketch.png", "Invoice.pdf"],
+  ["TableGrid", "→", "row", "Invoice.pdf", "Select Invoice.pdf"],
+  ["TableGrid", "←", "checkbox", "Select Invoice.pdf", "Invoice.pdf"],
+  ["TableGrid", "Home", "row", "Sketch.png", "Contract.pdf"],
+  ["TableGrid", "End", "row", "Contract.pdf", "Sketch.png"],
 ] as const;
 
 const button = (name: string) => screen.getByRole("button", { name });
+const file = (name: string) => screen.getByRole("row", { name });
+const picked = () =>
+  screen
+    .queryAllByRole("row", { selected: true })
+    .map((item) => item.getAttribute("aria-label")?.split(".")[0]);
 
 type Effect = [id: string, keys: string[], from: () => HTMLElement, proof: () => void];
 
@@ -98,6 +112,31 @@ const effects: Effect[] = [
         "ascending",
       ),
   ],
+  [
+    "TableGrid",
+    ["Space"],
+    () => file("Sketch.png"),
+    () => expect(picked()).toEqual(["Invoice", "Sketch"]),
+  ],
+  [
+    "TableGrid",
+    ["Shift ↑"],
+    () => file("Sketch.png"),
+    () => expect(picked()).toEqual(["Invoice", "Sketch"]),
+  ],
+  [
+    "TableGrid",
+    ["Shift ↓"],
+    () => file("Invoice.pdf"),
+    () => expect(picked()).toEqual(["Invoice", "Sketch"]),
+  ],
+  [
+    "TableGrid",
+    ["Ctrl A"],
+    () => file("Sketch.png"),
+    () => expect(picked()).toEqual(["Contract", "Invoice", "Sketch"]),
+  ],
+  ["TableGrid", ["Esc"], () => file("Sketch.png"), () => expect(picked()).toEqual([])],
   [
     "Alert",
     ["Enter", "Space"],

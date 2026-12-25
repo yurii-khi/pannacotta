@@ -1,6 +1,4 @@
-import { useEffect, useState } from "react";
-import { Button } from "pannacotta";
-import { useScroller } from "../../src/scroller";
+import { CodeBlock } from "pannacotta";
 
 const accents = /("[^"\n]*"|`[^`]*`)|(<\/?)([A-Z]\w*)/g;
 
@@ -22,47 +20,21 @@ function paint(source: string) {
 
 type CodeProps = { name: string; label?: string; wrap?: boolean; source: string };
 
+const copy = {
+  label: "Copy",
+  copied: "Copied",
+  failed: "Not copied: select the code instead",
+};
+
 export function Code({ name, label = "Code", wrap = false, source }: CodeProps) {
-  const { scroller, tabIndex } = useScroller();
-  const [outcome, setOutcome] = useState("");
-
-  useEffect(() => {
-    if (!outcome) return;
-    const timer = setTimeout(() => setOutcome(""), 2500);
-    return () => clearTimeout(timer);
-  }, [outcome]);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(source);
-      setOutcome("Copied");
-    } catch {
-      setOutcome("Not copied: select the code instead");
-    }
-  };
-
   return (
-    <div dir="ltr" className="min-w-0 rounded-pc-lg bg-pc-surface forced-colors:border">
-      <div className="flex items-center gap-3 p-1.5 ps-3.5 text-pc-label text-pc-fg-muted">
-        <span className="flex-1">{label}</span>
-        <span role="status">{outcome}</span>
-        <Button size="sm" variant="ghost" aria-label={`Copy ${name} code`} onClick={copy}>
-          Copy
-        </Button>
-      </div>
-      <div
-        ref={scroller}
-        tabIndex={tabIndex}
-        role="group"
-        aria-label={`${name} code`}
-        className="overflow-x-auto rounded-[inherit] focus-visible:outline-2 focus-visible:outline-pc-primary"
-      >
-        <pre
-          className={`px-3.5 pb-3.5 font-mono text-pc-label tracking-normal ${wrap ? "break-all whitespace-pre-wrap" : "w-max min-w-full"}`}
-        >
-          <code>{paint(source)}</code>
-        </pre>
-      </div>
-    </div>
+    <CodeBlock
+      label={label}
+      aria-label={`${name} code`}
+      copy={copy}
+      className={wrap ? "break-all whitespace-pre-wrap" : undefined}
+    >
+      {paint(source)}
+    </CodeBlock>
   );
 }

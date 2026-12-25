@@ -20,3 +20,5 @@ export type Probe = None<Refusers<{ open?: boolean }>>;
 export type Exports = None<
   { [K in keyof typeof pc]: Refusers<Parameter<(typeof pc)[K]>> }[keyof typeof pc]
 >;
+
+export type Links = None<Refusers<pc.ButtonLinkProps>>;

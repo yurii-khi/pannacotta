@@ -20,6 +20,7 @@ export function Example() {
       <div>
         <Button loading>Saving</Button>
         <Button disabled>Disabled</Button>
+        <Button href="#iconbutton">A link</Button>
       </div>
     </>
   );

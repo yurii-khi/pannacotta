@@ -67,11 +67,13 @@ function defaults(component: ts.Symbol, checker: ts.TypeChecker) {
       declaration.initializer && ts.isCallExpression(declaration.initializer)
         ? declaration.initializer.arguments[0]
         : undefined;
-    declaration = wrapped && checker.getSymbolAtLocation(wrapped)?.valueDeclaration;
+    if (wrapped) declaration = checker.getSymbolAtLocation(wrapped)?.valueDeclaration;
   }
   const found = new Map<string, string>();
-  if (!declaration || !ts.isFunctionDeclaration(declaration)) return found;
-  const pattern = declaration.parameters[0]?.name;
+  const written =
+    declaration && ts.isVariableDeclaration(declaration) ? declaration.initializer : declaration;
+  if (!written || !(ts.isFunctionDeclaration(written) || ts.isArrowFunction(written))) return found;
+  const pattern = written.parameters[0]?.name;
   if (!pattern || !ts.isObjectBindingPattern(pattern)) return found;
   for (const { name, propertyName, initializer } of pattern.elements) {
     if (initializer && (ts.isStringLiteral(initializer) || ts.isNumericLiteral(initializer)))
@@ -82,17 +84,19 @@ function defaults(component: ts.Symbol, checker: ts.TypeChecker) {
 
 const everywhere = new Set(["className", "ref"]);
 
-function ownProps(type: ts.Type, checker: ts.TypeChecker) {
-  const forms = (type.isUnion() ? type.types : [type]).map((form) =>
-    checker
-      .getPropertiesOfType(form)
-      .filter(
-        (prop) =>
-          !everywhere.has(prop.name) &&
-          prop.declarations?.some(isOwn) &&
-          !(checker.getTypeOfSymbol(prop).flags & ts.TypeFlags.Undefined),
-      ),
-  );
+function ownProps(types: ts.Type[], checker: ts.TypeChecker) {
+  const forms = types
+    .flatMap((type) => (type.isUnion() ? type.types : [type]))
+    .map((form) =>
+      checker
+        .getPropertiesOfType(form)
+        .filter(
+          (prop) =>
+            !everywhere.has(prop.name) &&
+            prop.declarations?.some(isOwn) &&
+            !(checker.getTypeOfSymbol(prop).flags & ts.TypeFlags.Undefined),
+        ),
+    );
   const isNeeded = (prop: ts.Symbol) => !(prop.flags & ts.SymbolFlags.Optional);
   const needed = forms.map((form) => form.filter(isNeeded).map(({ name }) => name));
   const always = new Set(
@@ -138,9 +142,16 @@ function readParts(root: string): Part[] {
     const symbol =
       exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
     if (!(symbol.flags & ts.SymbolFlags.Value)) return [];
-    const parameter = checker.getTypeOfSymbol(symbol).getCallSignatures()[0]?.parameters[0];
+    const parameters = checker
+      .getTypeOfSymbol(symbol)
+      .getCallSignatures()
+      .toReversed()
+      .flatMap((signature) => signature.parameters.slice(0, 1));
     const fallbacks = defaults(symbol, checker);
-    const props = parameter ? ownProps(checker.getTypeOfSymbol(parameter), checker) : [];
+    const props = ownProps(
+      parameters.map((parameter) => checker.getTypeOfSymbol(parameter)),
+      checker,
+    );
     return {
       name: exported.name,
       props: props
