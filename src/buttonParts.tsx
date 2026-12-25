@@ -8,13 +8,13 @@ export const buttonBase =
 
 export const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-pc-primary text-pc-on-primary shadow-pc-filled enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-primary/90",
+    "bg-pc-primary text-pc-on-primary shadow-pc-filled not-disabled:not-aria-busy:not-aria-disabled:hover:bg-pc-primary/90",
   secondary:
-    "bg-pc-raised text-pc-fg shadow-pc-raised enabled:not-aria-busy:not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--color-pc-raised)_95%,var(--color-pc-fg))]",
+    "bg-pc-raised text-pc-fg shadow-pc-raised not-disabled:not-aria-busy:not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--color-pc-raised)_95%,var(--color-pc-fg))]",
   ghost:
-    "text-pc-fg enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-inset enabled:not-aria-busy:not-aria-disabled:active:bg-pc-inset",
+    "text-pc-fg not-disabled:not-aria-busy:not-aria-disabled:hover:bg-pc-inset not-disabled:not-aria-busy:not-aria-disabled:active:bg-pc-inset",
   danger:
-    "bg-pc-danger text-pc-on-danger shadow-pc-filled enabled:not-aria-busy:not-aria-disabled:hover:bg-pc-danger/90",
+    "bg-pc-danger text-pc-on-danger shadow-pc-filled not-disabled:not-aria-busy:not-aria-disabled:hover:bg-pc-danger/90",
 };
 
 export const buttonSizes: Record<ButtonSize, string> = {

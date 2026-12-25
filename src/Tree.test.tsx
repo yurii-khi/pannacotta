@@ -439,12 +439,33 @@ describe("when the focused item is removed", () => {
     act(() => item("a").blur());
 
     rerender(view(["b"]));
-    await vi.waitFor(() => expect(item("docs")).toHaveAttribute("tabindex", "0"));
+    await vi.waitFor(() => expect(item("b")).toHaveAttribute("tabindex", "0"));
     expect(document.body).toHaveFocus();
   });
 });
 
-it("leaves focus in a field while the emptied tree fills again", async () => {
+it("keeps its tab stop on the selected item when its items are replaced", async () => {
+  const view = (reload: number) => (
+    <Tree aria-label="Files" defaultSelected="b">
+      {["a", "b", "c"].map((value) => (
+        <TreeItem key={`${reload}-${value}`} value={value} label={value} />
+      ))}
+    </Tree>
+  );
+  const { rerender } = render(view(0));
+  act(() => item("b").focus());
+  act(() => item("b").blur());
+
+  rerender(view(1));
+  await act(async () => {});
+  expect(item("b")).toHaveAttribute("tabindex", "0");
+  expect(document.body).toHaveFocus();
+  rerender(view(2));
+  await act(async () => {});
+  expect(item("b")).toHaveAttribute("tabindex", "0");
+});
+
+it("leaves focus where it is when the emptied tree fills again", async () => {
   const view = (values: string[]) => (
     <>
       <input aria-label="Search" />
@@ -458,11 +479,30 @@ it("leaves focus in a field while the emptied tree fills again", async () => {
   const { rerender } = render(view(["a"]));
   act(() => item("a").focus());
   rerender(view([]));
-  act(() => screen.getByRole("textbox").focus());
+  await act(async () => {});
+  expect(document.body).toHaveFocus();
 
   rerender(view(["b"]));
   await vi.waitFor(() => expect(item("b")).toHaveAttribute("tabindex", "0"));
+  expect(document.body).toHaveFocus();
+
+  act(() => item("b").focus());
+  rerender(view([]));
+  act(() => screen.getByRole("textbox").focus());
+  rerender(view(["c"]));
+  await vi.waitFor(() => expect(item("c")).toHaveAttribute("tabindex", "0"));
   expect(screen.getByRole("textbox")).toHaveFocus();
+});
+
+it("moves focus to the parent when the browser takes it from an item collapsed away", () => {
+  const { rerender } = render(<Files expanded={["docs", "reports"]} />);
+  act(() => item("Q1 summary").focus());
+
+  const activeElement = vi.spyOn(document, "activeElement", "get").mockReturnValue(document.body);
+  rerender(<Files expanded={[]} />);
+  activeElement.mockRestore();
+
+  expect(item("Documents 3")).toHaveFocus();
 });
 
 it("moves focus to the parent when the focused item is collapsed away behind another window", () => {

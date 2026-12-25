@@ -1,5 +1,5 @@
 import { Profiler, useState } from "react";
-import type { ComponentProps, KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { act, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createPortal } from "react-dom";
 import { renderToString } from "react-dom/server";
@@ -16,10 +16,11 @@ import {
   TableSortButton,
   TableStateRow,
 } from "./Table";
+import type { TableGridProps } from "./Table";
 
 const cities = ["Ayr", "Bath", "Cork", "Derby", "Ely"];
 
-type CitiesProps = Omit<ComponentProps<typeof Table>, "selected" | "onSelectedChange"> & {
+type CitiesProps = Omit<TableGridProps, "role" | "selected" | "onSelectedChange"> & {
   names?: string[];
   initial?: string[] | undefined;
   onChange?: (selected: string[]) => void;
@@ -199,6 +200,18 @@ describe("moving", () => {
     expect(bath).toHaveFocus();
     expect(bath).not.toHaveAttribute("aria-selected");
     expect(screen.getByRole("grid")).not.toHaveAttribute("aria-multiselectable");
+  });
+
+  it("goes to the first and last row from a control with Ctrl or Command and Home or End", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    focus(button("Open Cork"));
+
+    await user.keyboard("{Control>}{End}{/Control}");
+    expect(row("Ely")).toHaveFocus();
+    focus(button("Open Cork"));
+    await user.keyboard("{Meta>}{Home}{/Meta}");
+    expect(row("Ayr")).toHaveFocus();
   });
 });
 
@@ -413,6 +426,144 @@ describe("selection by ticking", () => {
     await user.click(row("Bath"));
     expect(selected()).toEqual(["Bath"]);
   });
+
+  it("passes over a disabled row, and one whose checkbox is disabled", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const view = (follows: boolean) => (
+      <Table
+        role="grid"
+        aria-label="Cities"
+        selected={[]}
+        onSelectedChange={onChange}
+        selectionFollowsFocus={follows}
+      >
+        <TableBody>
+          {cities.map((name) => (
+            <TableRow key={name} value={name} aria-disabled={name === "Bath"}>
+              <TableCell>
+                <TableRowCheckbox aria-label={`Select ${name}`} disabled={name === "Cork"} />
+                <button>Open {name}</button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    );
+    const { rerender } = render(view(false));
+
+    for (const name of ["Bath", "Cork"]) {
+      focus(row(name));
+      expect(row(name)).toHaveFocus();
+      await user.keyboard(" {Control>}");
+      await user.click(row(name));
+      await user.keyboard("{/Control}");
+    }
+    await user.click(tick("Bath"));
+    rerender(view(true));
+    await user.click(row("Bath"));
+    expect(onChange).not.toHaveBeenCalled();
+
+    await user.keyboard("{Control>}a{/Control}");
+    expect(onChange).toHaveBeenLastCalledWith(["Ayr", "Derby", "Ely"]);
+    focus(row("Ayr"));
+    await user.keyboard("{Shift>}{End}{/Shift}");
+    expect(onChange).toHaveBeenLastCalledWith(["Ayr", "Derby", "Ely"]);
+  });
+
+  it("unticks a range from the row just unticked, and never ticks that row again", async () => {
+    const user = userEvent.setup();
+    render(<Cities initial={cities} />);
+
+    await user.click(tick("Bath"));
+    await user.keyboard("{Shift>}");
+    await user.click(tick("Ely"));
+    expect(selected()).toEqual(["Ayr"]);
+    await user.click(tick("Derby"));
+    await user.keyboard("{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Ely"]);
+
+    focus(row("Cork"));
+    await user.keyboard("{Shift>}{ArrowUp}{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Ely"]);
+  });
+
+  it("does the same with the keys, and ticks a row again only by itself", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    focus(row("Bath"));
+
+    await user.keyboard("{Control>}a{/Control} {Shift>}{ArrowDown}{ArrowDown}{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Ely"]);
+    await user.keyboard("{Shift>}{ArrowUp}{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Derby", "Ely"]);
+    await user.keyboard(" {Shift>}{ArrowUp}{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Cork", "Derby", "Ely"]);
+    await user.keyboard(" {Shift>}{ArrowDown}{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Bath", "Cork", "Derby", "Ely"]);
+  });
+
+  it("leaves the one row it has just unticked out of a range", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    focus(row("Bath"));
+
+    await user.keyboard("  {Shift>}{ArrowDown}{/Shift}");
+    expect(selected()).toEqual([]);
+  });
+
+  it("ticks a range from an unticked row once the app has cleared the selection", async () => {
+    const user = userEvent.setup();
+    render(<Cities initial={cities} />);
+
+    await user.click(tick("Bath"));
+    await user.click(button("Clear"));
+    await user.keyboard("{Shift>}");
+    await user.click(tick("Derby"));
+    await user.keyboard("{/Shift}");
+    expect(selected()).toEqual(["Bath", "Cork", "Derby"]);
+  });
+
+  it.each([
+    ["a Russian layout", { key: "\u0444", code: "KeyA" }, 5],
+    ["a French one", { key: "a", code: "KeyQ" }, 5],
+    ["not the A key's place on a French one", { key: "q", code: "KeyA" }, 0],
+  ])("selects all by the letter on %s", (_, init, count) => {
+    render(<Cities />);
+    fireEvent.keyDown(row("Ayr"), { ...init, ctrlKey: true });
+    expect(selected()).toHaveLength(count);
+  });
+
+  it("keeps every unticked row out of a range, not only the last one", async () => {
+    const user = userEvent.setup();
+    render(<Cities initial={cities} />);
+    focus(row("Bath"));
+
+    await user.keyboard(" {ArrowDown}{ArrowDown} {ArrowUp}{ArrowUp}{Shift>}{ArrowUp}{/Shift}");
+    expect(selected()).toEqual(["Cork", "Ely"]);
+    await user.keyboard("{End}{Shift>}{Home}{/Shift}");
+    expect(selected()).toEqual(["Cork", "Ely"]);
+  });
+
+  it("forgets what was unticked with select all and with Escape", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    focus(row("Bath"));
+
+    await user.keyboard("  {Control>}a{/Control}{Escape}{Shift>}{ArrowDown}{/Shift}");
+    expect(selected()).toEqual(["Bath", "Cork"]);
+  });
+
+  it("goes on with a range begun by the keys on a Shift click", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    focus(row("Bath"));
+
+    await user.keyboard("{Shift>}{ArrowDown}");
+    await user.click(tick("Ely"));
+    await user.keyboard("{/Shift}");
+    expect(selected()).toEqual(["Bath", "Cork", "Derby", "Ely"]);
+  });
 });
 
 describe("selection that follows focus", () => {
@@ -458,11 +609,22 @@ describe("selection that follows focus", () => {
 
     await user.click(button("Open Cork"));
     getSelection()?.selectAllChildren(row("Bath"));
-    fireEvent.click(row("Bath"));
+    fireEvent.mouseDown(row("Bath"), { clientX: 10 });
+    fireEvent.click(row("Bath"), { clientX: 60 });
     expect(onChange).not.toHaveBeenCalled();
 
     getSelection()?.selectAllChildren(button("After"));
     fireEvent.click(row("Bath"));
+    expect(onChange).toHaveBeenLastCalledWith(["Bath"]);
+  });
+
+  it("picks with a click on text that was already selected", () => {
+    const onChange = vi.fn();
+    render(<Cities selectionFollowsFocus onChange={onChange} />);
+
+    getSelection()?.selectAllChildren(row("Bath"));
+    fireEvent.mouseDown(row("Bath"), { clientX: 10 });
+    fireEvent.click(row("Bath"), { clientX: 12 });
     expect(onChange).toHaveBeenLastCalledWith(["Bath"]);
   });
 });
@@ -530,6 +692,71 @@ describe("what is hidden or goes away", () => {
 
     rerender(view(["Bath"]));
     await waitFor(() => expect(row("Bath")).toHaveFocus());
+  });
+
+  it("hands focus from a button that loads the last rows to the row before it", async () => {
+    const view = (names: string[], more: boolean) => (
+      <Table role="grid" aria-label="Cities">
+        <TableBody>
+          {names.map((name) => (
+            <TableRow key={name} value={name}>
+              <TableCell>{name}</TableCell>
+            </TableRow>
+          ))}
+          {more && (
+            <TableRow>
+              <TableCell>
+                <button>Load more</button>
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+    );
+    const { rerender } = render(view(["Ayr", "Bath"], true));
+    focus(button("Load more"));
+
+    rerender(view(cities, false));
+    await waitFor(() => expect(screen.getByRole("row", { name: "Bath" })).toHaveFocus());
+  });
+
+  it("returns to the same row after a refresh through placeholder rows", async () => {
+    const { rerender } = render(<Cities />);
+    focus(row("Cork"));
+
+    rerender(<Cities names={[]} />);
+    await waitFor(() => expect(button("Name")).toHaveFocus());
+    rerender(<Cities />);
+    await waitFor(() => expect(row("Cork")).toHaveFocus());
+  });
+
+  it("goes to the row before a button that is disabled or replaced while it loads", async () => {
+    const view = (more: ReactNode, names = ["Ayr", "Bath"]) => (
+      <Table role="grid" aria-label="Cities">
+        <TableBody>
+          {names.map((name) => (
+            <TableRow key={name} value={name}>
+              <TableCell>{name}</TableCell>
+            </TableRow>
+          ))}
+          <TableRow>
+            <TableCell>{more}</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const bath = () => screen.getByRole("row", { name: "Bath" });
+    const { rerender } = render(view(<button>Load more</button>));
+    focus(button("Load more"));
+    rerender(view(<button disabled>Load more</button>));
+    await waitFor(() => expect(bath()).toHaveFocus());
+
+    rerender(view(<button>Load more</button>));
+    focus(button("Load more"));
+    rerender(view("Loading"));
+    await waitFor(() => expect(bath()).toHaveFocus());
+    rerender(view(null, cities));
+    expect(bath()).toHaveFocus();
   });
 });
 
@@ -736,6 +963,7 @@ describe("around the grid", () => {
 
   it("does nothing in a table that is not a grid", () => {
     render(
+      // @ts-expect-error only a grid has a selection
       <Table selected={["Ayr"]}>
         <TableBody>
           <TableRow value="Ayr">
@@ -788,5 +1016,62 @@ describe("around the grid", () => {
     await user.keyboard("{ArrowDown}");
 
     expect(seen.toSorted()).toEqual(["Ayr", "Bath"]);
+  });
+
+  it("counts a row's summary as one of its controls", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Table role="grid" selected={[]} onSelectedChange={onChange} selectionFollowsFocus>
+        <TableBody>
+          <TableRow value="Ayr">
+            <TableCell>
+              <details>
+                <summary>More</summary>A harbour
+              </details>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const more = screen.getByText("More");
+
+    expect(stops()).toEqual([screen.getByRole("row")]);
+    expect(more).toHaveAttribute("tabindex", "-1");
+    await user.click(more);
+    expect(onChange).not.toHaveBeenCalled();
+    focus(screen.getByRole("row"));
+    await user.keyboard("{ArrowRight}");
+    expect(more).toHaveFocus();
+  });
+
+  it("leaves the selection of a grid in one of its rows to that grid", async () => {
+    const user = userEvent.setup();
+    const outer = vi.fn();
+    const inner = vi.fn();
+    render(
+      <Table role="grid" aria-label="Regions" selected={[]} onSelectedChange={outer}>
+        <TableBody>
+          <TableRow value="West">
+            <TableCell>
+              <Table role="grid" aria-label="Cities" selected={[]} onSelectedChange={inner}>
+                <TableBody>
+                  <TableRow value="Ayr">
+                    <TableCell>
+                      <TableRowCheckbox aria-label="Select Ayr" />
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+
+    await user.click(tick("Ayr"));
+    fireEvent.click(screen.getAllByRole("row")[1] as HTMLElement, { ctrlKey: true });
+    expect(inner.mock.calls).toEqual([[["Ayr"]], [["Ayr"]]]);
+    expect(outer).not.toHaveBeenCalled();
   });
 });
