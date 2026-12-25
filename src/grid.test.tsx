@@ -457,6 +457,57 @@ describe("selection by ticking", () => {
     await user.keyboard("{Shift>}{End}{/Shift}");
     expect(onChange).toHaveBeenLastCalledWith(["Ayr", "Derby", "Ely"]);
   });
+
+  it("unticks a range from the row just unticked, and never ticks that row again", async () => {
+    const user = userEvent.setup();
+    render(<Cities initial={cities} />);
+
+    await user.click(tick("Bath"));
+    await user.keyboard("{Shift>}");
+    await user.click(tick("Ely"));
+    expect(selected()).toEqual(["Ayr"]);
+    await user.click(tick("Derby"));
+    await user.keyboard("{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Ely"]);
+
+    focus(row("Cork"));
+    await user.keyboard("{Shift>}{ArrowUp}{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Ely"]);
+  });
+
+  it("does the same with the keys, and ticks again once the row is ticked", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    focus(row("Bath"));
+
+    await user.keyboard("{Control>}a{/Control} {Shift>}{ArrowDown}{ArrowDown}{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Ely"]);
+    await user.keyboard("{Shift>}{ArrowUp}{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Derby", "Ely"]);
+    await user.keyboard(" {Shift>}{ArrowUp}{/Shift}");
+    expect(selected()).toEqual(["Ayr", "Bath", "Cork", "Derby", "Ely"]);
+  });
+
+  it("leaves the one row it has just unticked out of a range", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    focus(row("Bath"));
+
+    await user.keyboard("  {Shift>}{ArrowDown}{/Shift}");
+    expect(selected()).toEqual([]);
+  });
+
+  it("ticks a range from an unticked row once the app has cleared the selection", async () => {
+    const user = userEvent.setup();
+    render(<Cities initial={cities} />);
+
+    await user.click(tick("Bath"));
+    await user.click(button("Clear"));
+    await user.keyboard("{Shift>}");
+    await user.click(tick("Derby"));
+    await user.keyboard("{/Shift}");
+    expect(selected()).toEqual(["Bath", "Cork", "Derby"]);
+  });
 });
 
 describe("selection that follows focus", () => {
