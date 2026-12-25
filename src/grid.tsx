@@ -1,6 +1,6 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { createContext, use, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { ComponentPropsWithRef, KeyboardEvent } from "react";
+import type { ComponentPropsWithRef, KeyboardEvent, MouseEvent } from "react";
 import { Checkbox } from "./Checkbox";
 import type { CheckboxProps } from "./Checkbox";
 import { cx } from "./cx";
@@ -18,6 +18,7 @@ type Row = HTMLTableRowElement;
 type Selection = ReturnType<typeof createSelection>;
 
 const pageStep = 10;
+const dragDistance = 4;
 const valueRow = "tr[data-pc-row]";
 
 const canFocusIn = (root: HTMLElement) =>
@@ -280,6 +281,7 @@ export function GridTable({
   const range = useRef<Range | null>(null);
   const picked = useRef<string | null>(null);
   const unticked = useRef<{ values: Set<string>; left: number } | null>(null);
+  const pressedAt = useRef([0, 0]);
   const [tabStop] = useState(() => createTabStop(selection));
 
   useLayoutEffect(() => selection.set(selected), [selection, selected]);
@@ -350,6 +352,11 @@ export function GridTable({
     extend(node, to, range.current?.anchor ?? picked.current ?? (stop ? valueOf(stop) : ""));
   };
 
+  const wasDragged = ({ clientX, clientY }: MouseEvent) => {
+    const [x = 0, y = 0] = pressedAt.current;
+    return Math.hypot(clientX - x, clientY - y) > dragDistance;
+  };
+
   const selectByKey = (event: KeyboardEvent<HTMLTableElement>, row: Row) => {
     const values = selection.get();
     if (!values) return false;
@@ -399,6 +406,7 @@ export function GridTable({
     },
     onMouseDown: (event) => {
       onMouseDown?.(event);
+      pressedAt.current = [event.clientX, event.clientY];
       if (event.defaultPrevented || !event.shiftKey || !selection.get()) return;
       if (clickedRow(event.currentTarget, event.target as Element)) event.preventDefault();
     },
@@ -410,7 +418,7 @@ export function GridTable({
         extendFromPicked(event.currentTarget, row);
         row.focus();
       } else if (event.ctrlKey || event.metaKey) toggle(row);
-      else if (selectionFollowsFocus && !endsTextSelection(row)) pick(row);
+      else if (selectionFollowsFocus && !(wasDragged(event) && endsTextSelection(row))) pick(row);
     },
     onChange: (event) => {
       onChange?.(event);
@@ -418,7 +426,7 @@ export function GridTable({
       const row = rowIn(event.currentTarget, target);
       if (!row || !selection.get() || !target.matches("[data-pc-row-checkbox]")) return;
       if (target.closest(valueRow) !== row) return;
-      if ((event.nativeEvent as MouseEvent).shiftKey) {
+      if ((event.nativeEvent as globalThis.MouseEvent).shiftKey) {
         extendFromPicked(event.currentTarget, row);
       } else toggle(row);
     },

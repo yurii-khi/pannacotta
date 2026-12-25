@@ -575,11 +575,22 @@ describe("selection that follows focus", () => {
 
     await user.click(button("Open Cork"));
     getSelection()?.selectAllChildren(row("Bath"));
-    fireEvent.click(row("Bath"));
+    fireEvent.mouseDown(row("Bath"), { clientX: 10 });
+    fireEvent.click(row("Bath"), { clientX: 60 });
     expect(onChange).not.toHaveBeenCalled();
 
     getSelection()?.selectAllChildren(button("After"));
     fireEvent.click(row("Bath"));
+    expect(onChange).toHaveBeenLastCalledWith(["Bath"]);
+  });
+
+  it("picks with a click on text that was already selected", () => {
+    const onChange = vi.fn();
+    render(<Cities selectionFollowsFocus onChange={onChange} />);
+
+    getSelection()?.selectAllChildren(row("Bath"));
+    fireEvent.mouseDown(row("Bath"), { clientX: 10 });
+    fireEvent.click(row("Bath"), { clientX: 12 });
     expect(onChange).toHaveBeenLastCalledWith(["Bath"]);
   });
 });
