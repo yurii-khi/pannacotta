@@ -131,7 +131,8 @@ function createTabStop(selection: Selection) {
     const { item, row } = last;
     const usable = canFocusIn(node);
     if (node.contains(item) && usable(item)) return item;
-    if (node.contains(row) && usable(row)) return stopsOf(row)[0];
+    const inRow = node.contains(row) && usable(row) && stopsOf(row)[0];
+    if (inRow) return inRow;
     const same = isValueRow(row) && rows.find((other) => valueOf(other) === valueOf(row));
     if (same) return same;
     const index = order.indexOf(row);
@@ -189,7 +190,7 @@ function createTabStop(selection: Selection) {
       setStop(item);
     },
     blurred: (target: HTMLElement) => {
-      if (target.ownerDocument.activeElement !== target) hasFocus = false;
+      if (target.ownerDocument.activeElement !== target && canFocus(target)) hasFocus = false;
       if (target === stop && !canFocus(target)) settle();
     },
   };

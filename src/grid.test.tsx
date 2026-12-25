@@ -1,5 +1,5 @@
 import { Profiler, useState } from "react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { act, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createPortal } from "react-dom";
 import { renderToString } from "react-dom/server";
@@ -728,6 +728,35 @@ describe("what is hidden or goes away", () => {
     await waitFor(() => expect(button("Name")).toHaveFocus());
     rerender(<Cities />);
     await waitFor(() => expect(row("Cork")).toHaveFocus());
+  });
+
+  it("goes to the row before a button that is disabled or replaced while it loads", async () => {
+    const view = (more: ReactNode, names = ["Ayr", "Bath"]) => (
+      <Table role="grid" aria-label="Cities">
+        <TableBody>
+          {names.map((name) => (
+            <TableRow key={name} value={name}>
+              <TableCell>{name}</TableCell>
+            </TableRow>
+          ))}
+          <TableRow>
+            <TableCell>{more}</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    const bath = () => screen.getByRole("row", { name: "Bath" });
+    const { rerender } = render(view(<button>Load more</button>));
+    focus(button("Load more"));
+    rerender(view(<button disabled>Load more</button>));
+    await waitFor(() => expect(bath()).toHaveFocus());
+
+    rerender(view(<button>Load more</button>));
+    focus(button("Load more"));
+    rerender(view("Loading"));
+    await waitFor(() => expect(bath()).toHaveFocus());
+    rerender(view(null, cities));
+    expect(bath()).toHaveFocus();
   });
 });
 
