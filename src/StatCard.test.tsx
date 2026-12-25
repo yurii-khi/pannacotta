@@ -10,7 +10,7 @@ it("names a stat group by its label and reads its figure and trend in order", ()
   const group = screen.getByRole("group", { name: "Revenue" });
 
   expect(group).toHaveTextContent("Revenue$48.2k+12%");
-  expect(screen.getByText("$48.2k")).toHaveClass("text-pc-display");
+  expect(screen.getByText("$48.2k").parentElement).toHaveClass("text-pc-display");
 });
 
 it.each([
@@ -30,7 +30,7 @@ it("aligns the trend chip beside the label so a row of cards stays even regardle
   );
   const group = screen.getByRole("group", { name: "Revenue" });
   const label = screen.getByText("Revenue");
-  const value = screen.getByText("€48.2k");
+  const value = screen.getByText("€48.2k").parentElement;
   const chip = screen.getByText("+8%");
 
   expect(group).toHaveClass("pc-stat-card", "grid-cols-[minmax(0,1fr)_auto]");
@@ -93,6 +93,11 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(screen.getByRole("group"))).toEqual([]);
 });
 
+it("reads a figure by its own direction in right-to-left text", () => {
+  render(<StatCard label="Revenue" value="1 284 000 €" />);
+  expect(screen.getByText("1 284 000 €").tagName).toBe("BDI");
+});
+
 describe("a figure wider than its card", () => {
   const observed = new Map<Element, () => void>();
   const fonts = new EventTarget();
@@ -132,12 +137,13 @@ describe("a figure wider than its card", () => {
   it("shrinks until it fits, and grows back when there is room", () => {
     room = 150;
     render(<StatCard label="Revenue" value="€1,284,000" />);
-    const figure = screen.getByText("€1,284,000");
+    const figure = screen.getByText("€1,284,000").parentElement as HTMLElement;
     const scale = () => Number(/([\d.]+)\)$/.exec(figure.style.fontSize)?.[1] ?? 1);
 
     expect(200.4 * scale() + 20 * (1 - scale())).toBeLessThan(150);
     expect(scale()).toBeGreaterThan(0.65);
     expect(figure.style.overflowWrap).toBe("normal");
+    expect(figure.style.whiteSpace).toBe("nowrap");
 
     room = 240;
     observed.get(figure)?.();
@@ -152,6 +158,8 @@ describe("a figure wider than its card", () => {
     room = 15;
     render(<StatCard label="Revenue" value="€1,284,000" />);
 
-    expect(screen.getByText("€1,284,000").style.overflowWrap).toBe("");
+    const { style } = screen.getByText("€1,284,000").parentElement as HTMLElement;
+    expect(style.fontSize).toContain("var(--text-pc-title)");
+    expect([style.overflowWrap, style.whiteSpace]).toEqual(["", ""]);
   });
 });

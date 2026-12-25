@@ -59,6 +59,8 @@ export { Spinner } from "./Spinner";
 export type { SpinnerProps } from "./Spinner";
 export { StatCard } from "./StatCard";
 export type { StatCardProps, StatCardTone } from "./StatCard";
+export { TableRowCheckbox } from "./grid";
+export type { TableRowCheckboxProps } from "./grid";
 export {
   Table,
   TableBody,
@@ -78,6 +80,7 @@ export type {
   TableAlign,
   TableCellProps,
   TableDensity,
+  TableGridProps,
   TableHeadProps,
   TableProps,
   TableRowProps,

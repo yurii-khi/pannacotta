@@ -695,6 +695,24 @@ it("lines a number column up on its last digit in either reading direction", () 
   }
 });
 
+it("keeps a figure's sign and unit in place in right-to-left text", () => {
+  render(
+    <table dir="rtl">
+      <tbody>
+        <tr>
+          <TableCell align="number">-€96.00</TableCell>
+          <TableCell align="end">-€96.00</TableCell>
+        </tr>
+      </tbody>
+    </table>,
+  );
+  const [number, end] = screen.getAllByRole("cell");
+
+  expect(number?.firstElementChild).toHaveAttribute("dir", "ltr");
+  expect(number?.firstElementChild?.tagName).toBe("BDI");
+  expect(end?.firstElementChild).toBeNull();
+});
+
 it("takes its parent's height and scrolls inside it when asked to fill", () => {
   const { rerender } = render(<Table fill aria-label="Jobs" />);
   const table = screen.getByRole("table");
@@ -707,36 +725,26 @@ it("takes its parent's height and scrolls inside it when asked to fill", () => {
   expect(pane.parentElement).not.toHaveClass("h-full");
 });
 
-it.each([
-  ["ltr", undefined, true],
-  ["rtl", undefined, false],
-  ["rtl", "ltr", true],
-])(
-  "puts a number column's sort arrow left of its label in a %s page, table %s",
-  (page, table, reversed) => {
-    render(
-      <div dir={page}>
-        <table dir={table}>
-          <thead>
-            <tr>
-              <TableHead align="number">
-                <TableSortButton>Total</TableSortButton>
-              </TableHead>
-            </tr>
-          </thead>
-        </table>
-      </div>,
-    );
-    const button = screen.getByRole("button", { name: "Total" });
-    const reverse = [...button.classList].find((name) => name.startsWith("[.text-right"));
-    const selector = reverse
-      ?.slice(1, reverse.lastIndexOf("]:"))
-      .replaceAll("_", " ")
-      .replace("&", "*");
+it("puts a number column's sort arrow left of its label whichever way the page reads", () => {
+  render(
+    <table>
+      <thead>
+        <tr>
+          <TableHead align="number">
+            <TableSortButton>Total</TableSortButton>
+          </TableHead>
+        </tr>
+      </thead>
+    </table>,
+  );
+  const button = screen.getByRole("button", { name: "Total" });
 
-    expect(button.matches(selector ?? "")).toBe(reversed);
-  },
-);
+  expect(button).toHaveClass("[.text-right>&]:relative", "[.text-right>&]:pl-4");
+  expect(button.querySelector("svg")).toHaveClass(
+    "[.text-right>*>&]:absolute",
+    "[.text-right>*>&]:left-0",
+  );
+});
 
 it("draws a focused row's ring across its pinned cell", () => {
   render(

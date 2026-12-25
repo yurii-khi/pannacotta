@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { hasContent } from "./buttonParts";
 import { cx } from "./cx";
-import { firstTabStop, isSkippedByTab } from "./focus";
+import { canBeTabStop, canFocus, tabStops } from "./focus";
 import { joinIds, PortalRoot } from "./floating";
 import { IconButton } from "./IconButton";
 import { closeModal, closeQuietly, isQuiet, leaveModal, openModal } from "./modals";
@@ -24,19 +24,23 @@ type ModalProps = Omit<
     onOpenChange: (open: boolean) => void;
     closeLabel?: string | undefined;
     footer?: ReactNode;
-    children: ReactNode;
+    children?: ReactNode;
   };
 
 export type DialogProps = ModalProps & { description?: ReactNode };
 
-export type DrawerProps = ModalProps & { closeLabel: string; side?: "start" | "end" | undefined };
+export type DrawerProps = ModalProps & {
+  closeLabel: string;
+  side?: "start" | "end" | undefined;
+  children: ReactNode;
+};
 
 const field = 'input:not([type="hidden"]), select, textarea';
 
-function focusFirst(body: HTMLElement, selector?: string) {
-  const first = firstTabStop(body, selector);
-  const fold = body.getBoundingClientRect().bottom;
-  if (first && first.getBoundingClientRect().top <= fold) first.focus();
+function focusFirst(body: HTMLElement, first: HTMLElement | undefined) {
+  if (!first) return;
+  const { top, height } = first.getBoundingClientRect();
+  if (top + height / 2 <= body.getBoundingClientRect().bottom) first.focus();
 }
 
 function Modal({
@@ -72,10 +76,20 @@ function Modal({
     }
     openModal(dialog, () => {
       const body = scroller.current;
-      const start = document.activeElement;
-      if (!body) return;
-      if (start === body || (body.contains(start) && isSkippedByTab(start))) focusFirst(body);
-      if (fieldFirst && document.activeElement === closeButton.current) focusFirst(body, field);
+      const stops = body ? tabStops(body) : [];
+      return () => {
+        const start = document.activeElement as HTMLElement;
+        if (!body?.contains(start)) return;
+        const first = stops.find(canFocus);
+        const isPane = !start.hasAttribute("tabindex") && first && start.contains(first);
+        if (start === body || isPane || (canBeTabStop(start) && !stops.includes(start)))
+          focusFirst(body, first);
+        if (fieldFirst && document.activeElement === closeButton.current)
+          focusFirst(
+            body,
+            stops.find((stop) => stop.matches(field) && canFocus(stop)),
+          );
+      };
     });
     return () => leaveModal(dialog);
   }, [open, dialog, scroller, fieldFirst]);

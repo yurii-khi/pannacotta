@@ -115,7 +115,7 @@ describe("spacing that depends on content", () => {
     const output = build(["pc-segmented", "pc-table-state"]).replace(/\s+/g, " ");
 
     expect(output).toMatch(
-      /\.pc-segmented \{ display: inline-flex; flex-wrap: wrap; flex-shrink: 0; width: max-content; max-width: 100%;[^}]* \+ 0\.5lh\) \);/,
+      /\.pc-segmented \{ display: inline-flex; flex-wrap: wrap; flex-shrink: 0; width: max-content; max-width: 100%;[^}]* \+ 0\.5lh\) \);[^}]* @media \(width < 24rem\) \{ flex-shrink: 1; \}/,
     );
     expect(output).toMatch(/\.pc-table-state \{ [^&]*&:where\(:not\(:empty\)\) \{ padding:/);
   });
