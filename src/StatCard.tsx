@@ -36,9 +36,10 @@ function useFittingText(content: ReactNode) {
       };
       node.style.fontSize = "";
       node.style.overflowWrap = "normal";
+      node.style.whiteSpace = "nowrap";
       for (let pass = 0; pass < 3 && room() < 1; pass++) setScale(scale * room());
       if (scale < 1) setScale(scale * 0.98);
-      if (room() < 1) node.style.overflowWrap = "";
+      if (room() < 1) node.style.overflowWrap = node.style.whiteSpace = "";
     };
     fit();
     const size = new ResizeObserver(fit);
@@ -86,7 +87,7 @@ export function StatCard({
         ref={figure}
         className="col-span-full min-h-(--text-pc-display) text-pc-display wrap-break-word tabular-nums"
       >
-        {value}
+        <bdi>{value}</bdi>
       </div>
       {hasTrend && (
         <Badge tone={tone} className="col-start-2 row-start-1 self-start justify-self-end">
