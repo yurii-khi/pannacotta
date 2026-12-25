@@ -249,7 +249,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   (inside a row to its own, unless Ctrl or Command is held), and Page Up and Page Down move ten rows. The stop stays with its row through sorting, filtering and paging; when the
   row goes, the stop and the focus pass to its neighbour. Text fields and selects in a row keep their own tab stop and
   keys. Your `onKeyDown`, `onMouseDown` and `onClick` run first, and `preventDefault()` in them keeps a key or click for
-  yourself: Page Up and Page Down to turn pages, or Enter to open a row. A row is read out by its cells; give it
+  yourself: Page Up and Page Down to turn pages, or Enter to open a row, where
+  `event.target === event.currentTarget` on the TableRow tells it from Enter on a button inside. A row is read out by its cells; give it
   `aria-labelledby` where that is too long. To send focus back to the grid, for example after a Dialog of yours has
   deleted a row, focus the table's `[tabindex="0"]`. After turning a page, scroll the pane to its top yourself.
 
@@ -259,18 +260,19 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   <Table role="grid" aria-label="Orders" selected={selected} onSelectedChange={setSelected}>
     <TableBody>
       {orders.map((order) => (
-        <TableRow key={order.id} value={order.id}>
+        <TableRow key={order.id} value={order.id} aria-labelledby={`client-${order.id}`}>
           <TableCell>
             <TableRowCheckbox aria-label={`Select ${order.id}`} />
           </TableCell>
-          <TableCell>{order.client}</TableCell>
+          <TableCell id={`client-${order.id}`}>{order.client}</TableCell>
         </TableRow>
       ))}
     </TableBody>
   </Table>;
   ```
 
-  `selected` lists the values of the selected rows, those on other pages included, and turns selection on. The arrows
+  `selected` lists the values of the selected rows, those on other pages included, and turns selection on;
+  take a value out when you delete its row. The arrows
   only move; Space, a **TableRowCheckbox** or a Ctrl or Command click toggles a row, Shift with the arrows, Space or a
   click extends a range and keeps what was selected (from a row just unticked it unticks the range), Ctrl or Command and A adds every row shown, and Escape clears.
   A row with `aria-disabled`, or with a `disabled` TableRowCheckbox, is reached by the arrows but selected by nothing.

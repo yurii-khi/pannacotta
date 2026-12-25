@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 import { cx } from "./cx";
 import { GridTable, RowSelectedContext, useGridRow } from "./grid";
 import type { GridProps } from "./grid";
@@ -8,19 +8,21 @@ import { Skeleton } from "./Skeleton";
 export type TableDensity = "comfortable" | "compact";
 export type TableAlign = "start" | "center" | "end" | "number";
 
-export type TableProps = ComponentPropsWithRef<"table"> &
-  GridProps & {
-    density?: TableDensity | undefined;
-    striped?: boolean | undefined;
-    fill?: boolean | undefined;
-  };
+export type TableProps = ComponentPropsWithRef<"table"> & {
+  density?: TableDensity | undefined;
+  striped?: boolean | undefined;
+  fill?: boolean | undefined;
+};
+
+export type TableGridProps = TableProps & GridProps & { role: "grid" };
 
 function measurePinned(pane: HTMLElement) {
   const pinned = pane.querySelector<HTMLElement>("[data-pc-pinned]");
   pane.style.setProperty("--pc-table-pinned", pinned && `${pinned.offsetWidth}px`);
 }
 
-export function Table({
+export const Table: ((props: TableGridProps) => ReactElement) &
+  ((props: TableProps) => ReactElement) = ({
   density = "comfortable",
   striped = false,
   fill = false,
@@ -29,7 +31,7 @@ export function Table({
   selectionFollowsFocus,
   className,
   ...props
-}: TableProps) {
+}: TableProps & GridProps) => {
   const { scroller, tabIndex } = useScroller(measurePinned);
   const table = {
     tabIndex,
@@ -66,7 +68,7 @@ export function Table({
       </div>
     </div>
   );
-}
+};
 
 export function TableHeader(props: ComponentPropsWithRef<"thead">) {
   return <thead {...props} />;

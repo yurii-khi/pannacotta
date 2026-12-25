@@ -80,6 +80,7 @@ export type {
   TableAlign,
   TableCellProps,
   TableDensity,
+  TableGridProps,
   TableHeadProps,
   TableProps,
   TableRowProps,

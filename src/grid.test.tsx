@@ -1,5 +1,5 @@
 import { Profiler, useState } from "react";
-import type { ComponentProps, KeyboardEvent } from "react";
+import type { KeyboardEvent } from "react";
 import { act, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createPortal } from "react-dom";
 import { renderToString } from "react-dom/server";
@@ -16,10 +16,11 @@ import {
   TableSortButton,
   TableStateRow,
 } from "./Table";
+import type { TableGridProps } from "./Table";
 
 const cities = ["Ayr", "Bath", "Cork", "Derby", "Ely"];
 
-type CitiesProps = Omit<ComponentProps<typeof Table>, "selected" | "onSelectedChange"> & {
+type CitiesProps = Omit<TableGridProps, "role" | "selected" | "onSelectedChange"> & {
   names?: string[];
   initial?: string[] | undefined;
   onChange?: (selected: string[]) => void;
@@ -900,6 +901,7 @@ describe("around the grid", () => {
 
   it("does nothing in a table that is not a grid", () => {
     render(
+      // @ts-expect-error only a grid has a selection
       <Table selected={["Ayr"]}>
         <TableBody>
           <TableRow value="Ayr">
