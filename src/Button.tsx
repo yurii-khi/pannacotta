@@ -21,7 +21,7 @@ export type ButtonLinkProps = (
 ) &
   ButtonOptions & { loading?: undefined };
 
-function blockClick(event: MouseEvent<HTMLButtonElement>) {
+function blockClick(event: MouseEvent) {
   event.preventDefault();
 }
 
@@ -57,13 +57,23 @@ export const Button: ((props: ButtonLinkProps) => ReactElement) &
     </>
   );
 
+  const off = "aria-disabled" in props && String(props["aria-disabled"]) === "true";
   if (props.render) {
     const { render, ...link } = props;
-    return render({ ...link, className: look, children: content });
+    return render({
+      ...link,
+      ...(off && { onClick: blockClick }),
+      className: look,
+      children: content,
+    });
   }
   if (props.href !== undefined)
     return (
-      <a {...props} className={look}>
+      <a
+        {...props}
+        {...(off && { href: undefined, role: "link", tabIndex: 0, onClick: blockClick })}
+        className={look}
+      >
         {content}
       </a>
     );

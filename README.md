@@ -147,8 +147,8 @@ toast({ title: "Draft saved", severity: "success" });
 - **Button**: variants `primary`, `secondary` (default), `ghost`, `danger`; sizes `sm`, `md` (default), `lg`; a pill
   shape. `iconStart` and `iconEnd` take any icon. `loading` shows a spinner in the icon's place (or over a text-only
   label), so the width never jumps, and keeps the button focusable while it blocks its click. `aria-disabled` gives
-  the disabled look and keeps focus, but your `onClick` still runs, so ignore it there, and on a link prevent its default
-  too. With `href` it is a link with the same look, and its ref and props go to the `<a>`; for a router's link, pass
+  the disabled look and keeps focus, but your `onClick` still runs, so ignore it there; a link with it goes nowhere and
+  ignores clicks. With `href` it is a link with the same look, and its ref and props go to the `<a>`; for a router's link, pass
   `render` instead, as on NavItem; inside a Tooltip it also gets a ref and handlers for its `<a>`. A link takes neither
   `disabled` nor `loading`.
 - **IconButton**: a round, icon-only button whose `label` is required and becomes its accessible name. Same variants
@@ -161,7 +161,8 @@ toast({ title: "Draft saved", severity: "success" });
   that stays out of the name. `start` and `end` sit inside the field, before and after the input; pressing the field
   outside its controls focuses the input. Its `className` styles the input; size the field through its container.
 - **TextArea**: a `<textarea>` with the TextField's label, `description`, `error` and well; its ref and props go to the
-  textarea. `rows` sets its height, and the user can drag it taller.
+  textarea. `rows` sets its height, and the user can drag it taller. To let it grow with its text, use
+  `field-sizing-content` and a `max-h-*`, with a `min-h-*` in place of `rows`.
 - **Field**: the label, description and error around one control of your own. Its `children` is a function that
   receives the `id`, `aria-describedby` and `aria-invalid` to spread onto the control, and a second argument whose
   `invalid` tells you to show the invalid look; `required` reaches the control too. TextField, TextArea and

@@ -1,5 +1,5 @@
 import { createRef } from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Button } from "./Button";
 import { Tooltip } from "./Tooltip";
@@ -303,4 +303,40 @@ it("is a button, a link by href or a link by render, and takes only the props of
       <Button target="_blank">E</Button>
     </>,
   );
+});
+
+it("does not go anywhere as a link that is disabled, and keeps its focus", async () => {
+  const user = userEvent.setup();
+  const onClick = vi.fn();
+  render(
+    <>
+      <Button href="#pay" aria-disabled onClick={onClick}>
+        Pay
+      </Button>
+      <Button
+        aria-disabled
+        render={({ children, ...link }) => (
+          <a href="#export" {...link}>
+            {children}
+          </a>
+        )}
+      >
+        Export
+      </Button>
+      <Button href="#help" aria-disabled="false">
+        Help
+      </Button>
+    </>,
+  );
+  const [pay, exports, help] = screen.getAllByRole("link");
+
+  await user.tab();
+  expect(pay).toHaveFocus();
+  expect(pay).toHaveAttribute("aria-disabled", "true");
+  expect(pay).not.toHaveAttribute("href");
+  await user.keyboard("{Enter}");
+  await user.click(pay as HTMLElement);
+  expect(onClick).not.toHaveBeenCalled();
+  expect(fireEvent.click(exports as HTMLElement)).toBe(false);
+  expect(help).toHaveAttribute("href", "#help");
 });
