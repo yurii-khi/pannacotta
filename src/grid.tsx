@@ -125,6 +125,8 @@ function createTabStop(selection: Selection) {
     const usable = canFocusIn(node);
     if (node.contains(item) && usable(item)) return item;
     if (node.contains(row) && usable(row)) return stopsOf(row)[0];
+    const same = isValueRow(row) && rows.find((other) => valueOf(other) === valueOf(row));
+    if (same) return same;
     const index = order.indexOf(row);
     const near = [...order.slice(index + 1), ...order.slice(0, Math.max(0, index)).reverse()];
     return near.find((other) => rows.includes(other)) ?? rows[0];
@@ -137,7 +139,7 @@ function createTabStop(selection: Selection) {
     const next = heir(table, rows) ?? [...table.rows].flatMap(stopsOf)[0] ?? null;
     const row = next?.closest("tr");
     if (last && next && row && isValueRow(row)) last = { item: next, row };
-    order = rows;
+    order = [...table.rows];
     setStop(next);
     for (const item of table.querySelectorAll<HTMLElement>(focusable)) {
       if (item !== next && item.tabIndex !== -1) item.tabIndex = -1;

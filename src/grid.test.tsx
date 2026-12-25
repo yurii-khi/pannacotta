@@ -531,6 +531,42 @@ describe("what is hidden or goes away", () => {
     rerender(view(["Bath"]));
     await waitFor(() => expect(row("Bath")).toHaveFocus());
   });
+
+  it("hands focus from a button that loads the last rows to the row before it", async () => {
+    const view = (names: string[], more: boolean) => (
+      <Table role="grid" aria-label="Cities">
+        <TableBody>
+          {names.map((name) => (
+            <TableRow key={name} value={name}>
+              <TableCell>{name}</TableCell>
+            </TableRow>
+          ))}
+          {more && (
+            <TableRow>
+              <TableCell>
+                <button>Load more</button>
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+    );
+    const { rerender } = render(view(["Ayr", "Bath"], true));
+    focus(button("Load more"));
+
+    rerender(view(cities, false));
+    await waitFor(() => expect(screen.getByRole("row", { name: "Bath" })).toHaveFocus());
+  });
+
+  it("returns to the same row after a refresh through placeholder rows", async () => {
+    const { rerender } = render(<Cities />);
+    focus(row("Cork"));
+
+    rerender(<Cities names={[]} />);
+    await waitFor(() => expect(button("Name")).toHaveFocus());
+    rerender(<Cities />);
+    await waitFor(() => expect(row("Cork")).toHaveFocus());
+  });
 });
 
 describe("around the grid", () => {
