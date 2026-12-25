@@ -74,7 +74,7 @@
     --pc-scrim-dark: oklch(0.1 0.05 300 / 0.62);
     --pc-line-dark: oklch(0.4 0.12 303);
     --pc-divider-dark: oklch(0.8 0.12 310 / 0.16);
-    --pc-picked-dark: initial;
+    --pc-picked-dark: oklch(0.36 0.12 303);
     --pc-faint-dark: oklch(0.8 0.12 310 / 0.14);
     --pc-fg-dark: oklch(0.965 0.018 315);
     --pc-fg-muted-dark: oklch(0.8 0.07 310);

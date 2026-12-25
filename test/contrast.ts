@@ -60,73 +60,93 @@ function contrast(fg: Rgba, bg: Rgba): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const solidSurfaces = ["canvas", "surface", "inset", "raised"];
+const solids = ["canvas", "surface", "inset", "raised"];
 const signals = ["primary", "success", "warning", "danger", "info"];
-const textOn = (backdrops: string[]) =>
-  ["fg", "fg-muted"].flatMap((text) => backdrops.map((backdrop) => [text, backdrop]));
+
+type Pair = [name: string, ratio: number, least: number];
+
+function pairs(theme: Map<string, string>): Pair[] {
+  const isSet = (name: string) => (theme.get(`pc-${name}`) ?? "initial") !== "initial";
+  const t = (name: string) => resolve(theme, `pc-${name}`);
+  const tint = (name: string, share: number, bg: Rgba): Rgba => {
+    const [r, g, b] = t(name);
+    return over([r, g, b, share], bg);
+  };
+  const track = (bg: Rgba) => (isSet("faint") ? over(t("faint"), bg) : tint("fg", 0.1, bg));
+  const picked = t(isSet("picked") ? "picked" : "raised");
+  const pickedRow = isSet("picked") ? picked : tint("primary", 0.12, t("surface"));
+  const stripe = tint("inset", 0.6, t("surface"));
+
+  const solid = solids.map((name): [string, Rgba] => [name, t(name)]);
+  const glass = (behind: string[]) =>
+    behind.map((name): [string, Rgba] => [`glass over ${name}`, over(t("glass"), t(name))]);
+  const grounds = [...solid, ...glass(solids)];
+  const tracks = grounds.map(([name, bg]): [string, Rgba] => [`a track on ${name}`, track(bg)]);
+  const trays = tracks.filter(([name]) => !name.endsWith("raised"));
+  const rows: [string, Rgba][] = [
+    ["a striped row", stripe],
+    ["a selected row", pickedRow],
+  ];
+
+  const list: Pair[] = [];
+  const add = (texts: string[], backdrops: [string, Rgba][], least: number) => {
+    for (const text of texts)
+      for (const [name, bg] of backdrops)
+        list.push([`${text} on ${name}`, contrast(t(text), bg), least]);
+  };
+  const code = solid.map(([name, bg]): [string, Rgba] => [`code on ${name}`, tint("fg", 0.05, bg)]);
+
+  add(["fg", "fg-muted", "danger"], [...grounds, ...rows], 4.5);
+  add(["fg", "fg-muted"], [...glass(signals), ...trays, ...code, ["a picked item", picked]], 4.5);
+  add(["fg"], [["a hovered secondary button", tint("fg", 0.05, t("raised"))]], 4.5);
+  for (const [tone, share] of [
+    ["info", 0.12],
+    ["success", 0.12],
+    ["warning", 0.2],
+    ["danger", 0.12],
+  ] as const)
+    add(
+      ["fg"],
+      grounds.map(([name, bg]) => [`a ${tone} band on ${name}`, tint(tone, share, bg)]),
+      4.5,
+    );
+  for (const signal of signals) add([`on-${signal}`], [[signal, t(signal)]], 4.5);
+  for (const signal of ["primary", "danger"])
+    add(
+      [`on-${signal}`],
+      solid.map(([name, bg]) => [`hovered ${signal} on ${name}`, tint(signal, 0.9, bg)]),
+      4.5,
+    );
+  add(["fg-muted", "primary", "danger"], grounds, 3);
+  add(["primary"], [...tracks, ...rows], 3);
+  for (const fill of ["success", "warning", "danger"])
+    add([`on-${fill}`], [[`the gloss of a ${fill} dot`, over(t("rim-on-color"), t(fill))]], 3);
+  const rim = over(t(isSet("edge") ? "edge" : "rim"), picked);
+  const see = (name: string, a: Rgba, b: Rgba) => list.push([name, contrast(a, b), 1.1]);
+  for (const [name, bg] of grounds) see(`a track shows on ${name}`, track(bg), bg);
+  for (const [name, bg] of trays)
+    list.push([
+      `a picked item shows on ${name}`,
+      Math.max(contrast(picked, bg), contrast(rim, bg)),
+      1.1,
+    ]);
+  see("a selected row shows on surface", pickedRow, t("surface"));
+  see("a selected row shows on a striped row", pickedRow, stripe);
+  return list;
+}
 
 export function describeContrast(name: string, theme: Map<string, string>) {
-  describe(`${name} meets WCAG AA`, () => {
-    const isSet = (name: string) => (theme.get(`pc-${name}`) ?? "initial") !== "initial";
-    const t = (name: string) => resolve(theme, `pc-${name}`);
-    const picked = () => t(isSet("picked") ? "picked" : "raised");
-    const faint = (): Rgba => {
-      const [r, g, b] = t("fg");
-      return isSet("faint") ? t("faint") : [r, g, b, 0.1];
-    };
-
-    it.each(textOn(solidSurfaces))("%s on %s", (text, bg) => {
-      expect(contrast(t(text), t(bg))).toBeGreaterThanOrEqual(4.5);
+  describe(`${name} colours`, () => {
+    it.each(pairs(theme))("%s", (_, ratio, least) => {
+      expect(ratio).toBeGreaterThanOrEqual(least);
     });
 
-    it.each(textOn([...solidSurfaces, ...signals]))("%s on glass over %s", (text, bg) => {
-      expect(contrast(t(text), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it.each(textOn(solidSurfaces))("%s in a code block on %s", (text, bg) => {
-      const [red, green, blue] = t("fg");
-      expect(contrast(t(text), over([red, green, blue, 0.05], t(bg)))).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it.each(signals.map((signal) => [`on-${signal}`, signal]))("%s on %s", (text, fill) => {
-      expect(contrast(t(text), t(fill))).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it.each(["success", "warning", "danger"])("window dot glyph on %s under the gloss", (fill) => {
-      expect(contrast(t(`on-${fill}`), over(t("rim-on-color"), t(fill)))).toBeGreaterThanOrEqual(3);
-    });
-
-    it.each(solidSurfaces)("danger text on %s, solid and under glass", (bg) => {
-      expect(contrast(t("danger"), t(bg))).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(t("danger"), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it.each(
-      ["fg-muted", "primary", "danger"].flatMap((edge) => solidSurfaces.map((bg) => [edge, bg])),
-    )("%s control edge on %s, solid and under glass", (edge, bg) => {
-      expect(contrast(t(edge), t(bg))).toBeGreaterThanOrEqual(3);
-      expect(contrast(t(edge), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(3);
-    });
-
-    it("keeps its colours inside sRGB", () => {
-      const colours = [...solidSurfaces, ...signals, ...signals.map((signal) => `on-${signal}`)];
-      for (const name of [...colours, "glass", "fg", "fg-muted"]) {
-        const [linear] = parse(theme, `pc-${name}`);
-        expect(Math.min(...linear), name).toBeGreaterThan(-0.005);
-        expect(Math.max(...linear), name).toBeLessThan(1.005);
-      }
-    });
-
-    it.each(["fg", "fg-muted", "danger"])("%s on a selected table row", (text) => {
-      const [red, green, blue] = t("primary");
-      const fill = isSet("picked") ? t("picked") : over([red, green, blue, 0.12], t("surface"));
-      expect(contrast(t(text), fill)).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it("keeps fg and fg-muted readable on a picked item and in a faint track", () => {
-      for (const text of ["fg", "fg-muted"]) {
-        expect(contrast(t(text), picked())).toBeGreaterThanOrEqual(4.5);
-        expect(contrast(t(text), over(faint(), t("surface")))).toBeGreaterThanOrEqual(4.5);
+    it("stay inside sRGB", () => {
+      const colours = [...solids, ...signals, ...signals.map((signal) => `on-${signal}`)];
+      for (const colour of [...colours, "glass", "fg", "fg-muted"]) {
+        const [linear] = parse(theme, `pc-${colour}`);
+        expect(Math.min(...linear), colour).toBeGreaterThan(-0.005);
+        expect(Math.max(...linear), colour).toBeLessThan(1.005);
       }
     });
   });

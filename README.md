@@ -450,7 +450,8 @@ To write your own, copy `themes/default.css`, rename its `data-pc-theme` and cha
 
 What a theme leaves out keeps the default, or the outer theme's value when it sits inside one; popovers and tooltips take
 only the nearest theme with them, so make one for use inside another part a full copy. Check its contrast: text
-needs 4.5:1 on every surface and on glass over any of them. To change one value of a shipped theme, set it under the same
+needs 4.5:1 on every surface and on glass over any of them. Errors and other red text keep theirs on glass only while a
+surface lies behind it, not a strong colour, in the default look too. To change one value of a shipped theme, set it under the same
 selector in your own CSS, after the import:
 
 ```css
