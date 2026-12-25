@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef } from "react";
-import { cx } from "./cx";
-import type { Tone } from "./tone";
+import { cx } from "./cx.js";
+import type { Tone } from "./tone.js";
 
 export type BadgeTone = Tone;
 

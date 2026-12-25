@@ -1,8 +1,8 @@
 import { useId } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { hasContent } from "./buttonParts";
-import { cx } from "./cx";
-import type { DataAttributes } from "./tone";
+import { hasContent } from "./buttonParts.js";
+import { cx } from "./cx.js";
+import type { DataAttributes } from "./tone.js";
 
 export type WindowDot = Omit<ComponentPropsWithRef<"button">, "children" | "aria-label"> &
   DataAttributes & { label: string };

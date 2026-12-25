@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { buttonBase, buttonSizes, buttonVariants, IconSlot } from "./buttonParts";
-import type { ButtonSize, ButtonVariant } from "./buttonParts";
-import { cx } from "./cx";
+import { buttonBase, buttonSizes, buttonVariants, IconSlot } from "./buttonParts.js";
+import type { ButtonSize, ButtonVariant } from "./buttonParts.js";
+import { cx } from "./cx.js";
 
 export type IconButtonProps = Omit<ComponentPropsWithRef<"button">, "children"> & {
   label: string;

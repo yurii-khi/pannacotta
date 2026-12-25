@@ -1,9 +1,9 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
-import { cx } from "./cx";
-import { GridTable, RowSelectedContext, useGridRow } from "./grid";
-import type { GridProps } from "./grid";
-import { useScroller } from "./scroller";
-import { Skeleton } from "./Skeleton";
+import { cx } from "./cx.js";
+import { GridTable, RowSelectedContext, useGridRow } from "./grid.js";
+import type { GridProps } from "./grid.js";
+import { useScroller } from "./scroller.js";
+import { Skeleton } from "./Skeleton.js";
 
 export type TableDensity = "comfortable" | "compact";
 export type TableAlign = "start" | "center" | "end" | "number";

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { cx } from "./cx";
-import { Field } from "./Field";
+import { cx } from "./cx.js";
+import { Field } from "./Field.js";
 
 export type FieldName =
   | { label: ReactNode }

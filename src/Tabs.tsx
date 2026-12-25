@@ -1,10 +1,10 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { createContext, use, useId, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import type { RenderLinkTarget } from "./buttonParts";
-import { cx } from "./cx";
-import { inlineArrows } from "./direction";
-import { reachable, useRove } from "./focus";
+import type { RenderLinkTarget } from "./buttonParts.js";
+import { cx } from "./cx.js";
+import { inlineArrows } from "./direction.js";
+import { reachable, useRove } from "./focus.js";
 
 type Activation = "automatic" | "manual";
 

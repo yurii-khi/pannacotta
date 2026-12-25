@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { firstTabStop } from "./focus";
+import { firstTabStop } from "./focus.js";
 
 export function useScroller(onMeasure?: (scroller: HTMLElement) => void) {
   const scroller = useRef<HTMLDivElement>(null);
