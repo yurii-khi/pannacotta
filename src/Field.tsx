@@ -1,8 +1,8 @@
 import { useId } from "react";
 import type { AriaAttributes, ReactNode } from "react";
-import { hasContent } from "./buttonParts";
-import { cx } from "./cx";
-import { joinIds } from "./floating";
+import { hasContent } from "./buttonParts.js";
+import { cx } from "./cx.js";
+import { joinIds } from "./floating.js";
 
 export type FieldControl = {
   id: string;

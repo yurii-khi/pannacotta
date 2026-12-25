@@ -1,11 +1,11 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { Children, createContext, use, useId, useRef, useState } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { Badge } from "./Badge";
-import { hasContent, selectedMark } from "./buttonParts";
-import { cx } from "./cx";
-import { inlineArrows } from "./direction";
-import { reachable, useRove } from "./focus";
+import { Badge } from "./Badge.js";
+import { hasContent, selectedMark } from "./buttonParts.js";
+import { cx } from "./cx.js";
+import { inlineArrows } from "./direction.js";
+import { reachable, useRove } from "./focus.js";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 

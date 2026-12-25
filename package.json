@@ -41,7 +41,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "licenses": "npx -y license-checker-rseidelsohn@5.0.1 --production --excludePrivatePackages --onlyAllow 'MIT;ISC;BSD-2-Clause;BSD-3-Clause;Apache-2.0' --summary",
-    "typecheck:consumer": "tsc -p test/consumer"
+    "typecheck:consumer": "tsc -p test/consumer && tsc -p test/consumer/tsconfig.nodenext.json"
   },
   "peerDependencies": {
     "react": "^19",

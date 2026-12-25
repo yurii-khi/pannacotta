@@ -1,12 +1,12 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { useRef } from "react";
 import type { ReactNode } from "react";
-import { Button } from "./Button";
-import type { ButtonProps } from "./Button";
-import { setValue } from "./setValue";
-import { TextField } from "./TextField";
-import type { FieldName, TextFieldProps } from "./TextField";
-import type { DataAttributes } from "./tone";
+import { Button } from "./Button.js";
+import type { ButtonProps } from "./Button.js";
+import { setValue } from "./setValue.js";
+import { TextField } from "./TextField.js";
+import type { FieldName, TextFieldProps } from "./TextField.js";
+import type { DataAttributes } from "./tone.js";
 
 export type DatePreset = Omit<ButtonProps, "children" | "value"> &
   DataAttributes & { label: ReactNode; value: string };

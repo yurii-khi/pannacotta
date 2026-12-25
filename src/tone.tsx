@@ -1,4 +1,4 @@
-import { cx } from "./cx";
+import { cx } from "./cx.js";
 
 export type Tone = "info" | "success" | "warning" | "danger";
 

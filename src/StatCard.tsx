@@ -1,11 +1,11 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { Badge } from "./Badge";
-import { hasContent } from "./buttonParts";
-import { Card } from "./Card";
-import type { CardProps } from "./Card";
-import { cx } from "./cx";
-import type { Tone } from "./tone";
+import { Badge } from "./Badge.js";
+import { hasContent } from "./buttonParts.js";
+import { Card } from "./Card.js";
+import type { CardProps } from "./Card.js";
+import { cx } from "./cx.js";
+import type { Tone } from "./tone.js";
 
 export type StatCardTone = Tone;
 

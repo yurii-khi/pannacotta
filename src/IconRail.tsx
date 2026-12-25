@@ -1,8 +1,8 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { currentMark, IconSlot, idleMark } from "./buttonParts";
-import type { RenderLinkTarget } from "./buttonParts";
-import { cx } from "./cx";
-import { Tooltip } from "./Tooltip";
+import { currentMark, IconSlot, idleMark } from "./buttonParts.js";
+import type { RenderLinkTarget } from "./buttonParts.js";
+import { cx } from "./cx.js";
+import { Tooltip } from "./Tooltip.js";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 
