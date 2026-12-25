@@ -5,6 +5,16 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { compile } from "tailwindcss";
 import { Dialog, Drawer } from "./Dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSortButton,
+} from "./Table";
+import { Tree, TreeItem } from "./Tree";
 import { Popover } from "./Popover";
 import { Tab, TabList, TabPanel, Tabs } from "./Tabs";
 import { Tooltip } from "./Tooltip";
@@ -514,6 +524,57 @@ describe("where focus starts", () => {
     );
 
     expect(screen.getByRole("textbox", { name: "Street" })).toHaveFocus();
+  });
+
+  it("is the tab stop of a grid or a tree, not the first thing in it", () => {
+    const start = (selector: string) =>
+      browserFocuses((dialog) => dialog.querySelector(selector) as HTMLElement);
+    const grid = (
+      <Dialog open onOpenChange={() => {}} title="Pick a city">
+        <Table role="grid">
+          <TableHeader>
+            <TableRow>
+              <TableHead>
+                <TableSortButton>Name</TableSortButton>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow value="Ayr">
+              <TableCell>Ayr</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Dialog>
+    );
+    start("th button");
+    const { unmount } = render(grid);
+    expect(screen.getByRole("row", { name: "Ayr" })).toHaveFocus();
+    unmount();
+
+    browserFocuses((dialog) => {
+      const pane = dialog.querySelector("table")?.parentElement as HTMLElement;
+      pane.focus = () => {
+        pane.tabIndex = -1;
+        HTMLElement.prototype.focus.call(pane);
+        pane.removeAttribute("tabindex");
+      };
+      return pane;
+    });
+    const scrolling = render(grid);
+    expect(screen.getByRole("row", { name: "Ayr" })).toHaveFocus();
+    scrolling.unmount();
+
+    start('[role="treeitem"]');
+    render(
+      <Dialog open onOpenChange={() => {}} title="Pick a folder">
+        <Tree aria-label="Folders" defaultSelected="b">
+          <TreeItem value="a" label="Drafts" />
+          <TreeItem value="b" label="Sent" />
+        </Tree>
+      </Dialog>,
+    );
+    expect(screen.getByRole("treeitem", { name: "Sent" })).toHaveFocus();
   });
 
   it("stays at the top when the first field is below the fold", () => {
