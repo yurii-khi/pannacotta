@@ -51,7 +51,7 @@ const rowIn = (table: HTMLTableElement, target: Element) => {
 
 function clickedRow(table: HTMLTableElement, target: Element) {
   const hit = target.closest(`${valueRow}, dialog, label, ${editable}, ${focusable}`) ?? undefined;
-  return isValueRow(hit) && rowIn(table, hit) ? hit : null;
+  return isValueRow(hit) && rowIn(table, hit) === hit ? hit : null;
 }
 
 function endsTextSelection(row: Row) {
@@ -417,6 +417,7 @@ export function GridTable({
       const target = event.target as Element;
       const row = rowIn(event.currentTarget, target);
       if (!row || !selection.get() || !target.matches("[data-pc-row-checkbox]")) return;
+      if (target.closest(valueRow) !== row) return;
       if ((event.nativeEvent as MouseEvent).shiftKey) {
         extendFromPicked(event.currentTarget, row);
       } else toggle(row);

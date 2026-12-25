@@ -942,4 +942,61 @@ describe("around the grid", () => {
 
     expect(seen.toSorted()).toEqual(["Ayr", "Bath"]);
   });
+
+  it("counts a row's summary as one of its controls", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Table role="grid" selected={[]} onSelectedChange={onChange} selectionFollowsFocus>
+        <TableBody>
+          <TableRow value="Ayr">
+            <TableCell>
+              <details>
+                <summary>More</summary>A harbour
+              </details>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const more = screen.getByText("More");
+
+    expect(stops()).toEqual([screen.getByRole("row")]);
+    expect(more).toHaveAttribute("tabindex", "-1");
+    await user.click(more);
+    expect(onChange).not.toHaveBeenCalled();
+    focus(screen.getByRole("row"));
+    await user.keyboard("{ArrowRight}");
+    expect(more).toHaveFocus();
+  });
+
+  it("leaves the selection of a grid in one of its rows to that grid", async () => {
+    const user = userEvent.setup();
+    const outer = vi.fn();
+    const inner = vi.fn();
+    render(
+      <Table role="grid" aria-label="Regions" selected={[]} onSelectedChange={outer}>
+        <TableBody>
+          <TableRow value="West">
+            <TableCell>
+              <Table role="grid" aria-label="Cities" selected={[]} onSelectedChange={inner}>
+                <TableBody>
+                  <TableRow value="Ayr">
+                    <TableCell>
+                      <TableRowCheckbox aria-label="Select Ayr" />
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+
+    await user.click(tick("Ayr"));
+    fireEvent.click(screen.getAllByRole("row")[1] as HTMLElement, { ctrlKey: true });
+    expect(inner.mock.calls).toEqual([[["Ayr"]], [["Ayr"]]]);
+    expect(outer).not.toHaveBeenCalled();
+  });
 });
