@@ -1,9 +1,9 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { useRef } from "react";
 import type { ComponentPropsWithRef } from "react";
-import { cx } from "./cx";
-import { inlineArrows } from "./direction";
-import { reachable, useRove } from "./focus";
+import { cx } from "./cx.js";
+import { inlineArrows } from "./direction.js";
+import { reachable, useRove } from "./focus.js";
 
 type Name = { "aria-label": string } | { "aria-labelledby": string };
 

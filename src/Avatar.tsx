@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef } from "react";
-import { cx } from "./cx";
+import { cx } from "./cx.js";
 
 export type AvatarProps = Omit<ComponentPropsWithRef<"span">, "children"> & {
   initials: string;

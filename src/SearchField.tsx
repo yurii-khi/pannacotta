@@ -1,10 +1,10 @@
 import { useMergeRefs } from "@floating-ui/react";
 import { useRef } from "react";
-import { cx } from "./cx";
-import { IconButton } from "./IconButton";
-import { setValue } from "./setValue";
-import { TextField } from "./TextField";
-import type { FieldName, TextFieldProps } from "./TextField";
+import { cx } from "./cx.js";
+import { IconButton } from "./IconButton.js";
+import { setValue } from "./setValue.js";
+import { TextField } from "./TextField.js";
+import type { FieldName, TextFieldProps } from "./TextField.js";
 
 export type SearchFieldProps = Omit<TextFieldProps, "type" | "end"> &
   FieldName & { clearLabel?: string | undefined };
