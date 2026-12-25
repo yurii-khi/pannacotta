@@ -5,7 +5,7 @@ export type { AvatarProps } from "./Avatar";
 export { Badge } from "./Badge";
 export type { BadgeProps, BadgeTone } from "./Badge";
 export { Button } from "./Button";
-export type { ButtonProps } from "./Button";
+export type { ButtonLinkProps, ButtonProps } from "./Button";
 export type {
   ButtonSize,
   ButtonVariant,
@@ -13,6 +13,8 @@ export type {
   RenderLink,
   RenderLinkTarget,
 } from "./buttonParts";
+export { CodeBlock } from "./CodeBlock";
+export type { CodeBlockCopy, CodeBlockProps } from "./CodeBlock";
 export { DateField } from "./DateField";
 export type { DateFieldProps, DatePreset } from "./DateField";
 export { Dialog, Drawer } from "./Dialog";
@@ -29,6 +31,8 @@ export { Checkbox } from "./Checkbox";
 export type { CheckboxProps } from "./Checkbox";
 export { IconRail, IconRailItem } from "./IconRail";
 export type { IconRailItemProps, IconRailProps } from "./IconRail";
+export { Kbd } from "./Kbd";
+export type { KbdProps } from "./Kbd";
 export { NavItem, NavSection } from "./Nav";
 export type { NavItemProps, NavSectionProps } from "./Nav";
 export { Pagination, PaginationButton, PaginationLink, PaginationPageSize } from "./Pagination";
@@ -93,6 +97,8 @@ export type {
   TabProps,
   TabsProps,
 } from "./Tabs";
+export { TextArea } from "./TextArea";
+export type { TextAreaProps } from "./TextArea";
 export { TextField } from "./TextField";
 export type { TextFieldProps } from "./TextField";
 export { Tooltip } from "./Tooltip";

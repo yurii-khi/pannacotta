@@ -2,10 +2,10 @@
 
 Calm, warm-grey React components with frosted-glass surfaces, built on Tailwind CSS v4.
 
-Early work in progress: the design tokens, buttons, checkbox, text and search fields, tabs, navigation, badge, cards,
-tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner, skeleton, progress bar, avatar,
-segmented control, dialog, drawer, select, date field, toolbar, window dots and window frame are here; more components
-come next.
+Early work in progress: the design tokens, buttons, checkbox, text and search fields, text area, tabs, navigation, badge,
+keyboard key, code block, cards, tree, table, pagination, link tabs, tooltip, popover, toast, alert, empty state, spinner,
+skeleton, progress bar, avatar, segmented control, dialog, drawer, select, date field, toolbar, window dots and window
+frame are here; more components come next.
 
 ## Install
 
@@ -45,6 +45,7 @@ import {
   Button,
   Card,
   Checkbox,
+  CodeBlock,
   DateField,
   Dialog,
   Drawer,
@@ -53,6 +54,7 @@ import {
   IconButton,
   IconRail,
   IconRailItem,
+  Kbd,
   NavItem,
   NavSection,
   Pagination,
@@ -88,6 +90,7 @@ import {
   TabNav,
   TabPanel,
   Tabs,
+  TextArea,
   TextField,
   toast,
   ToastProvider,
@@ -100,6 +103,7 @@ import {
 } from "pannacotta";
 
 <Button variant="primary" iconEnd={<ArrowRight />}>Continue</Button>
+<Button href="/pricing">See the prices</Button>
 <Tooltip content="Close the panel">
   <IconButton label="Close" icon={<X />} />
 </Tooltip>
@@ -107,6 +111,8 @@ import {
   <Checkbox defaultChecked>Only mine</Checkbox>
 </Popover>
 <TextField label="Email" description="We never share it." error={emailError} required />
+<TextArea label="Note" rows={3} />
+<CodeBlock label="Install" copy={{ label: "Copy", copied: "Copied", failed: "Not copied" }}>npm install pannacotta</CodeBlock>
 <Tabs defaultValue="overview">
   <TabList aria-label="Account">
     <Tab value="overview">Overview</Tab>
@@ -142,7 +148,10 @@ toast({ title: "Draft saved", severity: "success" });
 - **Button**: variants `primary`, `secondary` (default), `ghost`, `danger`; sizes `sm`, `md` (default), `lg`; a pill
   shape. `iconStart` and `iconEnd` take any icon. `loading` shows a spinner in the icon's place (or over a text-only
   label), so the width never jumps, and keeps the button focusable while it blocks its click. `aria-disabled` gives
-  the disabled look and keeps focus, but your `onClick` still runs, so ignore it there.
+  the disabled look and keeps focus, but your `onClick` still runs, so ignore it there; a link with it goes nowhere and
+  ignores clicks. With `href` it is a link with the same look, and its ref and props go to the `<a>`; for a router's link, pass
+  `render` instead, as on NavItem; inside a Tooltip it also gets a ref and handlers for its `<a>`. A link takes neither
+  `disabled` nor `loading`.
 - **IconButton**: a round, icon-only button whose `label` is required and becomes its accessible name. Same variants
   and sizes; `ghost` by default.
 - **Checkbox**: a native checkbox with a drawn box; its children are the label, or it needs an `aria-label` or
@@ -152,10 +161,13 @@ toast({ title: "Draft saved", severity: "success" });
   `description` and `error` join its accessible description, and `error` also marks it invalid. `required` adds a marker
   that stays out of the name. `start` and `end` sit inside the field, before and after the input; pressing the field
   outside its controls focuses the input. Its `className` styles the input; size the field through its container.
+- **TextArea**: a `<textarea>` with the TextField's label, `description`, `error` and well; its ref and props go to the
+  textarea. `rows` sets its height, and the user can drag it taller. To let it grow with its text, use
+  `field-sizing-content` and a `max-h-*`, with a `min-h-*` in place of `rows`.
 - **Field**: the label, description and error around one control of your own. Its `children` is a function that
   receives the `id`, `aria-describedby` and `aria-invalid` to spread onto the control, and a second argument whose
-  `invalid` tells you to show the invalid look; `required` reaches the control too. TextField and Select are built on
-  it, and they dim while disabled; a control of your own styles its disabled look itself.
+  `invalid` tells you to show the invalid look; `required` reaches the control too. TextField, TextArea and
+  Select are built on it, and they dim while disabled; a control of your own styles its disabled look itself.
 - **SearchField**: a TextField with `type="search"`, a search glyph in `start` (replaceable) and a clear button
   labelled by `clearLabel` ("Clear"). The button shows while there is text to clear and stays out of the tab order;
   Escape clears the text too, and reaches an enclosing Popover only when there is no editable text to clear.
@@ -181,6 +193,13 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   rule (in TanStack Router, the link's `activeOptions`) until it accepts only the current tab.
 - **Badge**: a pill for counts or short labels; muted by default, or lit in a signal `tone` (`info`, `success`,
   `warning`, `danger`) for statuses and trends.
+- **Kbd**: one keyboard key, drawn as a small raised cap; put several side by side for a combination.
+- **CodeBlock**: code in a recess under its `label`, which names it; where several blocks share a label such as "Code",
+  add an `aria-label` that tells them apart. Its children are the code, as plain text or as your highlighter's elements.
+  `copy` adds a button that copies their text: `label` is its text, `copied` is said in a `status` region once it
+  worked, and `failed` when the browser refuses. The code reads left to right in right-to-left text too, and is a tab
+  stop while it scrolls, so the arrow keys can scroll it. Its ref, `className` and other props go to the block:
+  `max-h-80` bounds its height, `whitespace-pre-wrap wrap-anywhere` wraps long lines.
 - **NavItem**: a navigation row with an optional `icon` and `count`, shown as a Badge whenever given, `0` included. It
   is a link with `href`, a button otherwise, and renders its own list item. `selected` sets `aria-current="page"`, and
   the raised look follows that attribute. For a router's link, pass `render` instead of `href`: it receives the
@@ -367,11 +386,11 @@ dark theme from their trigger's `.dark` ancestor and its reading direction. Thei
 trigger: handlers, refs and `aria-describedby` compose with the trigger's own, and for other attributes the trigger's
 own value wins. The two nest either way; `panelClassName` styles the floating panel.
 
-Under forced colours, as in Windows high contrast, buttons, cards, Alert bands, Toolbar surfaces, the IconRail's pill,
-tone discs, window dots and glass panels keep a one-pixel edge in the system colours, glass turns opaque, and a selected
-NavItem, IconRailItem, Segment, TreeItem or TableRow takes `Highlight` and `HighlightText`, with a Badge, Avatar or
-ProgressBar inside it following the system colours again. The selected Tab or TabLink has a thicker underline in
-`Highlight`, and an invalid field a thicker start edge. A button window dot always shows its glyph.
+Under forced colours, as in Windows high contrast, buttons, keys, code blocks, cards, Alert bands, Toolbar surfaces, the
+IconRail's pill, tone discs, window dots and glass panels keep a one-pixel edge in the system colours, glass turns
+opaque, and a selected NavItem, IconRailItem, Segment, TreeItem or TableRow takes `Highlight` and `HighlightText`, with
+a Badge, Avatar or ProgressBar inside it following the system colours again. The selected Tab or TabLink has a thicker
+underline in `Highlight`, and an invalid field a thicker start edge. A button window dot always shows its glyph.
 
 Apart from Tooltip and Popover, which pass `className` to their trigger, every component appends your `className`
 after its own classes on its element and merges nothing, so it composes with plain `clsx`. Default sizes, padding,
