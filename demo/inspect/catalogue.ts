@@ -33,8 +33,8 @@ const modalKeys: Keys = [
 export const families: Record<string, Partial<Record<ComponentName, Entry>>> = {
   Actions: {
     Button: {
-      says: "A pill button in four variants and three sizes, with optional icons and a loading state.",
-      keys: press,
+      says: "A pill button in four variants and three sizes, with optional icons; with href, a link.",
+      keys: pressOrFollow,
     },
     IconButton: {
       says: "A round button with only an icon; its required label is what screen readers say.",
@@ -52,6 +52,10 @@ export const families: Record<string, Partial<Record<ComponentName, Entry>>> = {
     TextField: {
       says: "A labelled text input that reads its description and error out with it.",
       reads: "input",
+    },
+    TextArea: {
+      says: "The text field for more than one line; it can be dragged taller.",
+      reads: "textarea",
     },
     SearchField: {
       says: "A search input with a glyph and a button that clears it.",
@@ -123,6 +127,8 @@ export const families: Record<string, Partial<Record<ComponentName, Entry>>> = {
     StatCard: { says: "A card for one number, with a quiet label and an optional trend." },
     Badge: { says: "A small pill for a count or a status, plain or in a signal colour." },
     Avatar: { says: "A round picture that falls back to initials." },
+    Kbd: { says: "One key of a keyboard, drawn as a small cap." },
+    CodeBlock: { says: "Code under a label, with a button that copies it.", reads: "[role=group]" },
     ProgressBar: {
       says: "How far along something is, as one bar or one segment per step.",
       reads: "[role=progressbar]",
@@ -148,6 +154,14 @@ export const families: Record<string, Partial<Record<ComponentName, Entry>>> = {
     TableSortButton: {
       says: "The button in a sortable header; its arrow follows the column’s aria-sort.",
       keys: press,
+    },
+    TableRowCheckbox: {
+      says: 'The checkbox of a row in a table with role="grid", which keeps the selection.',
+      keys: [
+        [["↑", "↓"], "Move to the same box in the next row"],
+        [["Space"], "Tick or clear it"],
+        [["Shift", "↓"], "From the row: select a range"],
+      ],
     },
     TableSelectionBar: { says: "Announces how many rows are selected and holds what to do next." },
     TableState: { says: "One line for a table that is empty, loading or failed." },

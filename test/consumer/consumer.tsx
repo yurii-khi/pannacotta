@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   Checkbox,
+  CodeBlock,
   DateField,
   Dialog,
   Drawer,
@@ -13,6 +14,7 @@ import {
   IconButton,
   IconRail,
   IconRailItem,
+  Kbd,
   NavItem,
   NavSection,
   Pagination,
@@ -37,6 +39,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowCheckbox,
   TableSelectionBar,
   TableSkeletonRows,
   TableSortButton,
@@ -47,6 +50,7 @@ import {
   TabNav,
   TabPanel,
   Tabs,
+  TextArea,
   TextField,
   toast,
   ToastProvider,
@@ -57,7 +61,7 @@ import {
   WindowDots,
   WindowFrame,
 } from "pannacotta";
-import type { ComponentPropsWithRef } from "react";
+import type { ComponentProps, ComponentPropsWithRef } from "react";
 
 type Search = { page: number; size: number | "all" };
 
@@ -81,6 +85,10 @@ function RouterLink({
 const columns = ["name", "total", "actions"] as const;
 const numeric = (column: string) => (column === "total" ? "end" : undefined);
 const pinned = (column: string) => (column === "actions" ? "end" : undefined);
+
+function SaveButton(props: Omit<ComponentProps<typeof Button>, "variant">) {
+  return <Button {...props} variant="primary" />;
+}
 
 export function Consumer({ selectedId }: { selectedId?: string }) {
   return (
@@ -365,7 +373,76 @@ export function Consumer({ selectedId }: { selectedId?: string }) {
         </TableBody>
         <TableFooter />
       </Table>
+      <Table
+        role="grid"
+        aria-label="Orders"
+        selected={selectedId ? [selectedId] : undefined}
+        onSelectedChange={selectedId ? (selected) => selected.join() : undefined}
+        selectionFollowsFocus={selectedId ? true : undefined}
+      >
+        <TableBody>
+          <TableRow value={selectedId ? "3100" : undefined}>
+            <TableCell>
+              <TableRowCheckbox aria-label="Select 3100" data-track="tick" />
+              {/* @ts-expect-error a row's checkbox is checked by the grid */}
+              <TableRowCheckbox aria-label="Select 3100" checked />
+              {/* @ts-expect-error a row's checkbox needs a name */}
+              <TableRowCheckbox />
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
       <Button onClick={() => toast({ title: "Saved" })}>Save</Button>
+      <SaveButton
+        disabled={!selectedId}
+        onClick={(event) => event.currentTarget.form?.requestSubmit()}
+      >
+        Save
+      </SaveButton>
+      <Button
+        href="/orders.csv"
+        download
+        size={selectedId ? undefined : "sm"}
+        onClick={(event) => event.currentTarget.href}
+        data-track="export"
+      >
+        Export
+      </Button>
+      <Button
+        className={selectedId ? undefined : "w-40"}
+        render={(link) => <RouterLink to="/orders" search={{ page: 1, size: 10 }} {...link} />}
+      >
+        Orders
+      </Button>
+      {/* @ts-expect-error a Button is a link by href or by render, not both */}
+      <Button href="/inbox" render={({ children, ...link }) => <a {...link}>{children}</a>}>
+        Inbox
+      </Button>
+      {/* @ts-expect-error a link cannot be disabled */}
+      <Button href="/inbox" disabled>
+        Inbox
+      </Button>
+      <Kbd className={selectedId ? undefined : "ms-1"}>F6</Kbd>
+      <TextArea
+        label="Note"
+        rows={selectedId ? undefined : 4}
+        error={selectedId ? undefined : "Shorten the note."}
+        data-track="note"
+      />
+      {/* @ts-expect-error a TextArea needs a name */}
+      <TextArea />
+      <CodeBlock
+        label="Install"
+        aria-label={selectedId ? undefined : "Install command"}
+        copy={selectedId ? undefined : { label: "Copy", copied: "Copied", failed: "Not copied" }}
+        data-track="install"
+      >
+        npm install
+      </CodeBlock>
+      {/* @ts-expect-error a copy button says when it has not copied */}
+      <CodeBlock label="Install" copy={{ label: "Copy", copied: "Copied" }}>
+        npm install
+      </CodeBlock>
       <WindowFrame
         title={selectedId ? undefined : "Weekly report"}
         controls={

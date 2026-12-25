@@ -38,6 +38,7 @@ it("shows every token section in both themes", () => {
     "Buttons",
     "Checkbox",
     "Fields",
+    "Code and keys",
     "Tabs",
     "Navigation",
     "Cards",

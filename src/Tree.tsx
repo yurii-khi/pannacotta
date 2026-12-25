@@ -99,7 +99,8 @@ export function Tree({
       (focus === active.current || (hasFocus.current && focus === document.body));
     const earlier = order.current.slice(0, order.current.indexOf(active.current as HTMLElement));
     const before = items.indexOf(earlier.findLast((item) => items.includes(item)) as HTMLElement);
-    const removed = hadFocus && active.current?.isConnected === false;
+    const gone = active.current?.isConnected === false;
+    const removed = gone && order.current.some((item) => items.includes(item));
     const after = items[before + 1];
     const sibling = after && parentItem(after) === branch.current;
     const neighbour = removed ? (sibling ? after : (items[before] ?? after)) : null;
@@ -116,12 +117,13 @@ export function Tree({
     }
     stop ??= items[0] ?? null;
     branch.current = stop && parentItem(stop);
+    if (!stop) hasFocus.current = false;
     for (const item of node.querySelectorAll<HTMLElement>('[role="treeitem"]')) {
       item.tabIndex = item === stop ? 0 : -1;
     }
-    if (stop && active.current !== stop && hadFocus) {
-      stop.focus();
-    }
+    const moved = active.current !== stop;
+    if (gone) active.current = stop;
+    if (stop && moved && hadFocus) stop.focus();
   };
 
   useRove(list, rove, ["hidden", "aria-selected"]);

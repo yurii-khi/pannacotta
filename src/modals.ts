@@ -2,7 +2,8 @@ let modals: HTMLDialogElement[] = [];
 const listeners = new Set<() => void>();
 const quiet = new WeakSet<Element>();
 const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
-const starts = new WeakMap<HTMLDialogElement, () => void>();
+type Start = () => () => void;
+const starts = new WeakMap<HTMLDialogElement, Start>();
 
 export const isQuiet = (modal: Element) => quiet.has(modal);
 
@@ -16,8 +17,9 @@ function show(modal: HTMLDialogElement) {
     if (quiet.has(modal) && document.activeElement === document.body)
       openers.get(modal)?.focus({ preventScroll: true });
     openers.set(modal, document.activeElement as HTMLElement);
+    const moveFocus = starts.get(modal)?.();
     modal.showModal();
-    starts.get(modal)?.();
+    moveFocus?.();
   }
   quiet.delete(modal);
 }
@@ -33,8 +35,8 @@ export function raise(raised: HTMLDialogElement[]) {
   raised.forEach(show);
 }
 
-export function openModal(modal: HTMLDialogElement, moveFocus: () => void) {
-  starts.set(modal, moveFocus);
+export function openModal(modal: HTMLDialogElement, start: Start) {
+  starts.set(modal, start);
   const inside = modals.filter((other) => modal.contains(other));
   inside.toReversed().forEach(closeQuietly);
   show(modal);

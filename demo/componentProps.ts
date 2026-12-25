@@ -42,6 +42,7 @@ function componentFunction(checker: ts.TypeChecker, symbol: ts.Symbol) {
   const node = symbol.valueDeclaration;
   if (node && ts.isFunctionDeclaration(node)) return node;
   if (!node || !ts.isVariableDeclaration(node) || !node.initializer) return undefined;
+  if (ts.isArrowFunction(node.initializer)) return node.initializer;
   if (!ts.isCallExpression(node.initializer)) return undefined;
   const [inner] = node.initializer.arguments;
   const target = inner && checker.getSymbolAtLocation(inner)?.valueDeclaration;
@@ -72,17 +73,14 @@ function needOf(name: string, required: Set<string>[]): Prop["need"] {
 }
 
 function describe(checker: ts.TypeChecker, symbol: ts.Symbol): ComponentProps {
-  const [signature] = checker
+  const shapes = checker
     .getTypeOfSymbol(symbol)
     .getCallSignatures()
-    .filter((candidate) => candidate.parameters.length > 0);
-  const parameter = signature?.parameters[0];
-  if (!parameter) return { own: [], native: false };
-
-  const type = checker.getTypeOfSymbol(parameter);
-  const shapes = (type.isUnion() ? type.types : [type]).map((shape) =>
-    checker.getPropertiesOfType(shape),
-  );
+    .toReversed()
+    .flatMap((signature) => signature.parameters.slice(0, 1))
+    .map((parameter) => checker.getTypeOfSymbol(parameter))
+    .flatMap((type) => (type.isUnion() ? type.types : [type]))
+    .map((shape) => checker.getPropertiesOfType(shape));
   const required = shapes.map(
     (shape) =>
       new Set(shape.filter((prop) => !isExternal(prop) && !isOptional(prop)).map((p) => p.name)),

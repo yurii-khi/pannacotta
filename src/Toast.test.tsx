@@ -670,10 +670,46 @@ it("forgets where focus came from once it leaves the toasts", async () => {
   await user.tab();
   await user.tab();
   await user.tab({ shift: true });
+  expect(page).toHaveFocus();
   page.blur();
 
+  const dismiss = screen.getByRole("button", { name: "Dismiss" });
+  act(() => dismiss.focus());
+  await user.keyboard("{Enter}");
+  expect(document.body).toHaveFocus();
+});
+
+it("forgets where focus came from after a click elsewhere on the page, and with the last toast", async () => {
+  const user = setup();
+  const page = screen.getByRole("button", { name: "Page" });
+  const clickText = async () => {
+    show({ title: "Draft saved", duration: Infinity });
+    page.focus();
+    await user.click(screen.getByText("Draft saved"));
+  };
+
+  await clickText();
+  await user.click(document.body);
   await user.click(screen.getByRole("button", { name: "Dismiss" }));
-  expect(page).not.toHaveFocus();
+  expect(document.body).toHaveFocus();
+
+  await clickText();
+  act(() => toast.dismiss());
+  show({ title: "Later", duration: Infinity });
+  await user.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(document.body).toHaveFocus();
+});
+
+it("remembers where focus came from through a click on a toast's text", async () => {
+  const user = setup();
+  show({ title: "Draft saved", duration: Infinity });
+  const page = screen.getByRole("button", { name: "Page" });
+  page.focus();
+
+  await user.click(screen.getByText("Draft saved"));
+  expect(document.body).toHaveFocus();
+  await user.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(page).toHaveFocus();
 });
 
 it("gives focus back past a popover it opened, from the keyboard and the mouse", async () => {
@@ -705,14 +741,15 @@ it("gives focus back past a popover it opened, from the keyboard and the mouse",
   expect(page).toHaveFocus();
 });
 
-it("gives focus back in a browser whose buttons take none from a click", async () => {
-  const user = setup();
+it("gives focus back in a browser whose buttons take none from a click", () => {
+  setup();
   show({ title: "Draft saved", duration: Infinity });
   const page = screen.getByRole("button", { name: "Page" });
   const dismiss = screen.getByRole("button", { name: "Dismiss" });
   page.focus();
-  dismiss.addEventListener("click", () => dismiss.blur(), { capture: true });
 
-  await user.click(dismiss);
+  fireEvent.pointerDown(dismiss);
+  page.blur();
+  fireEvent.click(dismiss, { detail: 1 });
   expect(page).toHaveFocus();
 });
