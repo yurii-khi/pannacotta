@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cx } from "./cx";
-import { Field } from "./Field";
+import { Field, wellLook } from "./Field";
 import type { FieldName } from "./TextField";
 
 export type SelectProps = Omit<ComponentPropsWithRef<"select">, "multiple" | "size"> &
@@ -35,11 +35,7 @@ export function Select({
             {...props}
             data-part="input"
             {...control}
-            className={cx(
-              "appearance-none pc-select border bg-pc-inset text-pc-fg pc-scheme shadow-pc-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed",
-              invalid ? "border-pc-danger forced-colors:border-s-4" : "border-pc-fg-muted",
-              className,
-            )}
+            className={cx("appearance-none pc-select", wellLook(invalid), className)}
           />
           <svg
             viewBox="0 0 16 16"

@@ -49,6 +49,15 @@ export function ButtonSection() {
           <IconButton label="Add" variant="secondary" icon={<Plus />} />
           <IconButton label="Next" variant="primary" size="lg" icon={<ArrowRight />} />
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button href="dashboard.html" variant="primary" iconEnd={<ArrowRight />}>
+            Open the dashboard
+          </Button>
+          <Button href="dashboard.html">Dashboard</Button>
+          <Button href="dashboard.html" variant="ghost">
+            Dashboard
+          </Button>
+        </div>
         <div className="flex flex-wrap items-start gap-4">
           <GeometryProbe
             render={(ref) => (

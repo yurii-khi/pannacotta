@@ -83,6 +83,11 @@ export function describeContrast(name: string, theme: Map<string, string>) {
       expect(contrast(t(text), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(4.5);
     });
 
+    it.each(textOn(solidSurfaces))("%s in a code block on %s", (text, bg) => {
+      const [red, green, blue] = t("fg");
+      expect(contrast(t(text), over([red, green, blue, 0.05], t(bg)))).toBeGreaterThanOrEqual(4.5);
+    });
+
     it.each(signals.map((signal) => [`on-${signal}`, signal]))("%s on %s", (text, fill) => {
       expect(contrast(t(text), t(fill))).toBeGreaterThanOrEqual(4.5);
     });

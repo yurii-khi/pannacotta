@@ -472,6 +472,15 @@
   @apply text-pc-label;
 }
 
+@utility pc-kbd {
+  display: inline-flex;
+  min-width: calc(var(--spacing) * 5);
+  padding: calc(var(--spacing) * 0.25) calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-pc-sm);
+  font-family: inherit;
+  @apply text-pc-label;
+}
+
 @utility pc-badge-tone {
   display: inline-flex;
   padding-inline: calc(var(--spacing) * 2);
@@ -515,10 +524,24 @@
   border-radius: var(--radius-pc-md);
 }
 
+@utility pc-textarea {
+  min-width: 0;
+  padding: calc(var(--spacing) * 1.5 * var(--pc-density)) calc(var(--spacing) * 3);
+  border-radius: var(--radius-pc-md);
+}
+
 @utility pc-field {
   display: grid;
   gap: calc(var(--spacing) * 1);
   @apply text-pc-body;
+}
+
+@utility pc-code-block {
+  display: flex;
+  border-radius: var(--radius-pc-lg);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  white-space: pre;
 }
 
 @utility pc-empty-state {
