@@ -95,6 +95,10 @@ describe("a theme's values", () => {
   });
 });
 
+it("keeps a compact table compact when it carries a theme itself", () => {
+  expect(css).toContain('table[data-pc-density="compact"] {');
+});
+
 it("lets an app's own row fill win on a selected row", async () => {
   const { build } = await compile(`${css}\n@tailwind utilities;`);
   const output = build(["[--pc-row-fill:red]", "pc-table-row-selected"]);

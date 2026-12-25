@@ -205,7 +205,8 @@ tabular-nums"` lines figures up. Fields follow the theme's colour scheme, so nat
   `aria-current="page"` itself gets the raised look too, so the look and the attribute never disagree.
 - **NavSection**: a list of NavItems in a group named by its quiet `label`. Wrap sections in your own named `<nav>`.
 - **IconRail**: a named `<nav>` holding a dark pill of icon-only items in a frosted tray; its inside is always in the
-  dark theme, so `dark:` classes apply there; a theme file can let its colours follow the page. Each **IconRailItem** is
+  dark theme, so `dark:` classes apply there; a theme file can let its colours follow the page, and `dark:` classes apply even
+  then, so colour what you put in it with `pc-` colours. Each **IconRailItem** is
   a link or button named by `label`, which its tooltip repeats on hover or focus without describing it again; `selected`
   and `render` work as on NavItem, with the `aria-label` in what `render` receives. The tooltip attaches its ref and
   handlers to your link, so a link component must pass them on to its `<a>`, as router links do.
@@ -449,7 +450,8 @@ To write your own, copy `themes/default.css`, rename its `data-pc-theme` and cha
   stays dark. `--pc-rail-tray` is the padding of its tray.
 
 What a theme leaves out keeps the default, or the outer theme's value when it sits inside one; popovers and tooltips take
-only the nearest theme with them, so make one for use inside another part a full copy. Check its contrast: text
+only the nearest theme with them, so make one for use inside another part a full copy. Toasts look like the place where
+their ToastProvider is mounted, or like the Dialog they move into, whatever part raised them. Check its contrast: text
 needs 4.5:1 on every surface and on glass over any of them. Errors and other red text keep theirs on glass only while a
 surface lies behind it, not a strong colour, in the default look too. To change one value of a shipped theme, set it under the same
 selector in your own CSS, after the import:

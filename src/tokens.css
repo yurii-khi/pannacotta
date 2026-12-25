@@ -122,7 +122,7 @@
     --pc-table-head-py: 0.625rem;
   }
 
-  [data-pc-density="compact"] {
+  table[data-pc-density="compact"] {
     --pc-table-cell-py: 0.25rem;
   }
 

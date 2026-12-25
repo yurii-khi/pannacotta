@@ -207,7 +207,7 @@ it("scrolls inside a pane whose rim is drawn above the sticky header and the row
 
   expect(scroller).toHaveClass(
     "max-h-(--pc-table-max-height)",
-    "scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)]",
+    "scroll-pt-[calc(var(--text-pc-label--line-height)+2*var(--pc-table-head-py)+1px)]",
     "overflow-auto",
     "rounded-[inherit]",
   );

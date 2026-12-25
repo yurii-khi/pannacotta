@@ -36,7 +36,7 @@ export function Table({
       <div
         ref={scroller}
         className={cx(
-          "max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)",
+          "max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(var(--text-pc-label--line-height)+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)",
           fill && "min-h-0 flex-1",
         )}
       >
