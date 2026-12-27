@@ -301,15 +301,15 @@ it("hides the outline with display none while its part is clipped off screen", (
   vi.spyOn(part, "getBoundingClientRect").mockImplementation(() => partRect);
 
   const { container, unmount } = render(<Outline part={part} tag="Badge" />, { container: layer });
-  const outline = container.querySelector<HTMLElement>("[aria-hidden='true']")!;
-  expect(outline.style.display).toBe("none");
+  const outline = container.querySelector<HTMLElement>("[aria-hidden='true']");
+  expect(outline?.style.display).toBe("none");
 
   partRect = DOMRect.fromRect({ x: 40, y: 20, width: 80, height: 24 });
   act(() => {
     scroller.dispatchEvent(new Event("scroll"));
   });
-  expect(outline.style.display).toBe("");
-  expect(outline.style.visibility).toBe("visible");
+  expect(outline?.style.display).toBe("");
+  expect(outline?.style.visibility).toBe("visible");
 
   unmount();
   layer.remove();
