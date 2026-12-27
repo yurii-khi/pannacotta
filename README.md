@@ -12,7 +12,7 @@ frame are here; more components come next.
 Install a tagged release tarball from GitHub:
 
 ```sh
-npm install https://github.com/yurii-khi/pannacotta/releases/download/v0.1.0/pannacotta-0.1.0.tgz
+npm install https://github.com/yurii-khi/pannacotta/releases/download/v0.2.0/pannacotta-0.2.0.tgz
 ```
 
 npm 12 refuses tarball URLs by default: add `--allow-remote=root` to the command, and `allow-remote=root` to your
