@@ -489,6 +489,9 @@ own `dark:` classes, which still apply there. Setting `color-scheme` is left to 
 <details>
 <summary>Themes</summary>
 
+Themes are on `main` and ship with the next release; the 0.2.0 tarball under [Install](#install) does not include them
+yet.
+
 A theme is a file of values. Import the ones you use after the tokens, and name one on any element, usually `<html>`:
 
 ```css
