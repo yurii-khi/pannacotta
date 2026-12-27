@@ -1,8 +1,9 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { componentProps } from "./demo/componentProps";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), componentProps()],
   build: {
     lib: {
       entry: "src/index.ts",
@@ -19,5 +20,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ["test/setup.ts"],
     restoreMocks: true,
+    alias: [{ find: /^pannacotta$/, replacement: `${import.meta.dirname}/src/index.ts` }],
   },
 });
