@@ -39,7 +39,7 @@ function TooltipPanel({
   const [open, setOpen] = useState(false);
   const openedByFocus = useRef(false);
   const id = useId();
-  const { setReference, setFloating, floatingStyles, context, dark, dir, nodeId, portalRoot } =
+  const { setReference, setFloating, floatingStyles, context, surroundings, nodeId, portalRoot } =
     useFloatingPanel(
       open,
       (next, _event, reason) => {
@@ -75,11 +75,16 @@ function TooltipPanel({
           <div
             {...getFloatingProps()}
             ref={setFloating}
-            dir={dir}
+            dir={surroundings?.dir}
             id={id}
             role="tooltip"
+            data-pc-theme={surroundings?.name}
             style={floatingStyles}
-            className={cx("z-50 pc-tooltip pc-glass text-pc-fg", dark && "dark", panelClassName)}
+            className={cx(
+              "z-50 pc-tooltip pc-glass text-pc-fg",
+              surroundings?.mode,
+              panelClassName,
+            )}
           >
             {content}
           </div>

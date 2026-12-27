@@ -21,6 +21,22 @@ export type TriggerProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement
 
 export type Trigger = ReactElement<TriggerProps>;
 
+function surroundingsOf(reference: Element, host: Element) {
+  const nearer = (selector: string) => {
+    const match = reference.closest(selector);
+    return match === host.closest(selector) ? null : match;
+  };
+  const mode = nearer(".dark, .pc-light");
+  const style = getComputedStyle(reference);
+  const scheme = style.getPropertyValue("--pc-scheme").trim();
+  const isDark = scheme ? scheme === "dark" : mode?.matches(".dark");
+  return {
+    mode: mode ? (isDark ? "dark" : "pc-light") : undefined,
+    name: nearer("[data-pc-theme]")?.getAttribute("data-pc-theme") ?? undefined,
+    dir: style.direction,
+  };
+}
+
 export function useFloatingPanel(
   open: boolean,
   onOpenChange: (open: boolean, event?: Event, reason?: OpenChangeReason) => void,
@@ -40,12 +56,12 @@ export function useFloatingPanel(
     whileElementsMounted: autoUpdate,
     middleware: [offset(gap), flip({ padding: 8 }), shift({ padding: 8 })],
   });
-  const trigger = open ? floating.elements.domReference : undefined;
-  const dark = trigger?.closest(".dark") != null;
-  const dir = trigger ? getComputedStyle(trigger).direction : undefined;
-  const { setReference, setFloating } = floating.refs;
+  const reference = floating.elements.domReference;
   const portalRoot = useContext(PortalRoot);
-  return { ...floating, setReference, setFloating, dark, dir, nodeId, portalRoot };
+  const surroundings =
+    open && reference ? surroundingsOf(reference, portalRoot ?? document.body) : undefined;
+  const { setReference, setFloating } = floating.refs;
+  return { ...floating, setReference, setFloating, surroundings, nodeId, portalRoot };
 }
 
 export function joinIds(...ids: (string | undefined)[]) {

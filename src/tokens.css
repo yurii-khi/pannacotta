@@ -38,10 +38,11 @@
   --radius-pc-md: 0.625rem;
   --radius-pc-lg: 0.875rem;
   --radius-pc-xl: 1.25rem;
+  --radius-pc-pill: calc(infinity * 1px);
 
   --shadow-pc-raised:
     inset calc(var(--pc-light-x) * -1px) 1px 0 var(--pc-rim),
-    inset 0 0 0 1px color-mix(in oklab, var(--pc-rim) 35%, transparent),
+    inset 0 0 0 1px var(--pc-edge, color-mix(in oklab, var(--pc-rim) 35%, transparent)),
     calc(var(--pc-light-x) * -1px) 1px 2px color-mix(in oklab, var(--pc-shadow) 40%, transparent),
     calc(var(--pc-light-x) * -1px) 1px 1px color-mix(in oklab, var(--pc-shadow) 16%, transparent);
   --shadow-pc-lip:
@@ -55,17 +56,19 @@
     calc(var(--pc-light-x) * -1px) 1px 1px color-mix(in oklab, var(--pc-shadow) 16%, transparent);
   --shadow-pc-glass:
     inset calc(var(--pc-light-x) * -1px) 1px 0 var(--pc-rim),
-    inset 0 0 0 1px color-mix(in oklab, var(--pc-rim) 35%, transparent),
+    inset 0 0 0 1px var(--pc-edge, color-mix(in oklab, var(--pc-rim) 35%, transparent)),
     calc(var(--pc-light-x) * -1px) 1px 1px color-mix(in oklab, var(--pc-shadow) 20%, transparent),
-    calc(var(--pc-light-x) * -12px) 12px 40px -12px
+    calc(var(--pc-light-x) * var(--pc-depth) * -12px) calc(var(--pc-depth) * 12px)
+      calc(var(--pc-depth) * 40px) calc(var(--pc-depth) * -12px)
       color-mix(in oklab, var(--pc-shadow) 60%, transparent);
   --shadow-pc-well: inset calc(var(--pc-light-x) * -1px) 1px 2px
     color-mix(in oklab, var(--pc-shadow) 40%, transparent);
   --shadow-pc-pane:
     inset calc(var(--pc-light-x) * -1px) 1px 0 var(--pc-rim),
-    inset 0 0 0 1px color-mix(in oklab, var(--pc-rim) 35%, transparent),
+    inset 0 0 0 1px var(--pc-edge, color-mix(in oklab, var(--pc-rim) 35%, transparent)),
     calc(var(--pc-light-x) * -1px) 1px 2px color-mix(in oklab, var(--pc-shadow) 24%, transparent),
-    calc(var(--pc-light-x) * -24px) 24px 64px -16px
+    calc(var(--pc-light-x) * var(--pc-depth) * -24px) calc(var(--pc-depth) * 24px)
+      calc(var(--pc-depth) * 64px) calc(var(--pc-depth) * -16px)
       color-mix(in oklab, var(--pc-shadow) 50%, transparent);
 
   --blur-pc-glass: 24px;
@@ -93,9 +96,23 @@
   }
 }
 
+@theme inline {
+  --color-pc-fg-tint-line: var(
+    --pc-divider,
+    color-mix(in oklab, var(--color-pc-fg) 10%, transparent)
+  );
+  --color-pc-raised-picked: var(--pc-picked, var(--color-pc-raised));
+  --color-pc-fg-tint: var(--pc-faint, color-mix(in oklab, var(--color-pc-fg) 10%, transparent));
+}
+
 @layer base {
   :root {
     --pc-light-x: 0.41;
+    --pc-depth: 1;
+    --pc-density: 1;
+    --pc-glass-saturation: 1.4;
+    --pc-overline-case: uppercase;
+    --pc-rail-page: ;
     --pc-shadow: oklch(0.2 0.01 60 / 0.25);
     --pc-rim: oklch(1 0 0 / 0.9);
     --pc-rim-on-color: oklch(1 0 0 / 0.3);
@@ -105,7 +122,7 @@
     --pc-table-head-py: 0.625rem;
   }
 
-  [data-pc-density="compact"] {
+  table[data-pc-density="compact"] {
     --pc-table-cell-py: 0.25rem;
   }
 
@@ -113,7 +130,19 @@
     --pc-row-fill: color-mix(in oklab, var(--color-pc-inset) 60%, var(--color-pc-surface));
   }
 
+  /* An empty --pc-when-* drops its half of each value below; an unset one lets the fallback through. */
+  :root,
+  .pc-light {
+    --pc-when-light: initial;
+    --pc-when-dark: ;
+    --pc-scheme: light;
+  }
+
   .dark {
+    --pc-when-light: ;
+    --pc-when-dark: initial;
+    --pc-scheme: dark;
+
     --pc-shadow: oklch(0 0 0);
     --pc-rim: oklch(1 0 0 / 0.1);
     --pc-rim-on-color: oklch(1 0 0 / 0.2);
@@ -138,11 +167,115 @@
     --color-pc-info: oklch(0.72 0.1 232);
     --color-pc-on-info: oklch(0.18 0.03 232);
   }
+
+  [data-pc-theme],
+  :where([data-pc-theme]) .dark,
+  :where(.dark, [data-pc-theme]) .pc-light {
+    --color-pc-canvas: var(
+        --pc-when-light,
+        var(--pc-canvas-light, theme(--color-pc-canvas, initial))
+      )
+      var(--pc-when-dark, var(--pc-canvas-dark, var(--color-warm-950)));
+    --color-pc-surface: var(
+        --pc-when-light,
+        var(--pc-surface-light, theme(--color-pc-surface, initial))
+      )
+      var(--pc-when-dark, var(--pc-surface-dark, var(--color-warm-900)));
+    --color-pc-inset: var(--pc-when-light, var(--pc-inset-light, theme(--color-pc-inset, initial)))
+      var(--pc-when-dark, var(--pc-inset-dark, var(--color-warm-950)));
+    --color-pc-raised: var(
+        --pc-when-light,
+        var(--pc-raised-light, theme(--color-pc-raised, initial))
+      )
+      var(--pc-when-dark, var(--pc-raised-dark, var(--color-warm-800)));
+    --color-pc-glass: var(--pc-when-light, var(--pc-glass-light, theme(--color-pc-glass, initial)))
+      var(--pc-when-dark, var(--pc-glass-dark, oklch(0.27 0.008 60 / 0.88)));
+    --color-pc-scrim: var(--pc-when-light, var(--pc-scrim-light, theme(--color-pc-scrim, initial)))
+      var(--pc-when-dark, var(--pc-scrim-dark, theme(--color-pc-scrim, initial)));
+    --color-pc-line: var(--pc-when-light, var(--pc-line-light, theme(--color-pc-line, initial)))
+      var(--pc-when-dark, var(--pc-line-dark, var(--color-warm-800)));
+    --color-pc-fg: var(--pc-when-light, var(--pc-fg-light, theme(--color-pc-fg, initial)))
+      var(--pc-when-dark, var(--pc-fg-dark, var(--color-warm-50)));
+    --color-pc-fg-muted: var(
+        --pc-when-light,
+        var(--pc-fg-muted-light, theme(--color-pc-fg-muted, initial))
+      )
+      var(--pc-when-dark, var(--pc-fg-muted-dark, var(--color-warm-400)));
+    --color-pc-primary: var(
+        --pc-when-light,
+        var(--pc-primary-light, theme(--color-pc-primary, initial))
+      )
+      var(--pc-when-dark, var(--pc-primary-dark, oklch(0.72 0.12 262)));
+    --color-pc-on-primary: var(
+        --pc-when-light,
+        var(--pc-on-primary-light, theme(--color-pc-on-primary, initial))
+      )
+      var(--pc-when-dark, var(--pc-on-primary-dark, oklch(0.18 0.03 262)));
+    --color-pc-success: var(
+        --pc-when-light,
+        var(--pc-success-light, theme(--color-pc-success, initial))
+      )
+      var(--pc-when-dark, var(--pc-success-dark, oklch(0.72 0.13 152)));
+    --color-pc-on-success: var(
+        --pc-when-light,
+        var(--pc-on-success-light, theme(--color-pc-on-success, initial))
+      )
+      var(--pc-when-dark, var(--pc-on-success-dark, oklch(0.18 0.03 152)));
+    --color-pc-warning: var(
+        --pc-when-light,
+        var(--pc-warning-light, theme(--color-pc-warning, initial))
+      )
+      var(--pc-when-dark, var(--pc-warning-dark, oklch(0.8 0.14 75)));
+    --color-pc-on-warning: var(
+        --pc-when-light,
+        var(--pc-on-warning-light, theme(--color-pc-on-warning, initial))
+      )
+      var(--pc-when-dark, var(--pc-on-warning-dark, oklch(0.2 0.04 60)));
+    --color-pc-danger: var(
+        --pc-when-light,
+        var(--pc-danger-light, theme(--color-pc-danger, initial))
+      )
+      var(--pc-when-dark, var(--pc-danger-dark, oklch(0.7 0.16 27)));
+    --color-pc-on-danger: var(
+        --pc-when-light,
+        var(--pc-on-danger-light, theme(--color-pc-on-danger, initial))
+      )
+      var(--pc-when-dark, var(--pc-on-danger-dark, oklch(0.18 0.03 27)));
+    --color-pc-info: var(--pc-when-light, var(--pc-info-light, theme(--color-pc-info, initial)))
+      var(--pc-when-dark, var(--pc-info-dark, oklch(0.72 0.1 232)));
+    --color-pc-on-info: var(
+        --pc-when-light,
+        var(--pc-on-info-light, theme(--color-pc-on-info, initial))
+      )
+      var(--pc-when-dark, var(--pc-on-info-dark, oklch(0.18 0.03 232)));
+    --pc-divider: var(--pc-when-light, var(--pc-divider-light))
+      var(--pc-when-dark, var(--pc-divider-dark));
+    --pc-picked: var(--pc-when-light, var(--pc-picked-light))
+      var(--pc-when-dark, var(--pc-picked-dark));
+    --pc-faint: var(--pc-when-light, var(--pc-faint-light))
+      var(--pc-when-dark, var(--pc-faint-dark));
+    --pc-edge: var(--pc-when-light, var(--pc-edge-light)) var(--pc-when-dark, var(--pc-edge-dark));
+    --pc-rim: var(--pc-when-light, var(--pc-rim-light, oklch(1 0 0 / 0.9)))
+      var(--pc-when-dark, var(--pc-rim-dark, oklch(1 0 0 / 0.1)));
+    --pc-rim-on-color: var(--pc-when-light, var(--pc-rim-on-color-light, oklch(1 0 0 / 0.3)))
+      var(--pc-when-dark, var(--pc-rim-on-color-dark, oklch(1 0 0 / 0.2)));
+    --pc-shadow: var(--pc-when-light, var(--pc-shadow-light, oklch(0.2 0.01 60 / 0.25)))
+      var(--pc-when-dark, var(--pc-shadow-dark, oklch(0 0 0)));
+  }
+
+  [data-pc-theme] {
+    --pc-card-radius: var(--radius-pc-xl);
+    font-family: var(--pc-font);
+  }
+
+  :root[data-pc-theme] {
+    font-family: var(--pc-font, var(--default-font-family, ui-sans-serif, system-ui, sans-serif));
+  }
 }
 
 @utility pc-glass {
   background-color: var(--color-pc-glass);
-  backdrop-filter: blur(var(--blur-pc-glass)) saturate(1.4);
+  backdrop-filter: blur(var(--blur-pc-glass)) saturate(var(--pc-glass-saturation));
   @apply shadow-pc-glass;
 
   @supports not (backdrop-filter: blur(1px)) {
@@ -186,10 +319,10 @@
 }
 
 @utility pc-button {
-  --pc-py: 0.5em;
+  --pc-py: calc(0.5em * var(--pc-density));
   --pc-px: 1em;
   --pc-pill: calc(var(--pc-py) + 0.5lh);
-  --pc-r: var(--pc-pill);
+  --pc-r: var(--pc-control-radius, var(--pc-pill));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -202,15 +335,15 @@
   }
 
   & > :first-child {
-    margin-inline-start: var(--pc-edge);
+    margin-inline-start: var(--pc-end);
   }
 
   & > :last-child {
-    margin-inline-end: var(--pc-edge);
+    margin-inline-end: var(--pc-end);
   }
 
   & > [data-part="icon"] {
-    --pc-edge: calc(var(--pc-py) - var(--pc-px));
+    --pc-end: calc(var(--pc-py) - var(--pc-px));
     display: inline-flex;
     flex-shrink: 0;
     width: 1lh;
@@ -223,7 +356,7 @@
   }
 
   & > [data-part="label"] {
-    --pc-edge: calc(
+    --pc-end: calc(
       min(var(--pc-r), var(--pc-pill)) * min(var(--pc-r), var(--pc-pill)) * (1 - pi / 4) /
         var(--pc-pill)
     );
@@ -231,7 +364,7 @@
 
   @supports not (width: calc(1px * 1px / 1px)) {
     & > [data-part="label"] {
-      --pc-edge: calc((1 - pi / 4) * min(var(--pc-r), var(--pc-pill)));
+      --pc-end: calc((1 - pi / 4) * min(var(--pc-r), var(--pc-pill)));
     }
   }
 }
@@ -255,7 +388,7 @@
 @utility pc-avatar {
   width: 2rem;
   height: 2rem;
-  border-radius: calc(infinity* 1px);
+  border-radius: var(--radius-pc-pill);
   font-size: var(--text-pc-label);
   line-height: var(--text-pc-label--line-height);
   letter-spacing: var(--text-pc-label--letter-spacing);
@@ -264,7 +397,7 @@
 @utility pc-progress {
   display: block;
   height: 0.5rem;
-  border-radius: calc(infinity* 1px);
+  border-radius: var(--radius-pc-pill);
 }
 
 @utility pc-dialog {
@@ -323,7 +456,7 @@
   flex-shrink: 0;
   width: 0.875rem;
   height: 0.875rem;
-  border-radius: calc(infinity* 1px);
+  border-radius: var(--radius-pc-pill);
   background-image: radial-gradient(
     circle at calc(50% + var(--pc-light-x) * 30%) 25%,
     var(--pc-rim-on-color),
@@ -336,7 +469,7 @@
   display: flex;
   width: fit-content;
   padding: 0.25rem;
-  border-radius: calc(infinity* 1px);
+  border-radius: var(--radius-pc-pill);
   background-color: var(--color-pc-surface);
   @apply shadow-pc-raised;
 
@@ -362,7 +495,7 @@
   display: inline-flex;
   min-width: calc(var(--spacing) * 5);
   padding-inline: calc(var(--spacing) * 1.5);
-  border-radius: calc(infinity* 1px);
+  border-radius: var(--radius-pc-pill);
   @apply text-pc-label;
 }
 
@@ -409,18 +542,18 @@
 
 @utility pc-input {
   min-width: 0;
-  padding-block: calc(var(--spacing) * 1.5);
+  padding-block: calc(var(--spacing) * 1.5 * var(--pc-density));
 }
 
 @utility pc-select {
-  padding-block: calc(var(--spacing) * 1.5);
+  padding-block: calc(var(--spacing) * 1.5 * var(--pc-density));
   padding-inline: calc(var(--spacing) * 3) calc(var(--spacing) * 9);
   border-radius: var(--radius-pc-md);
 }
 
 @utility pc-textarea {
   min-width: 0;
-  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1.5 * var(--pc-density)) calc(var(--spacing) * 3);
   border-radius: var(--radius-pc-md);
 }
 
@@ -448,15 +581,23 @@
 @utility pc-icon-rail {
   display: block;
   width: fit-content;
-  padding: calc(var(--spacing) * 1.5);
-  border-radius: calc(infinity* 1px);
+  padding: var(--pc-rail-tray, calc(var(--spacing) * 1.5));
+  border-radius: var(--radius-pc-pill);
+  --pc-page-when-light: var(--pc-when-light);
+  --pc-page-when-dark: var(--pc-when-dark);
+}
+
+@utility pc-icon-rail-scheme {
+  --pc-when-light: var(--pc-rail-page, var(--pc-page-when-light));
+  --pc-when-dark: var(--pc-rail-dark) var(--pc-page-when-dark);
+  --pc-scheme: var(--pc-when-light, light) var(--pc-when-dark, dark);
 }
 
 @utility pc-nav-item {
   display: flex;
   width: 100%;
   gap: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1.5 * var(--pc-density)) calc(var(--spacing) * 3);
   border-radius: var(--radius-pc-md);
   @apply text-pc-body;
 }
@@ -500,7 +641,10 @@
   max-width: 100%;
   gap: calc(var(--spacing) * 0.5);
   padding: calc(var(--spacing) * 0.5);
-  border-radius: calc(var(--spacing) * 0.5 + 0.5em + 0.5lh);
+  border-radius: min(
+    var(--radius-pc-pill),
+    calc(var(--spacing) * 0.5 + 0.5em * var(--pc-density) + 0.5lh)
+  );
   @apply text-pc-body;
 
   @media (width < 24rem) {
@@ -534,6 +678,14 @@
   display: table;
   width: 100%;
   @apply text-pc-body;
+}
+
+@utility pc-table-row-selected {
+  display: table-row;
+  --pc-row-fill: var(
+    --pc-picked,
+    color-mix(in oklab, var(--color-pc-primary) 12%, var(--color-pc-surface))
+  );
 }
 
 @utility pc-table-head {
@@ -581,6 +733,10 @@
   gap: calc(var(--spacing) * 1);
 }
 
+@utility pc-tree-row {
+  padding: calc(var(--spacing) * 1 * var(--pc-density)) calc(var(--spacing) * 2);
+}
+
 @utility pc-tree {
   display: grid;
   gap: calc(var(--spacing) * 0.5);
@@ -589,4 +745,13 @@
 @utility pc-progress-segmented {
   display: flex;
   gap: calc(var(--spacing) * 1);
+}
+
+@utility pc-scheme {
+  color-scheme: var(--pc-scheme);
+}
+
+@utility pc-overline {
+  letter-spacing: var(--pc-overline-tracking, var(--text-pc-label--letter-spacing));
+  text-transform: var(--pc-overline-case);
 }

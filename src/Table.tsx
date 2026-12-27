@@ -51,7 +51,7 @@ export const Table: ((props: TableGridProps) => ReactElement) &
       <div
         ref={scroller}
         className={cx(
-          "max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(1rem+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)",
+          "max-h-(--pc-table-max-height) scroll-pe-(--pc-table-pinned) scroll-pt-[calc(var(--text-pc-label--line-height)+2*var(--pc-table-head-py)+1px)] overflow-auto rounded-[inherit] [&_[data-pc-pinned]_*]:-scroll-me-(--pc-table-pinned)",
           fill && "min-h-0 flex-1",
         )}
       >
@@ -109,7 +109,7 @@ function plainRow({ selected, className, ...props }: Omit<TableRowProps, "value"
       className={cx(
         "bg-(--pc-row-fill) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pc-primary",
         selected
-          ? "text-pc-fg forced-color-adjust-none [--pc-row-fill:color-mix(in_oklab,var(--color-pc-primary)_12%,var(--color-pc-surface))] forced-colors:bg-transparent forced-colors:text-[HighlightText] forced-colors:shadow-[inset_0_0_0_9999px_Highlight] forced-colors:focus-visible:outline-[HighlightText] forced-colors:[&_:focus-visible]:outline-[HighlightText] forced-colors:[&_:is(a,button)]:bg-[ButtonFace]! forced-colors:[&_a]:text-[LinkText]! forced-colors:[&_button]:text-[ButtonText]! forced-colors:[&>.sticky]:[background:linear-gradient(Highlight,Highlight)_Canvas]"
+          ? "pc-table-row-selected text-pc-fg forced-color-adjust-none forced-colors:bg-transparent forced-colors:text-[HighlightText] forced-colors:shadow-[inset_0_0_0_9999px_Highlight] forced-colors:focus-visible:outline-[HighlightText] forced-colors:[&_:focus-visible]:outline-[HighlightText] forced-colors:[&_:is(a,button)]:bg-[ButtonFace]! forced-colors:[&_a]:text-[LinkText]! forced-colors:[&_button]:text-[ButtonText]! forced-colors:[&>.sticky]:[background:linear-gradient(Highlight,Highlight)_Canvas]"
           : "forced-colors:focus-visible:outline-[CanvasText] [tbody>&]:hover:[--pc-row-fill:var(--color-pc-inset)]",
         className,
       )}
@@ -124,7 +124,7 @@ const aligns: Record<TableAlign, string> = {
   number: "text-right tabular-nums",
 };
 
-const stickyEnd = "sticky end-0 border-s border-pc-fg/10";
+const stickyEnd = "sticky end-0 border-s border-pc-fg-tint-line";
 const rowRing =
   "after:pointer-events-none after:absolute after:inset-0 after:-start-px after:-top-px after:hidden after:border-2 after:border-s-0 after:border-pc-primary [tr:focus-visible>&]:after:block [tbody>tr:first-child>&]:after:top-0 forced-colors:after:border-[CanvasText] forced-colors:[tr[aria-selected=true]>&]:after:border-[HighlightText]";
 
@@ -132,7 +132,7 @@ type CellOptions = { align?: TableAlign | undefined; sticky?: "end" | undefined 
 
 function cellLook({ align = "start", sticky }: CellOptions) {
   return cx(
-    "pc-table-cell border-t border-pc-fg/10 [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
+    "pc-table-cell border-t border-pc-fg-tint-line [&>label]:align-top [tbody>tr:first-child>&]:border-t-0",
     aligns[align],
     sticky && `${stickyEnd} ${rowRing} bg-(--pc-row-fill,var(--color-pc-surface))`,
   );
@@ -145,7 +145,7 @@ export function TableHead({ align = "start", sticky, className, ...props }: Tabl
     props.scope === "row"
       ? cx(cellLook({ align, sticky }), "font-medium")
       : cx(
-          "sticky top-0 z-10 border-b border-pc-fg/10 bg-pc-surface pc-table-head font-medium text-pc-fg-muted [&>label]:align-top",
+          "sticky top-0 z-10 border-b border-pc-fg-tint-line bg-pc-surface pc-table-head font-medium text-pc-fg-muted [&>label]:align-top",
           aligns[align],
           sticky && stickyEnd,
         );
@@ -215,7 +215,7 @@ export function TableSelectionBar({
     <div
       {...props}
       className={cx(
-        "pc-table-selection-bar flex-wrap items-center text-pc-fg has-[>:not(:empty)]:border has-[>:not(:empty)]:border-pc-fg/10 has-[>:not(:empty)]:bg-pc-inset has-[>:not(:empty)]:shadow-pc-well",
+        "pc-table-selection-bar flex-wrap items-center text-pc-fg has-[>:not(:empty)]:border has-[>:not(:empty)]:border-pc-fg-tint-line has-[>:not(:empty)]:bg-pc-inset has-[>:not(:empty)]:shadow-pc-well",
         className,
       )}
     >

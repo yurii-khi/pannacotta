@@ -68,10 +68,10 @@ Every component passes its `ref` and any other props, `data-*` attributes and ev
 interactive element. The build is marked `"use client"`, so the components render from React Server Components;
 `toast()` is client-only. No component hard-codes user-facing text without a prop to replace it.
 
-Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the dark
-theme from their trigger's `.dark` ancestor and its reading direction. Their `ref` and other props go to the trigger:
-handlers, refs and `aria-describedby` compose with the trigger's own, and for other attributes the trigger's own value
-wins. The two nest either way; `panelClassName` styles the floating panel.
+Tooltip and Popover render on the frosted `pc-glass` surface in a portal, positioned with Floating UI, and take the
+nearest `.dark` or `.pc-light`, the nearest `data-pc-theme` and the reading direction from around their trigger. Their
+`ref` and other props go to the trigger: handlers, refs and `aria-describedby` compose with the trigger's own, and for
+other attributes the trigger's own value wins. The two nest either way; `panelClassName` styles the floating panel.
 
 Under forced colours, as in Windows high contrast, buttons, keys, code blocks, cards, Alert bands, Toolbar surfaces, the
 IconRail's pill, tone discs, window dots and glass panels keep a one-pixel edge in the system colours, glass turns
@@ -202,10 +202,11 @@ with Tailwind's `!` suffix.
   `aria-current="page"` itself gets the raised look too, so the look and the attribute never disagree.
 - **NavSection**: a list of NavItems in a group named by its quiet `label`. Wrap sections in your own named `<nav>`.
 - **IconRail**: a named `<nav>` holding a dark pill of icon-only items in a frosted tray; its inside is always in the
-  dark theme, so `dark:` classes apply there. Each **IconRailItem** is a link or button named by `label`, which its
-  tooltip repeats on hover or focus without describing it again; `selected` and `render` work as on NavItem, with the
-  `aria-label` in what `render` receives. The tooltip attaches its ref and handlers to your link, so a link component
-  must pass them on to its `<a>`, as router links do.
+  dark theme, so `dark:` classes apply there; a theme file can let its colours follow the page, and `dark:` classes
+  apply even then, so colour what you put in it with `pc-` colours. Each **IconRailItem** is a link or button named by
+  `label`, which its tooltip repeats on hover or focus without describing it again; `selected` and `render` work as on
+  NavItem, with the `aria-label` in what `render` receives. The tooltip attaches its ref and handlers to your link, so a
+  link component must pass them on to its `<a>`, as router links do.
 - **Tree**: a tree view named by `aria-label` or `aria-labelledby`. Selection is `defaultSelected`, or `selected` with
   `onSelectedChange`, and expansion `defaultExpanded`, or `expanded` with `onExpandedChange` (the values of the open
   items). Each **TreeItem** has a `value`, a `label`, an optional `icon` and `count`, and child TreeItems; it is named
@@ -461,13 +462,15 @@ exception is `dark:`, which then follows the `.dark` class.
 - **Neutral scale** `warm-50` … `warm-950`: one warm grey that carries the interface.
 - **Surfaces** `pc-canvas`, `pc-surface`, `pc-inset`, `pc-raised`, and `pc-glass` (translucent).
 - **Scrim** `pc-scrim`, the translucent backdrop of Dialog and Drawer, the same in both themes.
-- **Lines** `pc-line`.
+- **Lines** `pc-line`, and `pc-fg-tint-line` for the hairlines inside a component.
+- **States** `pc-raised-picked`, the fill of a selected item (`pc-raised` unless a theme sets it), and `pc-fg-tint`, the
+  tint of tracks and skeletons. These two and `pc-fg-tint-line` are for classes only, not for `var()`.
 - **Text** `pc-fg` and `pc-fg-muted`, at WCAG AA contrast on every surface and on glass over any of them or over a
   signal colour.
 - **Signals** `pc-primary`, `pc-success`, `pc-warning`, `pc-danger`, `pc-info`, each with a `pc-on-*` text colour.
-- **Radius** `rounded-pc-sm`, `-md`, `-lg`, `-xl`; **shadow** `shadow-pc-raised`, `shadow-pc-glass`, `shadow-pc-filled`
-  for signal-coloured fills, `shadow-pc-lip` for a surface that keeps its own border, `shadow-pc-well` for a recessed
-  field, and `shadow-pc-pane` for a large panel; **blur** `blur-pc-glass`.
+- **Radius** `rounded-pc-sm`, `-md`, `-lg`, `-xl`, `-pill`; **shadow** `shadow-pc-raised`, `shadow-pc-glass`,
+  `shadow-pc-filled` for signal-coloured fills, `shadow-pc-lip` for a surface that keeps its own border,
+  `shadow-pc-well` for a recessed field, and `shadow-pc-pane` for a large panel; **blur** `blur-pc-glass`.
 - **Type** `text-pc-label`, `text-pc-body`, `text-pc-title`, `text-pc-display`.
 - **Motion** `animate-pc-enter`.
 
@@ -478,7 +481,70 @@ the angle. The `pc-glass` utility adds the backdrop blur and shadow, and falls b
 `prefers-reduced-transparency` or where `backdrop-filter` is unsupported.
 
 Dark mode follows a `.dark` class on any ancestor, usually `<html>`: the `pc-` colours except `pc-scrim`, and the
-shadows, switch under it, the neutral scale stays fixed. Setting `color-scheme` is left to your app.
+shadows, switch under it, the neutral scale stays fixed. A `.pc-light` class inside it switches back, except for your
+own `dark:` classes, which still apply there. Setting `color-scheme` is left to your app.
+
+</details>
+
+<details>
+<summary>Themes</summary>
+
+A theme is a file of values. Import the ones you use after the tokens, and name one on any element, usually `<html>`:
+
+```css
+@import "tailwindcss";
+@import "pannacotta/tokens.css";
+@import "pannacotta/themes/ledger.css";
+@source "../node_modules/pannacotta/dist";
+```
+
+```html
+<html data-pc-theme="ledger" class="dark"></html>
+```
+
+- **ledger**: flat ink on paper. Square, dense, no glass, no shadow; hairlines draw every edge and a marker yellow shows
+  what is selected.
+- **sorbet**: saturated violet glass, round and roomy, lit from the left.
+- **default**: the library's own look as a theme file, for a part of a page that sits inside another theme.
+
+Each theme has a light and a dark mode, chosen by the nearest `.pc-light` or `.dark`. Themes and modes nest either way
+round.
+
+To write your own, copy `themes/default.css`, rename its `data-pc-theme` and change the values:
+
+- `--pc-<colour>-light` and `--pc-<colour>-dark` set each `pc-` colour, and also the light: `rim` (the lit edge),
+  `rim-on-color` (the same on signal fills), `shadow`, and `edge` (the outline of raised surfaces, a faint `rim` when
+  `initial`). An `initial` `picked`, `divider` or `faint` follows `raised` or `fg`.
+- `--radius-pc-*` and `--text-pc-*` are the tokens themselves; `--pc-control-radius` is the buttons' radius, a pill when
+  `initial`. `--pc-font` is the font family, and `--pc-overline-case` and `--pc-overline-tracking` shape the quiet
+  labels of StatCard and NavSection.
+- `--pc-density` scales the vertical padding of buttons, fields and navigation rows (keep small buttons at 24px or
+  more), and `--pc-depth` the long shadows of panels and glass.
+- `--pc-rail-page: initial` with an empty `--pc-rail-dark` lets the IconRail follow the page; the other way round it
+  stays dark. `--pc-rail-tray` is the padding of its tray.
+
+What a theme leaves out keeps the default, or the outer theme's value when it sits inside one; popovers and tooltips take
+only the nearest theme with them, so make one for use inside another part a full copy. Toasts look like the place where
+their ToastProvider is mounted, or like the Dialog they move into, whatever part raised them. Check its contrast: text
+needs 4.5:1 on every surface and on glass over any of them. Errors and other red text keep theirs on glass only while a
+surface lies behind it, not a strong colour, in the default look too. To change one value of a shipped theme, set it
+under the same selector in your own CSS, after the import:
+
+```css
+[data-pc-theme="ledger"] {
+  --pc-picked-light: oklch(0.93 0.05 230);
+}
+```
+
+A colour you change in your own `@theme` shows in the default look, and in the light mode of a theme that leaves it out,
+but not under `default`, which repeats the library's own values.
+
+These names are the library's: `--color-warm-*`, everything with `pc-` in it, the `data-pc-` attributes and the
+`.pc-light` class. Setting `--color-pc-*` changes a colour everywhere. Setting your own `--color-warm-*` changes the
+dark surfaces and text too, or is overwritten if it comes before the tokens. Leave `--color-pc-raised-picked`,
+`--color-pc-fg-tint` and `--color-pc-fg-tint-line` out of your `@theme`, where they would freeze every theme and mode on
+one value: give a theme its `picked`, `faint` and `divider` instead. If you reset Tailwind's palette with
+`--color-*: initial`, do it before the tokens are imported, or theirs go with it.
 
 </details>
 
@@ -492,8 +558,8 @@ npm install
 npm run dev
 ```
 
-`npm run dev` serves the demo pages; `npm test`, `npm run lint` and `npm run typecheck` check the code, and
-`npm run licenses` checks the licences of the runtime dependencies. After `npm run build`, `npm run typecheck:consumer`
+`npm run dev` serves the demo pages, which take `?theme=ledger` or `?theme=sorbet`, and `&dark`; `npm test`, `npm run
+lint` and `npm run typecheck` check the code, and `npm run licenses` checks the licences of the runtime dependencies. After `npm run build`, `npm run typecheck:consumer`
 checks that the published types work in a consumer with `strict` and `exactOptionalPropertyTypes`, under
 `moduleResolution` `bundler` and `nodenext`.
 

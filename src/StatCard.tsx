@@ -77,7 +77,7 @@ export function StatCard({
       <div
         id={labelId}
         className={cx(
-          "col-start-1 row-start-1 self-start text-pc-label font-medium wrap-break-word text-pc-fg-muted uppercase",
+          "col-start-1 row-start-1 self-start text-pc-label font-medium pc-overline wrap-break-word text-pc-fg-muted",
           !hasTrend && "col-span-full",
         )}
       >
@@ -95,7 +95,7 @@ export function StatCard({
         </Badge>
       )}
       {hasContent(footer) && (
-        <div className="col-span-full border-t border-pc-fg/10 pt-3 text-pc-body text-pc-fg-muted">
+        <div className="col-span-full border-t border-pc-fg-tint-line pt-3 text-pc-body text-pc-fg-muted">
           {footer}
         </div>
       )}

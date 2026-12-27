@@ -18,8 +18,19 @@ it("is a named navigation landmark holding a list of items", () => {
   render(<Rail />);
   const rail = screen.getByRole("navigation", { name: "Main" });
 
-  expect(rail.querySelector("ul")).toHaveClass("dark");
+  expect(rail.querySelector("ul")).toHaveClass("dark", "pc-icon-rail-scheme");
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
+});
+
+it("shows its tooltips in the page's own mode when a theme lets the rail follow the page", async () => {
+  const user = userEvent.setup();
+  render(<Rail />);
+  const search = screen.getByRole("button", { name: "Search" });
+  search.style.setProperty("--pc-scheme", "light");
+
+  await user.hover(search);
+
+  expect(await screen.findByRole("tooltip")).toHaveClass("pc-light");
 });
 
 it("names each item by its label once, with the tooltip showing the same text", async () => {
@@ -53,7 +64,7 @@ it("marks the selected item as current, its raised look keyed to that mark", () 
   expect(search).not.toHaveAttribute("aria-current");
   expect(home.className).toBe(search.className);
   expect(home).toHaveClass(
-    "aria-[current=page]:bg-pc-raised",
+    "aria-[current=page]:bg-pc-raised-picked",
     "not-aria-[current=page]:not-disabled:hover:bg-pc-inset",
   );
 });
@@ -65,9 +76,9 @@ it("nests a pill rail in a pill tray with even padding, so their curves stay con
 
   expect(tray).toHaveClass("pc-icon-rail");
   expect(readFileSync("src/tokens.css", "utf8")).toMatch(
-    /@utility pc-icon-rail \{[^}]*padding: calc\(var\(--spacing\) \* 1\.5\);\s*border-radius: calc\(infinity ?\* 1px\);/,
+    /@utility pc-icon-rail \{[^}]*padding: var\(--pc-rail-tray, calc\(var\(--spacing\) \* 1\.5\)\);\s*border-radius: var\(--radius-pc-pill\);/,
   );
-  expect(rail).toHaveClass("rounded-full", "p-1.5", "forced-colors:border");
+  expect(rail).toHaveClass("rounded-pc-pill", "p-1.5", "forced-colors:border");
   expect(screen.getByRole("button", { name: "Search" })).toHaveClass("pc-button");
 });
 

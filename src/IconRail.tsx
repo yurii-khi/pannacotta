@@ -32,7 +32,7 @@ export type IconRailItemProps = Target & {
 export function IconRail({ children, className, ...props }: IconRailProps) {
   return (
     <nav {...props} className={cx("pc-icon-rail pc-glass", className)}>
-      <ul className="dark flex flex-col gap-1 rounded-full bg-pc-surface p-1.5 text-pc-body text-pc-fg shadow-pc-raised forced-colors:border">
+      <ul className="dark flex flex-col gap-1 rounded-pc-pill bg-pc-surface p-1.5 text-pc-body text-pc-fg shadow-pc-raised pc-icon-rail-scheme forced-colors:border">
         {children}
       </ul>
     </nav>

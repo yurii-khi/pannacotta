@@ -15,14 +15,18 @@
   "type": "module",
   "files": [
     "dist",
-    "src/tokens.css"
+    "src/tokens.css",
+    "src/themes/*.css"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./themes/default.css": "./src/themes/default.css",
+    "./themes/ledger.css": "./src/themes/ledger.css",
+    "./themes/sorbet.css": "./src/themes/sorbet.css"
   },
   "sideEffects": [
     "**/*.css"

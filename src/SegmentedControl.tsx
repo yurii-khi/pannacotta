@@ -34,7 +34,7 @@ export function SegmentedControl({ className, ...props }: SegmentedControlProps)
     <div
       {...props}
       role="group"
-      className={cx("pc-segmented bg-pc-fg/10 shadow-pc-well forced-colors:border", className)}
+      className={cx("pc-segmented bg-pc-fg-tint shadow-pc-well forced-colors:border", className)}
     />
   );
 }

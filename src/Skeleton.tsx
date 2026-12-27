@@ -8,7 +8,7 @@ export function Skeleton({ className, ...props }: SkeletonProps) {
     <span
       {...props}
       className={cx(
-        "pc-skeleton bg-pc-fg/10 motion-safe:animate-pulse forced-colors:bg-[GrayText]",
+        "pc-skeleton bg-pc-fg-tint motion-safe:animate-pulse forced-colors:bg-[GrayText]",
         className,
       )}
       aria-hidden="true"

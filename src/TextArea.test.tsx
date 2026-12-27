@@ -79,8 +79,7 @@ it("sits in the same well as the other fields and follows the theme's colour sch
     "bg-pc-inset",
     "shadow-pc-well",
     "placeholder:text-pc-fg-muted",
-    "scheme-light",
-    "dark:scheme-dark",
+    "pc-scheme",
     "focus-visible:outline-pc-primary",
     "disabled:cursor-not-allowed",
   );

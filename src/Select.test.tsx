@@ -86,15 +86,14 @@ it("draws its own chevron over a well that follows the theme's colour scheme", a
     "pc-select",
     "bg-pc-inset",
     "shadow-pc-well",
-    "scheme-light",
-    "dark:scheme-dark",
+    "pc-scheme",
     "focus-visible:outline-pc-primary",
     "disabled:cursor-not-allowed",
   );
   expect(chevron).toHaveAttribute("aria-hidden", "true");
   expect(chevron).toHaveClass("pointer-events-none", "end-3", "forced-colors:text-[CanvasText]");
   expect(await rules(select.className.split(" "))).toMatch(
-    /\.dark\\:scheme-dark:where\(\.dark, \.dark \*\) \{ color-scheme: dark; \}/,
+    /\.pc-scheme \{ color-scheme: var\(--pc-scheme\); \}/,
   );
 });
 

@@ -1,10 +1,9 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from "node:fs";
 import { compile } from "tailwindcss";
+import { declarations, describeContrast } from "../test/contrast";
 
 const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
-
-type Rgba = [r: number, g: number, b: number, a: number];
 
 function block(selector: string): string {
   const open = css.indexOf(`${selector} {`);
@@ -14,115 +13,11 @@ function block(selector: string): string {
   return css.slice(start, end);
 }
 
-function declarations(source: string): Map<string, string> {
-  return new Map(
-    [...source.matchAll(/--(?:color-)?([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [
-      name as string,
-      (value as string).trim(),
-    ]),
-  );
-}
-
 const light = declarations(block("@theme") + block(":root"));
 const dark = new Map([...light, ...declarations(block(".dark"))]);
 
-function resolve(theme: Map<string, string>, name: string): Rgba {
-  const value = theme.get(name);
-  if (!value) throw new Error(`Unknown token --color-${name}`);
-  const ref = /^var\(--color-([\w-]+)\)$/.exec(value);
-  if (ref) return resolve(theme, ref[1] as string);
-  const oklch = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/.exec(value);
-  if (!oklch) throw new Error(`Unparsed colour ${value}`);
-  const [l, c, h, a = "1"] = oklch.slice(1);
-  return [...oklchToSrgb(Number(l), Number(c), Number(h)), Number(a)];
-}
-
-function oklchToSrgb(l: number, c: number, hue: number): [number, number, number] {
-  const a = c * Math.cos((hue * Math.PI) / 180);
-  const b = c * Math.sin((hue * Math.PI) / 180);
-  const lms = [
-    (l + 0.3963377774 * a + 0.2158037573 * b) ** 3,
-    (l - 0.1055613458 * a - 0.0638541728 * b) ** 3,
-    (l - 0.0894841775 * a - 1.291485548 * b) ** 3,
-  ] as const;
-  const linear = [
-    4.0767416621 * lms[0] - 3.3077115913 * lms[1] + 0.2309699292 * lms[2],
-    -1.2684380046 * lms[0] + 2.6097574011 * lms[1] - 0.3413193965 * lms[2],
-    -0.0041960863 * lms[0] - 0.7034186147 * lms[1] + 1.707614701 * lms[2],
-  ];
-  const [r, g, bl] = linear.map((v) => {
-    const x = Math.min(1, Math.max(0, v));
-    return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
-  });
-  return [r as number, g as number, bl as number];
-}
-
-function over(top: Rgba, bottom: Rgba): Rgba {
-  const mix = (i: 0 | 1 | 2) => top[i] * top[3] + bottom[i] * (1 - top[3]);
-  return [mix(0), mix(1), mix(2), 1];
-}
-
-function luminance([r, g, b]: Rgba): number {
-  const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-}
-
-function contrast(fg: Rgba, bg: Rgba): number {
-  const [hi, lo] = [luminance(fg), luminance(bg)].sort((x, y) => y - x) as [number, number];
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-const solidSurfaces = ["canvas", "surface", "inset", "raised"];
-const signals = ["primary", "success", "warning", "danger", "info"];
-const textOn = (backdrops: string[]) =>
-  ["fg", "fg-muted"].flatMap((text) => backdrops.map((backdrop) => [text, backdrop]));
-
-describe.each([
-  ["light", light],
-  ["dark", dark],
-])("%s theme meets WCAG AA", (_, theme) => {
-  const t = (name: string) => resolve(theme, `pc-${name}`);
-
-  it.each(textOn(solidSurfaces))("%s on %s", (text, bg) => {
-    expect(contrast(t(text), t(bg))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it.each(textOn([...solidSurfaces, ...signals]))("%s on glass over %s", (text, bg) => {
-    expect(contrast(t(text), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it.each(["fg", "fg-muted", "danger"])("%s on a selected table row", (text) => {
-    const [red, green, blue] = t("primary");
-    expect(contrast(t(text), over([red, green, blue, 0.12], t("surface")))).toBeGreaterThanOrEqual(
-      4.5,
-    );
-  });
-
-  it.each(textOn(solidSurfaces))("%s in a code block on %s", (text, bg) => {
-    const [red, green, blue] = t("fg");
-    expect(contrast(t(text), over([red, green, blue, 0.05], t(bg)))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it.each(signals.map((signal) => [`on-${signal}`, signal]))("%s on %s", (text, fill) => {
-    expect(contrast(t(text), t(fill))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it.each(["success", "warning", "danger"])("window dot glyph on %s under the gloss", (fill) => {
-    expect(contrast(t(`on-${fill}`), over(t("rim-on-color"), t(fill)))).toBeGreaterThanOrEqual(3);
-  });
-
-  it.each(solidSurfaces)("danger text on %s, solid and under glass", (bg) => {
-    expect(contrast(t("danger"), t(bg))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(t("danger"), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it.each(
-    ["fg-muted", "primary", "danger"].flatMap((edge) => solidSurfaces.map((bg) => [edge, bg])),
-  )("%s control edge on %s, solid and under glass", (edge, bg) => {
-    expect(contrast(t(edge), t(bg))).toBeGreaterThanOrEqual(3);
-    expect(contrast(t(edge), over(t("glass"), t(bg)))).toBeGreaterThanOrEqual(3);
-  });
-});
+describeContrast("light theme", light);
+describeContrast("dark theme", dark);
 
 describe("shadows", () => {
   it("take their colours from variables that flip in dark mode", async () => {
@@ -162,6 +57,57 @@ describe("shadows", () => {
   });
 });
 
+describe("a theme's values", () => {
+  const flat = css.replace(/\s+/g, " ");
+
+  it("reach a component only through variables that no component sets for itself", () => {
+    const shadows = [...css.matchAll(/--shadow-pc-[\w-]+:([^;]+);/g)].map(([, value]) => value);
+    const used = new Set(shadows.join().match(/--pc-[\w-]+/g));
+    const own = flat.slice(flat.indexOf("@utility")).match(/--pc-[\w-]+(?=:)/g);
+
+    expect(used).toContain("--pc-edge");
+    expect(own?.filter((name) => used.has(name))).toEqual([]);
+  });
+
+  it("answer to no class of the app's but dark", () => {
+    const own = flat.slice(0, flat.indexOf("@utility")).match(/(?<=[\s(,])\.[a-z][\w-]*/g);
+    expect(new Set(own)).toEqual(new Set([".dark", ".pc-light"]));
+  });
+
+  it("follow the mode on a part of the page, inside a theme or not", () => {
+    for (const rule of [
+      ":root, .pc-light { --pc-when-light: initial; --pc-when-dark: ; --pc-scheme: light; }",
+      ".dark { --pc-when-light: ; --pc-when-dark: initial; --pc-scheme: dark;",
+      "[data-pc-theme], :where([data-pc-theme]) .dark, :where(.dark, [data-pc-theme]) .pc-light { --color-pc-canvas:",
+      "[data-pc-theme] { --pc-card-radius: var(--radius-pc-xl); font-family: var(--pc-font); }",
+      ":root[data-pc-theme] { font-family: var(--pc-font, var(--default-font-family,",
+    ])
+      expect(flat).toContain(rule);
+  });
+
+  it("shape glass, overlines and the rail", async () => {
+    const { build } = await compile(`${css}\n@tailwind utilities;`);
+    const output = build(["shadow-pc-glass", "pc-overline", "pc-icon-rail-scheme"]);
+
+    expect(output).toContain("calc(var(--pc-depth) * 40px)");
+    expect(output).toContain("text-transform: var(--pc-overline-case);");
+    expect(output).toContain("--pc-when-light: var(--pc-rail-page, var(--pc-page-when-light));");
+  });
+});
+
+it("keeps a compact table compact when it carries a theme itself", () => {
+  expect(css).toContain('table[data-pc-density="compact"] {');
+});
+
+it("lets an app's own row fill win on a selected row", async () => {
+  const { build } = await compile(`${css}\n@tailwind utilities;`);
+  const output = build(["[--pc-row-fill:red]", "pc-table-row-selected"]);
+
+  expect(output.indexOf("--pc-row-fill: red")).toBeGreaterThan(
+    output.indexOf(".pc-table-row-selected"),
+  );
+});
+
 describe("spacing that depends on content", () => {
   it("wraps a segmented control only in a narrow container, and collapses an empty table state", async () => {
     const { build } = await compile(`${css}
@@ -169,10 +115,15 @@ describe("spacing that depends on content", () => {
     const output = build(["pc-segmented", "pc-table-state"]).replace(/\s+/g, " ");
 
     expect(output).toMatch(
-      /\.pc-segmented \{ display: inline-flex; flex-wrap: wrap; flex-shrink: 0; width: max-content; max-width: 100%;[^}]* \+ 0\.5lh\);[^}]* @media \(width < 24rem\) \{ flex-shrink: 1; \}/,
+      /\.pc-segmented \{ display: inline-flex; flex-wrap: wrap; flex-shrink: 0; width: max-content; max-width: 100%;[^}]* \+ 0\.5lh\) \);[^}]* @media \(width < 24rem\) \{ flex-shrink: 1; \}/,
     );
     expect(output).toMatch(/\.pc-table-state \{ [^&]*&:where\(:not\(:empty\)\) \{ padding:/);
   });
+});
+
+it.each(["--color-*", "--color-pc-primary"])("builds in an app that resets %s", async (name) => {
+  const { build } = await compile(`${css}\n@theme { ${name}: initial; }\n@tailwind utilities;`);
+  expect(build(["pc-button"])).toContain(".pc-button");
 });
 
 describe("motion", () => {
@@ -205,12 +156,12 @@ describe("button geometry", () => {
     const radius = "min(var(--pc-r), var(--pc-pill))";
 
     for (const block of [
-      "--pc-pill: calc(var(--pc-py) + 0.5lh); --pc-r: var(--pc-pill);",
+      "--pc-py: calc(0.5em * var(--pc-density)); --pc-px: 1em; --pc-pill: calc(var(--pc-py) + 0.5lh); --pc-r: var(--pc-control-radius, var(--pc-pill));",
       "gap: max(var(--pc-py), var(--pc-px) - (1lh - 1cap) / 2); padding: var(--pc-py) var(--pc-px); border-radius: var(--pc-r);",
       "@supports not (width: 1cap) { gap: max(var(--pc-py), var(--pc-px) - (1lh - 0.7em) / 2); }",
-      '& > [data-part="icon"] { --pc-edge: calc(var(--pc-py) - var(--pc-px)); display: inline-flex; flex-shrink: 0; width: 1lh; height: 1lh; }',
-      `& > [data-part="label"] { --pc-edge: calc( ${radius} * ${radius} * (1 - pi / 4) / var(--pc-pill) ); }`,
-      `@supports not (width: calc(1px * 1px / 1px)) { & > [data-part="label"] { --pc-edge: calc((1 - pi / 4) * ${radius}); } }`,
+      '& > [data-part="icon"] { --pc-end: calc(var(--pc-py) - var(--pc-px)); display: inline-flex; flex-shrink: 0; width: 1lh; height: 1lh; }',
+      `& > [data-part="label"] { --pc-end: calc( ${radius} * ${radius} * (1 - pi / 4) / var(--pc-pill) ); }`,
+      `@supports not (width: calc(1px * 1px / 1px)) { & > [data-part="label"] { --pc-end: calc((1 - pi / 4) * ${radius}); } }`,
     ]) {
       expect(output).toContain(block);
     }

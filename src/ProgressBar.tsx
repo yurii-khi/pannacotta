@@ -12,7 +12,7 @@ export type ProgressBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "
   };
 
 const fill = "bg-pc-primary shadow-pc-filled forced-colors:bg-[Highlight]";
-const track = "bg-pc-fg/10 shadow-pc-well forced-colors:border forced-colors:bg-[Canvas]";
+const track = "bg-pc-fg-tint shadow-pc-well forced-colors:border forced-colors:bg-[Canvas]";
 
 export function ProgressBar({
   label,
@@ -49,14 +49,14 @@ export function ProgressBar({
           <span
             key={cell}
             className={cx(
-              "flex-1 rounded-full forced-colors:border",
+              "flex-1 rounded-pc-pill forced-colors:border",
               Math.min(cell + 1, top) <= now ? fill : track,
             )}
           />
         ))
       ) : (
         <span
-          className={`block h-full rounded-full transition-[width] motion-reduce:transition-none ${fill}`}
+          className={`block h-full rounded-pc-pill transition-[width] motion-reduce:transition-none ${fill}`}
           style={{ width: `${(now / top) * 100}%` }}
         />
       )}

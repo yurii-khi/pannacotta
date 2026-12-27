@@ -19,7 +19,7 @@ export function ToneMark({ tone, label }: { tone: Tone; label?: string | undefin
       <span
         aria-hidden="true"
         className={cx(
-          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full shadow-pc-filled forced-colors:border",
+          "mt-[calc((1lh-1rem)/2)] grid size-4 shrink-0 place-items-center rounded-pc-pill shadow-pc-filled forced-colors:border",
           marks[tone].disc,
         )}
       >

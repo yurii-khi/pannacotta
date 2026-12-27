@@ -25,7 +25,7 @@ export type FieldProps = {
 
 export function wellLook(invalid: boolean) {
   return cx(
-    "border bg-pc-inset text-pc-fg scheme-light shadow-pc-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed dark:scheme-dark",
+    "border bg-pc-inset text-pc-fg pc-scheme shadow-pc-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pc-primary disabled:cursor-not-allowed",
     invalid ? "border-pc-danger forced-colors:border-s-4" : "border-pc-fg-muted",
   );
 }

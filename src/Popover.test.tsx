@@ -214,6 +214,32 @@ it("gives way to a consumer's size, spacing, radius and text classes", async () 
   expect(await losingOverrides(await screen.findByRole("dialog"))).toEqual([]);
 });
 
+it("opens its panel in the theme and mode around its trigger", async () => {
+  const user = userEvent.setup();
+  render(
+    <div className="dark" data-pc-theme="ledger">
+      <Filters />
+    </div>,
+  );
+
+  await user.click(screen.getByRole("button", { name: "Filter" }));
+  const dialog = await screen.findByRole("dialog", { name: "Filters" });
+
+  expect(dialog).toHaveClass("dark");
+  expect(dialog).toHaveAttribute("data-pc-theme", "ledger");
+});
+
+it("leaves its panel unmarked outside a theme", async () => {
+  const user = userEvent.setup();
+  render(<Filters />);
+
+  await user.click(screen.getByRole("button", { name: "Filter" }));
+  const dialog = await screen.findByRole("dialog", { name: "Filters" });
+
+  expect(dialog).not.toHaveClass("dark", "pc-light");
+  expect(dialog).not.toHaveAttribute("data-pc-theme");
+});
+
 it("reads in its trigger's direction, and a tooltip likewise", async () => {
   const user = userEvent.setup();
   render(
@@ -230,4 +256,22 @@ it("reads in its trigger's direction, and a tooltip likewise", async () => {
   expect(await screen.findByRole("dialog", { name: "Filters" })).toHaveAttribute("dir", "rtl");
   await user.hover(screen.getByRole("button", { name: "Add" }));
   expect(await screen.findByRole("tooltip")).toHaveAttribute("dir", "rtl");
+});
+
+it("follows the page, not a copy of its mode and theme, when both are set on the page itself", async () => {
+  document.body.className = "pc-light";
+  document.body.dataset.pcTheme = "ledger";
+  onTestFinished(() => {
+    document.body.className = "";
+    delete document.body.dataset.pcTheme;
+  });
+  render(
+    <Popover label="Help" defaultOpen trigger={<button type="button">Why?</button>}>
+      Signs you out everywhere.
+    </Popover>,
+  );
+  const help = await screen.findByRole("dialog", { name: "Help" });
+
+  expect(help).not.toHaveClass("pc-light");
+  expect(help).not.toHaveAttribute("data-pc-theme");
 });

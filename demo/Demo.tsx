@@ -57,7 +57,7 @@ type Theme = "Light" | "Dark";
 function Sheet({ theme, onToast }: { theme: Theme; onToast: () => void }) {
   return (
     <div
-      className={`${theme === "Dark" ? "dark" : ""} space-y-8 rounded-pc-xl bg-pc-canvas p-6 text-pc-body text-pc-fg shadow-pc-pane`}
+      className={`${theme.toLowerCase()} space-y-8 rounded-pc-xl bg-pc-canvas p-6 text-pc-body text-pc-fg shadow-pc-pane`}
     >
       <h2 className="text-pc-title">{theme}</h2>
 
@@ -183,7 +183,7 @@ export function Demo() {
         <Sheet theme="Light" onToast={() => setToastTheme("Light")} />
         <Sheet theme="Dark" onToast={() => setToastTheme("Dark")} />
       </div>
-      <div className={toastTheme === "Dark" ? "dark" : undefined}>
+      <div className={toastTheme.toLowerCase()}>
         <ToastProvider />
       </div>
     </main>

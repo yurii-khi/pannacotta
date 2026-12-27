@@ -1,0 +1,94 @@
+@layer base {
+  [data-pc-theme="ledger"] {
+    --pc-font: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+
+    --radius-pc-sm: 0px;
+    --radius-pc-md: 0px;
+    --radius-pc-lg: 0px;
+    --radius-pc-xl: 0px;
+    --radius-pc-pill: 0px;
+    --pc-control-radius: 0px;
+
+    --text-pc-label: 0.75rem;
+    --text-pc-label--line-height: 1rem;
+    --text-pc-label--letter-spacing: 0.01em;
+    --pc-overline-case: uppercase;
+    --pc-overline-tracking: 0.06em;
+    --text-pc-body: 0.8125rem;
+    --text-pc-body--line-height: 1.25rem;
+    --text-pc-title: 1rem;
+    --text-pc-title--line-height: 1.5rem;
+    --text-pc-title--font-weight: 600;
+    --text-pc-display: 2.5rem;
+    --text-pc-display--line-height: 1;
+    --text-pc-display--letter-spacing: -0.04em;
+    --text-pc-display--font-weight: 500;
+
+    --pc-density: 0.7;
+    --pc-card-padding: 0.75rem;
+    --pc-table-cell-py: 0.375rem;
+    --pc-table-head-py: 0.375rem;
+
+    --pc-light-x: 0;
+    --pc-depth: 1;
+    --blur-pc-glass: 0px;
+    --pc-glass-saturation: 1;
+    --pc-rail-tray: 0px;
+    --pc-rail-page: initial;
+    --pc-rail-dark: ;
+
+    --pc-canvas-light: oklch(0.955 0.002 250);
+    --pc-surface-light: oklch(1 0 0);
+    --pc-inset-light: oklch(0.965 0.002 250);
+    --pc-raised-light: oklch(1 0 0);
+    --pc-glass-light: oklch(1 0 0);
+    --pc-scrim-light: oklch(0.17 0.005 250 / 0.6);
+    --pc-line-light: oklch(0.55 0.004 250);
+    --pc-divider-light: oklch(0.82 0.003 250);
+    --pc-picked-light: oklch(0.92 0.12 100);
+    --pc-faint-light: oklch(0.905 0.003 250);
+    --pc-fg-light: oklch(0.17 0.005 250);
+    --pc-fg-muted-light: oklch(0.43 0.008 250);
+    --pc-primary-light: oklch(0.2 0.005 250);
+    --pc-on-primary-light: oklch(1 0 0);
+    --pc-success-light: oklch(0.45 0.11 150);
+    --pc-on-success-light: oklch(1 0 0);
+    --pc-warning-light: oklch(0.82 0.16 85);
+    --pc-on-warning-light: oklch(0.2 0.03 85);
+    --pc-danger-light: oklch(0.5 0.2 27);
+    --pc-on-danger-light: oklch(1 0 0);
+    --pc-info-light: oklch(0.47 0.15 255);
+    --pc-on-info-light: oklch(1 0 0);
+    --pc-edge-light: oklch(0.17 0.005 250);
+    --pc-rim-light: oklch(0 0 0 / 0);
+    --pc-rim-on-color-light: oklch(0 0 0 / 0);
+    --pc-shadow-light: oklch(0 0 0 / 0);
+
+    --pc-canvas-dark: oklch(0 0 0);
+    --pc-surface-dark: oklch(0.17 0.003 250);
+    --pc-inset-dark: oklch(0.1 0.002 250);
+    --pc-raised-dark: oklch(0.25 0.004 250);
+    --pc-glass-dark: oklch(0.17 0.003 250);
+    --pc-scrim-dark: oklch(0 0 0 / 0.75);
+    --pc-line-dark: oklch(0.56 0.005 250);
+    --pc-divider-dark: oklch(0.34 0.004 250);
+    --pc-picked-dark: oklch(0.315 0.05 100);
+    --pc-faint-dark: oklch(0.97 0.002 250 / 0.12);
+    --pc-fg-dark: oklch(0.97 0.002 250);
+    --pc-fg-muted-dark: oklch(0.75 0.006 250);
+    --pc-primary-dark: oklch(0.97 0.002 250);
+    --pc-on-primary-dark: oklch(0.15 0.005 250);
+    --pc-success-dark: oklch(0.76 0.16 150);
+    --pc-on-success-dark: oklch(0.17 0.03 150);
+    --pc-warning-dark: oklch(0.85 0.16 85);
+    --pc-on-warning-dark: oklch(0.2 0.03 85);
+    --pc-danger-dark: oklch(0.71 0.17 25);
+    --pc-on-danger-dark: oklch(0.17 0.03 25);
+    --pc-info-dark: oklch(0.74 0.12 250);
+    --pc-on-info-dark: oklch(0.17 0.03 250);
+    --pc-edge-dark: oklch(0.7 0.005 250);
+    --pc-rim-dark: oklch(0 0 0 / 0);
+    --pc-rim-on-color-dark: oklch(0 0 0 / 0);
+    --pc-shadow-dark: oklch(0 0 0 / 0);
+  }
+}
