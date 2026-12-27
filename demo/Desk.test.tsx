@@ -271,6 +271,26 @@ it("picks several jobs with checkboxes on a phone", async () => {
   expect(screen.getByRole("button", { name: "Select" })).toBeInTheDocument();
 });
 
+it("deletes the focused row on a phone instead of a hidden selection", async () => {
+  const user = open({ phone: true });
+
+  act(() => row(/Lunch menu/).focus());
+  await user.keyboard("{Delete}");
+  const dialog = screen.getByRole("dialog", { name: "Delete this job?" });
+  expect(dialog).toHaveTextContent("Lunch menu");
+  expect(dialog).not.toHaveTextContent("Appointment cards");
+
+  await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+  expect(screen.queryByText("Lunch menu")).not.toBeInTheDocument();
+  expect(row(/Appointment cards/)).toBeInTheDocument();
+
+  act(() => row(/Window poster/).focus());
+  await user.keyboard("{Delete}");
+  expect(screen.getByRole("dialog", { name: "Delete this job?" })).toHaveTextContent(
+    "Window poster",
+  );
+});
+
 it("switches the theme", async () => {
   const user = open();
   await user.click(screen.getByRole("button", { name: "Use dark theme" }));

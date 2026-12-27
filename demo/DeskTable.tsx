@@ -102,7 +102,7 @@ export type DeskTableProps = {
   selection: string[];
   onSelect: (selection: string[]) => void;
   onOpen: () => void;
-  onDelete: () => void;
+  onDelete: (ids?: string[]) => void;
   onClear: () => void;
   twoLine: boolean;
   phone: boolean;
@@ -138,8 +138,9 @@ export function DeskTable({
     if (event.key === "Enter") {
       if (!picking && (phone || !selection.includes(id))) onSelect([id]);
       onOpen();
-    } else if (event.key === "Delete" || event.key === "Backspace") onDelete();
-    else return;
+    } else if (event.key === "Delete" || event.key === "Backspace") {
+      onDelete(!picking && phone ? [id] : undefined);
+    } else return;
     event.preventDefault();
   };
 

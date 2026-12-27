@@ -248,8 +248,9 @@ export function Desk({ initialTheme, today }: DeskProps) {
   const change = (next: Partial<Job>) =>
     setJobs((all) => all.map((job) => (selection.includes(job.id) ? { ...job, ...next } : job)));
 
-  const askToDelete = () => {
-    if (!chosen.length) return;
+  const askToDelete = (target?: string[]) => {
+    if (!(target ?? chosen).length) return;
+    if (target) setSelection(target);
     deleted.current = false;
     setConfirming(true);
   };
@@ -373,7 +374,7 @@ export function Desk({ initialTheme, today }: DeskProps) {
                       label="Delete"
                       icon={<Icon d={icons.bin} />}
                       aria-disabled={!chosen.length}
-                      onClick={askToDelete}
+                      onClick={() => askToDelete()}
                     />
                   </Tooltip>
                 </Toolbar>
@@ -442,7 +443,7 @@ export function Desk({ initialTheme, today }: DeskProps) {
                     <Button size="sm" disabled={!chosen.length} onClick={openDetails}>
                       Edit {chosen.length || ""}
                     </Button>
-                    <Button size="sm" disabled={!chosen.length} onClick={askToDelete}>
+                    <Button size="sm" disabled={!chosen.length} onClick={() => askToDelete()}>
                       Delete {chosen.length || ""}
                     </Button>
                   </>
@@ -482,7 +483,7 @@ export function Desk({ initialTheme, today }: DeskProps) {
           closeLabel="Close details"
         >
           {phone && inspector}
-          <Button onClick={askToDelete}>Delete {chosen.length > 1 ? "jobs" : "job"}</Button>
+          <Button onClick={() => askToDelete()}>Delete {chosen.length > 1 ? "jobs" : "job"}</Button>
         </Drawer>
 
         <Dialog
