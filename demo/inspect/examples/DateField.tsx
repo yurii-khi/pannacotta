@@ -2,7 +2,7 @@ import { DateField } from "pannacotta";
 
 export default function DateFieldExample() {
   return (
-    <div data-inspect="DateField">
+    <div data-inspect="DateField/example">
       <DateField
         label="Due"
         defaultValue="2027-03-11"

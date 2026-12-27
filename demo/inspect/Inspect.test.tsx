@@ -264,3 +264,18 @@ it("offers a way back when nothing matches", async () => {
   expect(within(app()).getAllByRole("row")).toHaveLength(7);
   expect(within(app()).getByRole("searchbox")).toHaveFocus();
 });
+
+it("shows each standalone example's own code instead of the hidden app copy", async () => {
+  render(<Inspect initialTheme="light" />);
+
+  for (const [name, snippet] of [
+    ["Card", "Steel tourer"],
+    ["TextField", 'defaultValue="Red tandem"'],
+    ["Select", 'defaultValue="Gear tune"'],
+    ["DateField", 'defaultValue="2027-03-11"'],
+    ["EmptyState", "No repairs booked in"],
+  ] as const) {
+    await openHash(name);
+    expect(code(), name).toContain(snippet);
+  }
+});
