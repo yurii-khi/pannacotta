@@ -209,6 +209,15 @@ it("cuts one part out of its file", () => {
   );
   expect(codeOf("Badge").whole).toContain("export function RepairTable");
   expect(codeOf("toast").part).toMatch(/\n\ntoast\(\{\n {2}title: "Ticket printed",[^]*\n\}\)$/);
+  expect(codeOf("TreeItem").part).toMatch(
+    /<TreeItem value="brakes"[^>]+icon=\{<Folder \/>\}[^>]*>[\s\S]*<\/TreeItem>$/,
+  );
+  expect(codeOf("TreeItem/gears").part).toMatch(
+    /<TreeItem value="gears"[^>]+icon=\{<Folder \/>\}[^>]*>[\s\S]*<\/TreeItem>$/,
+  );
+  expect(codeOf("TreeItem/disc").part).toBe(
+    'import { TreeItem } from "pannacotta";\n\n<TreeItem value="disc" label="Disc" icon={<Page />} />',
+  );
 });
 
 it("books a repair in, asking for the bike first", async () => {

@@ -53,13 +53,24 @@ export function exampleOf(name: string) {
   return example ? createElement(example, { key: path }) : null;
 }
 
+function endOnLine(line: string, closer: string) {
+  if (closer !== "/>") return line.lastIndexOf(closer);
+  let depth = 0;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === "{") depth++;
+    else if (line[i] === "}") depth = Math.max(0, depth - 1);
+    else if (depth === 0 && line.startsWith("/>", i)) return i;
+  }
+  return -1;
+}
+
 function endOf(text: string, start: number, name: string) {
   const line = text.slice(text.lastIndexOf("\n", start) + 1);
   const indent = /^ */.exec(line)?.[0] ?? "";
   const [first = ""] = text.slice(start).split("\n");
   const closers = name === "toast" ? ["})"] : [`</${name}>`, "/>"];
   for (const closer of closers) {
-    const at = first.lastIndexOf(closer);
+    const at = endOnLine(first, closer);
     if (at >= 0) return start + at + closer.length;
   }
   const ends = closers
