@@ -161,7 +161,7 @@ export function Dashboard({ initialTheme }: { initialTheme: Theme }) {
 
   return (
     <main
-      className={`${theme} relative isolate overflow-auto bg-pc-canvas p-3 text-pc-body text-pc-fg sm:p-6`}
+      className={`${theme === "dark" ? "dark" : "pc-light"} relative isolate overflow-auto bg-pc-canvas p-3 text-pc-body text-pc-fg sm:p-6`}
     >
       <div
         aria-hidden

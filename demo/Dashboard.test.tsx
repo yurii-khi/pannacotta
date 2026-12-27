@@ -175,6 +175,7 @@ it("starts in the given theme and switches it from the title bar", async () => {
 
   await userEvent.click(within(theme).getByRole("button", { name: "Light" }));
 
+  expect(page).toHaveClass("pc-light");
   expect(page).not.toHaveClass("dark");
   expect(within(theme).getByRole("button", { name: "Light" })).toHaveAttribute(
     "aria-pressed",

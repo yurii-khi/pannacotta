@@ -66,19 +66,25 @@ it("shows toasts in the theme of the sheet that raised them", async () => {
   render(<Demo />);
   const darkSheet = screen.getByRole("heading", { level: 2, name: "Dark" })
     .parentElement as HTMLElement;
+  const lightSheet = screen.getByRole("heading", { level: 2, name: "Light" })
+    .parentElement as HTMLElement;
 
   await user.click(within(darkSheet).getByRole("button", { name: "success" }));
 
   expect(screen.getByRole("region", { name: "Notifications" }).closest(".dark")).not.toBeNull();
+
+  await user.click(within(lightSheet).getByRole("button", { name: "success" }));
+
+  expect(screen.getByRole("region", { name: "Notifications" }).closest(".pc-light")).not.toBeNull();
 });
 
-it("renders the dark sheet inside a .dark scope", () => {
+it("renders the dark sheet in .dark and the light sheet in .pc-light", () => {
   render(<Demo />);
 
   expect(screen.getByRole("heading", { level: 2, name: "Dark" }).parentElement).toHaveClass("dark");
-  expect(screen.getByRole("heading", { level: 2, name: "Light" }).parentElement).not.toHaveClass(
-    "dark",
-  );
+  const lightSheet = screen.getByRole("heading", { level: 2, name: "Light" }).parentElement;
+  expect(lightSheet).toHaveClass("pc-light");
+  expect(lightSheet).not.toHaveClass("dark");
 });
 
 it("renders without React warnings", async () => {
