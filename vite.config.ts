@@ -1,6 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
-import { componentProps } from "./demo/componentProps";
+import { componentProps } from "./demo/componentProps.ts";
 
 export default defineConfig({
   plugins: [react(), componentProps()],
