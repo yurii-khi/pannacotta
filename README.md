@@ -44,7 +44,7 @@ import { Button } from "pannacotta";
 
 ## Components
 
-Early work in progress; more components come next.
+Early work in progress; more components come next. Every component is a named export of `pannacotta`.
 
 - **Buttons, fields and controls**: Button, IconButton, Checkbox, TextField, TextArea, Field, SearchField, Select,
   DateField, SegmentedControl, Toolbar
