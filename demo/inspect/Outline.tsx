@@ -20,12 +20,14 @@ function visibleBox(part: HTMLElement) {
 }
 
 function place(part: HTMLElement, outline: HTMLElement) {
-  const layer = outline.offsetParent?.getBoundingClientRect();
+  const layer = outline.parentElement?.getBoundingClientRect();
   if (!layer) return;
   const { left, top, right, bottom } = visibleBox(part);
   const shown = right > left && bottom > top;
+  outline.style.display = shown ? "" : "none";
+  if (!shown) return;
   Object.assign(outline.style, {
-    visibility: shown ? "visible" : "hidden",
+    visibility: "visible",
     left: `${left - layer.left - gap}px`,
     top: `${top - layer.top - gap}px`,
     width: `${right - left + 2 * gap}px`,

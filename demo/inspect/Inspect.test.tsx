@@ -5,6 +5,7 @@ import { families } from "./catalogue";
 import { Inspect } from "./Inspect";
 import type { ComponentName } from "./catalogue";
 import { codeOf, findPart, subjectOf } from "./marks";
+import { Outline } from "./Outline";
 import { readOut } from "./readOut";
 
 afterEach(() => {
@@ -279,6 +280,39 @@ it("shows each standalone example's own code instead of the hidden app copy", as
     await openHash(name);
     expect(code(), name).toContain(snippet);
   }
+});
+
+it("hides the outline with display none while its part is clipped off screen", () => {
+  const layer = document.createElement("div");
+  const scroller = document.createElement("div");
+  scroller.style.overflow = "auto";
+  const part = document.createElement("span");
+  scroller.append(part);
+  layer.append(scroller);
+  document.body.append(layer);
+
+  let partRect = DOMRect.fromRect({ x: 420, y: 20, width: 80, height: 24 });
+  vi.spyOn(layer, "getBoundingClientRect").mockReturnValue(
+    DOMRect.fromRect({ x: 0, y: 0, width: 340, height: 400 }),
+  );
+  vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue(
+    DOMRect.fromRect({ x: 0, y: 0, width: 340, height: 200 }),
+  );
+  vi.spyOn(part, "getBoundingClientRect").mockImplementation(() => partRect);
+
+  const { container, unmount } = render(<Outline part={part} tag="Badge" />, { container: layer });
+  const outline = container.querySelector<HTMLElement>("[aria-hidden='true']")!;
+  expect(outline.style.display).toBe("none");
+
+  partRect = DOMRect.fromRect({ x: 40, y: 20, width: 80, height: 24 });
+  act(() => {
+    scroller.dispatchEvent(new Event("scroll"));
+  });
+  expect(outline.style.display).toBe("");
+  expect(outline.style.visibility).toBe("visible");
+
+  unmount();
+  layer.remove();
 });
 
 it("shows standalone examples for sidebar parts below 80rem", async () => {
