@@ -10,6 +10,7 @@ import { readOut } from "./readOut";
 afterEach(() => {
   act(() => library.toast.dismiss());
   history.replaceState(null, "", location.pathname);
+  vi.unstubAllGlobals();
 });
 
 const pane = () => screen.getByRole("complementary", { name: "Inspector" });
@@ -277,5 +278,23 @@ it("shows each standalone example's own code instead of the hidden app copy", as
   ] as const) {
     await openHash(name);
     expect(code(), name).toContain(snippet);
+  }
+});
+
+it("shows standalone examples for sidebar parts below 80rem", async () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+  render(<Inspect initialTheme="light" />);
+
+  for (const name of ["NavSection", "NavItem", "ProgressBar"] as const) {
+    await openHash(name);
+    expect(within(pane()).getByRole("group", { name: `${name}, live` })).not.toBeEmptyDOMElement();
+    expect(code(), name).toContain(`import { ${name} } from "pannacotta";`);
+    await waitFor(() =>
+      expect(within(pane()).getByRole("heading", { name: "Screen readers get" })).toBeVisible(),
+    );
   }
 });
